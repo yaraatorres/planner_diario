@@ -539,9 +539,41 @@ footer { display: none; }
     .numero-dia { font-size: 14px; }
     .dock { left: 14px; bottom: 14px; }
     #dock-abrir { width: 54px; height: 54px; padding: 0; font-size: 0; }
-    #dock-abrir::before { content: "🎵"; font-size: 22px; }
 }
 /* orelhas e botão Iniciar visíveis sobre o fundo rosa */
 .relogio::before, .relogio::after { background: var(--terracota); }
 .pomo-botoes .principal { background: #9C574E; color: white; }
 .pomo-botoes button { box-shadow: 0 3px 10px rgba(98, 84, 93, 0.18); }
+
+/* ===== Identidade visual ===== */
+:root {
+    --rosa: #EBBFC6;
+    --lilas: #CBBEDC;
+    --terracota: #A4566A;
+    --texto: #4F414B;
+    --texto-suave: #746670;
+    --borda: #F1E2E5;
+    --raio: 18px;
+    --raio-menor: 10px;
+    --sombra: 0 6px 24px rgba(79, 65, 75, 0.07);
+}
+section, .abas, .dock-janela { border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: var(--sombra); }
+.painel-calendario, .painel-resumo, .painel-dia, .painel-noite, .secao-data { border: 1px solid var(--borda); }
+.abas { background: white; }
+.botao-aba, .dia-calendario, input, textarea, form button, .atividade-item, .resumo-card { border-radius: var(--raio-menor); }
+.botao-aba { display: flex; align-items: center; gap: 10px; }
+.botao-aba.ativo { background: #F9E9EC; color: var(--terracota); box-shadow: none; }
+.icone { width: 18px; height: 18px; flex: none; vertical-align: -4px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+h2, #mes-calendario, #status-pomodoro { font-family: "Libre Caslon Condensed", Georgia, serif; font-weight: 600; }
+h2 { font-size: 23px; }
+#mes-calendario { font-size: 27px; }
+.painel-resumo h2 { font-size: 20px; }
+form button:hover, .botao-salvar:hover { background: var(--terracota); color: white; }
+.pomo-botoes .principal { background: var(--terracota); }
+.atividade-item .botao-excluir { background: var(--terracota); }
+.dia-calendario.selecionado { background: #F9E9EC; }
+#dock-abrir { border: 1px solid var(--borda); }
+@media (max-width: 700px) {
+    .botao-aba { flex-direction: column; gap: 3px; }
+    #dock-abrir .icone { width: 24px; height: 24px; }
+}
