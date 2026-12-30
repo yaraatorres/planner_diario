@@ -717,33 +717,16 @@ $("mini").addEventListener("click", e => {
 $("mini-tempo").addEventListener("click", () => abrirAba("pomodoro"));
 window.addEventListener("resize", atualizarMini);
 
-/* ===== Player de sons: ocultar, diminuir e maximizar ===== */
-// o player só muda de tamanho; o iframe nunca é recriado, então o som continua
-function mostrarDock(aberto) {
-    $("dock").classList.toggle("fechado", !aberto);
-    $("dock-abrir").setAttribute("aria-expanded", aberto);
+/* ===== Modo claro ou escuro ===== */
+function escolherTema(tema) {
+    const escuro = tema === "escuro";
+    document.documentElement.dataset.tema = tema;
+    $("tema-alternar").setAttribute("aria-pressed", escuro);
+    $("tema-alternar").title = escuro ? "Mudar para o modo claro" : "Mudar para o modo escuro";
+    try { localStorage.setItem("myDailyPlanner_tema", tema); } catch {}
 }
-$("dock-abrir").addEventListener("click", () => mostrarDock($("dock").classList.contains("fechado")));
-$("dock-ocultar").addEventListener("click", () => {
-    mostrarDock(false);
-    $("dock-abrir").focus();
-});
-$("dock-tamanho").addEventListener("click", () => {
-    const pequeno = $("dock").classList.toggle("pequeno");
-    $("dock-tamanho").textContent = pequeno ? "Maximizar" : "Diminuir";
-});
-
-// alterna o player visível; o outro continua tocando
-document.querySelectorAll("[data-player]").forEach(botao => {
-    botao.addEventListener("click", () => {
-        document.querySelectorAll("[data-player]").forEach(b => {
-            const ativo = b === botao;
-            b.setAttribute("aria-pressed", ativo);
-            $(`player-${b.dataset.player}`).classList.toggle("inativo", !ativo);
-        });
-        $("dock-fonte").href = $(`player-${botao.dataset.player}`).src;
-    });
-});
+$("tema-alternar").addEventListener("click", () => escolherTema(document.documentElement.dataset.tema === "escuro" ? "claro" : "escuro"));
+escolherTema(document.documentElement.dataset.tema || "claro");
 
 /* ===== Estilo do relógio: fofo ou vela ===== */
 function escolherEstilo(estilo) {
