@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Daily Planner</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="cabecalho">
+        <span class="subtitulo">SEU ESPAÇO DE ORGANIZAÇÃO</span>
+        <h1>My Daily Planner</h1>
+        <p>Organize sua rotina com leveza e propósito.</p>
+    </header>
+
+    <main class="container">
+        <nav class="abas" role="tablist" aria-label="Seções do planner">
+            <button type="button" role="tab" class="botao-aba ativo" data-aba="calendario" aria-controls="aba-calendario" aria-selected="true">🗓️ Calendário</button>
+            <button type="button" role="tab" class="botao-aba" data-aba="dia" aria-controls="aba-dia" aria-selected="false">✏️ Meu dia</button>
+            <button type="button" role="tab" class="botao-aba" data-aba="pomodoro" aria-controls="aba-pomodoro" aria-selected="false">🍅 Pomodoro</button>
+        </nav>
+
+        <div class="aba" id="aba-calendario" role="tabpanel">
+            <section class="painel painel-calendario">
+                <div class="calendario-cabecalho">
+                    <button type="button" id="mes-anterior" aria-label="Mês anterior">&#10094;</button>
+                    <h2 id="mes-calendario"></h2>
+                    <button type="button" id="proximo-mes" aria-label="Próximo mês">&#10095;</button>
+                </div>
+                <div class="nomes-semana"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div>
+                <div class="calendario-mes" id="calendario-mes"></div>
+                <div class="legenda-calendario">
+                    <span><i class="indicador-dia"></i> Durante o dia</span>
+                    <span><i class="indicador-noite"></i> Durante a noite</span>
+                </div>
+            </section>
+        </div>
+
+        <div class="aba" id="aba-dia" role="tabpanel" hidden>
+        <section class="secao-data">
+            <div>
+                <h2>Meu planejamento</h2>
+                <p>Organize seu dia, uma tarefa de cada vez.</p>
+            </div>
+            <div class="campo-data">
+                <label for="data-planejamento">Data do planejamento</label>
+                <input type="date" id="data-planejamento">
+            </div>
+        </section>
+
+        <section class="painel painel-resumo" id="painel-resumo">
+                <h2>Resumo do dia</h2>
+                <p>Acompanhe seu progresso e suas conquistas.</p>
+                <div class="resumo-cards">
+                    <div class="resumo-card">
+                        <span class="resumo-numero" id="total-atividades">0</span>
+                        <span class="resumo-legenda">Total</span>
+                    </div>
+                    <div class="resumo-card">
+                        <span class="resumo-numero" id="total-concluidas">0</span>
+                        <span class="resumo-legenda">Concluídas</span>
+                    </div>
+                    <div class="resumo-card">
+                        <span class="resumo-numero" id="total-pendentes">0</span>
+                        <span class="resumo-legenda">Pendentes</span>
+                    </div>
+                </div>
+                <div class="progresso-cabecalho">
+                    <span>Seu progresso</span>
+                    <span id="porcentagem-progresso">0%</span>
+                </div>
+                <div class="barra-progresso">
+                    <div class="barra-progresso-preenchimento" id="barra-progresso"></div>
+                </div>
+            </section>
+        <div class="grade-atividades">
+            <section class="painel painel-dia" id="painel-dia">
+                <h2>☀️ Durante o dia</h2>
+                <p>Organize suas atividades e compromissos.</p>
+                <form id="form-dia">
+                    <label for="atividade-dia">O que você precisa fazer?</label>
+                    <textarea id="atividade-dia" placeholder="Ex.: Estudar Biologia, resolver exercícios..."></textarea>
+                    <label for="horario-dia">Horário (opcional)</label>
+                    <input type="time" id="horario-dia">
+                    <button type="submit">Adicionar atividade</button>
+                </form>
+                <div id="lista-dia" class="lista-atividades"></div>
+            </section>
+
+            <section class="painel painel-noite" id="painel-noite">
+                <h2>🌙 Durante a noite</h2>
+                <p>Planeje seus estudos, tarefas e descanso.</p>
+                <form id="form-noite">
+                    <label for="atividade-noite">O que você precisa fazer?</label>
+                    <textarea id="atividade-noite" placeholder="Ex.: Revisar conteúdo, ler um livro..."></textarea>
+                    <label for="horario-noite">Horário (opcional)</label>
+                    <input type="time" id="horario-noite">
+                    <button type="submit">Adicionar atividade</button>
+                </form>
+                <div id="lista-noite" class="lista-atividades"></div>
+            </section>
+        </div>
+
+        </div>
+
+        <div class="aba" id="aba-pomodoro" role="tabpanel" hidden>
+            <div class="pomo-pagina">
+                <p id="status-pomodoro" aria-live="polite">Pronto para focar</p>
+                <div class="estilos" role="group" aria-label="Estilo do relógio">
+                    <button type="button" data-estilo="fofo" aria-pressed="true">⏰ Fofo</button>
+                    <button type="button" data-estilo="vela" aria-pressed="false">🕯️ Vela</button>
+                </div>
+                <div class="relogio" id="relogio">
+                    <div class="vela" aria-hidden="true"><div class="cera"><i class="chama"></i></div><div class="prato"></div></div>
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                        <circle cx="60" cy="60" r="54" class="trilho"/>
+                        <circle cx="60" cy="60" r="54" class="anel" id="anel" pathLength="100"/>
+                    </svg>
+                    <div class="relogio-centro">
+                        <div id="tempo-display" role="timer">25:00</div>
+                        <div class="carinha" id="carinha" aria-hidden="true">◕ ‿ ◕</div>
+                    </div>
+                </div>
+                <div class="pomo-botoes">
+                    <button type="button" id="btn-iniciar" class="principal">Iniciar</button>
+                    <button type="button" id="btn-resetar">Zerar</button>
+                </div>
+                <div class="pomo-tempos"><fieldset><legend>Foco</legend><input type="number" id="foco-min" value="25" min="0" max="600" aria-label="Foco: minutos"> min <input type="number" id="foco-seg" value="0" min="0" max="59" aria-label="Foco: segundos"> s</fieldset><fieldset><legend>Pausa</legend><input type="number" id="pausa-min" value="5" min="0" max="600" aria-label="Pausa: minutos"> min <input type="number" id="pausa-seg" value="0" min="0" max="59" aria-label="Pausa: segundos"> s</fieldset></div>
+
+
+            </div>
+        </div>
+    </main>
+
+    <div class="modal-edicao" id="modal-edicao" hidden>
+        <div class="conteudo-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal">
+            <div class="cabecalho-modal">
+                <div>
+                    <span class="subtitulo-modal">ORGANIZE SUA ROTINA</span>
+                    <h2 id="titulo-modal">Editar atividade</h2>
+                    <p>Faça as alterações necessárias.</p>
+                </div>
+                <button type="button" class="fechar-modal" id="fechar-modal" aria-label="Fechar janela">&times;</button>
+            </div>
+            <form id="form-edicao" class="formulario-edicao">
+                <label for="editar-nome">Nome da atividade</label>
+                <textarea id="editar-nome" placeholder="Digite sua atividade..." required></textarea>
+                <label for="editar-horario">Horário (opcional)</label>
+                <input type="time" id="editar-horario">
+                <div class="botoes-modal">
+                    <button type="button" id="cancelar-edicao" class="botao-cancelar">Cancelar</button>
+                    <button type="submit" class="botao-salvar">Salvar alterações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="mini" id="mini" hidden>
+        <span aria-hidden="true">🍅</span>
+        <button type="button" id="mini-tempo" title="Abrir Pomodoro">25:00</button>
+        <button type="button" id="mini-play" aria-label="Pausar">❚❚</button>
+    </div>
+
+    <div class="dock fechado" id="dock">
+        <button type="button" id="dock-abrir">🎵 Música e sons</button>
+        <div class="dock-janela">
+            <div class="dock-barra">
+                <button type="button" data-player="lofi" aria-pressed="true">Lo-fi</button>
+                <button type="button" data-player="sons" aria-pressed="false">Sons</button>
+                <a id="dock-fonte" href="https://embeds.widgetsfornotion.com/retro-style-lofi-radio/v1.d9aca26ed8390b54.897594ce01859599622211e58518f3c3" target="_blank" rel="noopener">fonte ↗</a>
+                <button type="button" id="dock-tamanho">Diminuir</button>
+                <button type="button" id="dock-ocultar" aria-label="Ocultar player">✕</button>
+            </div>
+            <div class="dock-tela"><iframe id="player-lofi" src="https://embeds.widgetsfornotion.com/retro-style-lofi-radio/v1.d9aca26ed8390b54.897594ce01859599622211e58518f3c3" title="Rádio lo-fi" allow="autoplay; encrypted-media"></iframe><iframe id="player-sons" class="inativo" src="https://adrisol-studio.github.io/notion-widgets/widget-sounds.html" title="Sons ambiente" allow="autoplay"></iframe></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>My Daily Planner • Um dia de cada vez.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
