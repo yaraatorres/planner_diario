@@ -447,3 +447,101 @@ footer { padding-bottom: 70px; }
 .dock-barra a { text-align: right; }
 .dock.pequeno .dock-barra { flex-wrap: wrap; }
 .dock.pequeno .dock-barra a { display: none; }
+
+/* Fontes */
+@font-face {
+    font-family: "Libre Caslon Condensed";
+    src: url("fonts/LibreCaslonCondensed-VariableFont_wght.ttf") format("truetype");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+body, button, input, select, textarea {
+    font-family: "Inter", sans-serif;
+    font-optical-sizing: auto;
+}
+#tempo-display, #mini-tempo { font-family: "Inter", sans-serif; }
+.cabecalho h1 {
+    font-family: "Libre Caslon Condensed", Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(34px, 6vw, 52px);
+}
+
+/* Fundo do site */
+body {
+    background: #FFF7F8;
+}
+/* texto escuro sobre o fundo claro */
+.subtitulo, .cabecalho p, footer { color: #4a3d45; }
+
+/* ===== Layout de tela inteira: menu fixo à esquerda ===== */
+html, body { height: 100%; min-height: 0; overflow: hidden; }
+body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding: 10px 14px 14px 220px; }
+.abas { position: fixed; top: 12px; bottom: 12px; left: 12px; width: 194px; display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 10px; background: #F0E5E4; border: 1px solid var(--borda); border-radius: 18px; box-shadow: 0 6px 20px rgba(98, 84, 93, 0.12); z-index: 5; }
+.cabecalho { flex: none; margin: 0 auto 8px; }
+.cabecalho h1 { margin: 0; font-size: clamp(26px, 6vh, 46px); line-height: 1.15; }
+.container { flex: 1; min-height: 0; display: block; max-width: 1450px; }
+.aba { height: 100%; overflow: auto; }
+footer { display: none; }
+.dock { left: 24px; bottom: 24px; }
+
+/* calendário ocupa exatamente a altura disponível */
+.painel-calendario { height: 100%; display: flex; flex-direction: column; padding: clamp(8px, 2vh, 20px); }
+.calendario-cabecalho, .nomes-semana, .legenda-calendario { flex: none; }
+.nomes-semana { margin: 1.5vh 0 4px; }
+.calendario-mes { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
+.calendario-mes .dia-calendario { min-height: 0; padding: 2px; gap: 2px; overflow: hidden; }
+.legenda-calendario { margin-top: 8px; }
+
+/* Meu dia */
+#aba-dia:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+#aba-dia .secao-data, #aba-dia .painel-resumo { margin: 0; padding: 10px 14px; }
+.painel-resumo p { display: none; }
+.painel-resumo h2 { margin: 0; font-size: 15px; }
+.resumo-cards { margin: 6px 0; }
+.resumo-card { padding: 4px; }
+.resumo-numero { display: inline; margin-right: 6px; font-size: 18px; }
+.grade-atividades { grid-column: 1 / -1; min-height: 0; }
+.grade-atividades .painel { overflow: auto; padding: 12px 16px; }
+.lista-atividades { max-height: none; overflow: visible; }
+.grade-atividades textarea { min-height: 44px; height: 44px; }
+
+/* Pomodoro */
+.pomo-pagina { min-height: 100%; justify-content: center; gap: clamp(6px, 2vh, 18px); padding: 0; }
+.relogio { width: min(360px, 60vw, 44vh); margin-top: 1vh; container-type: inline-size; flex: none; }
+#tempo-display, .estilo-vela #tempo-display { font-size: 19cqw; }
+.carinha { font-size: 8cqw; }
+.estilo-vela .vela { bottom: 24%; }
+.cera { width: 24%; height: calc(14% + var(--resta, 1) * 56%); }
+.chama { left: calc(50% - 15px); }
+.cera::before { left: calc(50% - 2px); }
+.prato { width: 46%; }
+
+/* telas baixas */
+@media (max-height: 650px) {
+    .cabecalho .subtitulo, .cabecalho p { display: none; }
+    .relogio { width: min(300px, 55vw, 40vh); }
+    .pomo-botoes button { padding: 8px 20px; }
+}
+
+/* celulares */
+@media (max-width: 700px) {
+    body { padding: 8px 8px 8px 84px; }
+    .abas { left: 6px; top: 6px; bottom: 6px; width: 70px; padding: 5px; }
+    .botao-aba { padding: 10px 2px; font-size: 10px; text-align: center; }
+    .cabecalho .subtitulo, .cabecalho p { display: none; }
+    #aba-dia:not([hidden]) { display: block; }
+    #aba-dia > * , #aba-dia .secao-data { margin-bottom: 8px; }
+    .grade-atividades .painel { overflow: visible; }
+    form { grid-template-columns: minmax(0, 1fr); }
+    form textarea, form label[for^="horario"], form input[type="time"] { grid-column: 1; grid-row: auto; }
+    .nomes-semana, .calendario-mes { gap: 2px; }
+    .numero-dia { font-size: 14px; }
+    .dock { left: 14px; bottom: 14px; }
+    #dock-abrir { width: 54px; height: 54px; padding: 0; font-size: 0; }
+    #dock-abrir::before { content: "🎵"; font-size: 22px; }
+}
+/* orelhas e botão Iniciar visíveis sobre o fundo rosa */
+.relogio::before, .relogio::after { background: var(--terracota); }
+.pomo-botoes .principal { background: #9C574E; color: white; }
+.pomo-botoes button { box-shadow: 0 3px 10px rgba(98, 84, 93, 0.18); }
