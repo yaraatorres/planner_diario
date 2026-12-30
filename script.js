@@ -187,7 +187,7 @@ function porHorario(a, b) {
 
 const miniCalendario = document.getElementById("mini-calendario");
 const MAXIMO_POR_DIA = 2;
-const telaEstreita = window.matchMedia("(max-width: 960px)");
+const telaEstreita = window.matchMedia("(max-width: 960px), (max-height: 520px)");
 
 function atualizarCalendario() {
     calendarioMes.innerHTML = "";
@@ -251,12 +251,13 @@ function atualizarCalendario() {
 
         const nomes = atividades.map(({ atividade }) => atividade.nome).join(", ");
         cartao.setAttribute("aria-label", `Dia ${dia}${nomes ? ": " + nomes : ""}`);
-        cartao.append(topo, etiquetas);
+        const conteudo = document.createElement("span");
+        conteudo.className = "conteudo-dia";
+        conteudo.append(topo, etiquetas);
+        cartao.append(conteudo);
         cartao.addEventListener("click", () => {
             selecionarData(data);
             calendarioMes.querySelector(".selecionado")?.focus({ preventScroll: true });
-            // em telas estreitas o painel do dia fica abaixo do calendário
-            if (telaEstreita.matches) document.getElementById("painel-lateral").scrollIntoView({ block: "start" });
         });
         calendarioMes.appendChild(cartao);
 
@@ -303,13 +304,42 @@ function alternarConclusao(atividade) {
     [...marcadores].find(botao => botao.atividade === atividade)?.focus({ preventScroll: true });
 }
 
-function excluirAtividade(atividade, periodo) {
-    if (!confirm(`Excluir "${atividade.nome}"?`)) return;
+// caixa "Tem certeza?": devolve true só quando a pessoa escolhe Sim
+const caixaConfirmar = document.getElementById("confirmar");
+let responderConfirmacao = null;
+
+function pedirConfirmacao() {
+    caixaConfirmar.showModal();
+    return new Promise(resolver => responderConfirmacao = resolver);
+}
+
+function fecharConfirmacao(resposta) {
+    caixaConfirmar.close();
+    responderConfirmacao?.(resposta);
+    responderConfirmacao = null;
+}
+
+caixaConfirmar.addEventListener("submit", event => {
+    event.preventDefault();
+    fecharConfirmacao(event.submitter?.value === "sim");
+});
+// Esc ou clicar fora vale como Não
+caixaConfirmar.addEventListener("cancel", event => {
+    event.preventDefault();
+    fecharConfirmacao(false);
+});
+caixaConfirmar.addEventListener("click", event => {
+    if (event.target === caixaConfirmar) fecharConfirmacao(false);
+});
+
+async function excluirAtividade(atividade, periodo) {
     const listaAtividades = obterPlanejamento(dataSelecionada)[periodo];
+    if (!await pedirConfirmacao()) return;
     const indice = listaAtividades.indexOf(atividade);
     if (indice !== -1) listaAtividades.splice(indice, 1);
     salvarAtividades();
     carregarAtividades();
+    document.querySelector(".aba:not([hidden]) .marcar")?.focus({ preventScroll: true });
 }
 
 function criarBotao(classe, texto, acao) {
@@ -366,7 +396,16 @@ function carregarAtividades() {
     atualizarResumo();
     atualizarCalendario();
     atualizarSemana();
+    avisarRolagem();
 }
+
+// esmaece o fim das listas que têm mais itens do que cabem na tela
+function avisarRolagem() {
+    document.querySelectorAll(".rolavel").forEach(area =>
+        area.classList.toggle("tem-mais", area.scrollHeight - area.scrollTop - area.clientHeight > 4));
+}
+document.addEventListener("scroll", avisarRolagem, true);
+window.addEventListener("resize", avisarRolagem);
 
 // todos os formulários de nova atividade gravam no dia selecionado
 document.querySelectorAll(".form-rapido").forEach(formulario => {
@@ -424,12 +463,23 @@ function atualizarSemana() {
         const titulo = criarBotao("coluna-titulo", "", () => abrir(false));
         titulo.setAttribute("aria-pressed", aberta);
         const nomeDia = document.createElement("span");
+        nomeDia.className = "completo";
         const semana = converterData(data).toLocaleDateString("pt-BR", { weekday: "long" }).replace("-feira", "");
         nomeDia.textContent = data === obterDataAtual() ? `Hoje, ${semana}` : semana;
         const numero = document.createElement("strong");
         numero.textContent = converterData(data).getDate();
-        titulo.append(nomeDia, numero);
+        const nomeCurto = document.createElement("span");
+        nomeCurto.className = "curto";
+        nomeCurto.textContent = semana.slice(0, 3);
+        titulo.append(nomeDia, nomeCurto, numero);
         coluna.appendChild(titulo);
+
+        const conteudo = document.createElement("div");
+        conteudo.className = "coluna-conteudo";
+        const listas = document.createElement("div");
+        listas.className = "coluna-listas rolavel";
+        conteudo.appendChild(listas);
+        coluna.appendChild(conteudo);
 
         ["dia", "noite"].forEach(periodo => {
             const atividades = planejamento[periodo] || [];
@@ -439,7 +489,9 @@ function atualizarSemana() {
                 const lista = document.createElement("div");
                 lista.className = `lista-${periodo}`;
                 preencherLista(lista, atividades, periodo);
-                coluna.append(subtitulo, lista);
+                const grupo = document.createElement("div");
+                grupo.append(subtitulo, lista);
+                listas.appendChild(grupo);
                 return;
             }
             [...atividades].sort(porHorario).forEach(atividade => {
@@ -450,11 +502,12 @@ function atualizarSemana() {
                 const nome = document.createElement("span");
                 nome.textContent = atividade.nome;
                 etiqueta.append(hora, nome);
-                coluna.appendChild(etiqueta);
+                listas.appendChild(etiqueta);
             });
         });
 
-        coluna.appendChild(aberta ? formulario : criarBotao("adicionar-dia", "Adicionar", () => abrir(true)));
+        if (aberta) conteudo.appendChild(formulario);
+        else listas.appendChild(criarBotao("adicionar-dia", "Adicionar", () => abrir(true)));
         colunas.appendChild(coluna);
     });
 }
@@ -501,8 +554,8 @@ function abrirAba(nome) {
         botao.setAttribute("aria-selected", ativa);
         document.getElementById(`aba-${botao.dataset.aba}`).hidden = !ativa;
     });
-    document.body.classList.toggle("noturno", nome === "pomodoro");
     atualizarMini();
+    avisarRolagem();
 }
 
 document.querySelectorAll("[data-aba]").forEach(botao => {
