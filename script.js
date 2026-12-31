@@ -359,16 +359,6 @@ function preencherLista(lista, atividades, periodo) {
     }
 }
 
-// 30 vira "trinta", para o título grande do calendário
-function porExtenso(dia) {
-    const ate19 = ["", "primeiro", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez",
-        "onze", "doze", "treze", "catorze", "quinze", "dezesseis", "dezessete", "dezoito", "dezenove"];
-    if (dia < 20) return ate19[dia];
-    const dezena = dia < 30 ? "vinte" : "trinta";
-    const unidade = dia % 10;
-    return unidade ? `${dezena} e ${unidade === 1 ? "um" : ate19[unidade]}` : dezena;
-}
-
 function carregarAtividades() {
     const planejamento = obterPlanejamento(dataSelecionada);
     document.querySelectorAll("[data-lista]").forEach(lista =>
@@ -377,7 +367,7 @@ function carregarAtividades() {
     const titulo = converterData(dataSelecionada).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
     preencherTexto("[data-titulo-dia]", titulo.replace("-feira", ""));
     const [diaSemana, diaEMes] = titulo.replace("-feira", "").split(", ");
-    preencherTexto("[data-titulo-extenso]", `${diaSemana}, dia ${porExtenso(converterData(dataSelecionada).getDate())}.`);
+    preencherTexto("[data-titulo-extenso]", `${diaSemana}, dia ${converterData(dataSelecionada).getDate()}`);
     preencherTexto("[data-titulo-curto]", dataSelecionada === obterDataAtual() ? "Hoje" : diaEMes);
 
     atualizarCalendario();
@@ -718,6 +708,17 @@ function escolherTema(tema) {
 }
 $("tema-alternar").addEventListener("click", () => escolherTema(document.documentElement.dataset.tema === "escuro" ? "claro" : "escuro"));
 escolherTema(document.documentElement.dataset.tema || "claro");
+
+// paleta do modo claro: a verde (nova) ou a original (primeira versão do planner)
+function escolherPaleta(paleta) {
+    document.documentElement.dataset.paleta = paleta;
+    const texto = paleta === "original" ? "Mudar para a paleta verde" : "Mudar para a paleta original";
+    $("paleta-alternar").title = texto;
+    $("paleta-alternar").setAttribute("aria-label", texto);
+    try { localStorage.setItem("myDailyPlanner_paleta", paleta); } catch {}
+}
+$("paleta-alternar").addEventListener("click", () => escolherPaleta(document.documentElement.dataset.paleta === "original" ? "verde" : "original"));
+escolherPaleta(document.documentElement.dataset.paleta || "verde");
 
 /* ===== Estilo do relógio: fofo ou vela ===== */
 function escolherEstilo(estilo) {

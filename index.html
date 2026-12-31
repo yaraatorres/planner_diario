@@ -8,9 +8,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- a fonte carrega sem segurar a página: com internet lenta, o planner abre na hora -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Space+Grotesk:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
-    <!-- aplica o tema salvo antes de desenhar a página, para não piscar -->
+    <!-- aplica o tema e a paleta salvos antes de desenhar a página, para não piscar -->
     <script>
         try { document.documentElement.dataset.tema = localStorage.getItem("myDailyPlanner_tema") || "claro"; } catch {}
+        try { document.documentElement.dataset.paleta = localStorage.getItem("myDailyPlanner_paleta") === "original" ? "original" : "verde"; } catch {}
     </script>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -31,6 +32,9 @@
                     <rect class="fone-lado" x="45" y="30" width="15" height="22" rx="7"/>
                     <g class="fone-nota"><path d="M30 40V26L41 23V37"/><circle cx="27" cy="40" r="3"/><circle cx="38" cy="37" r="3"/></g>
                 </svg>
+            </button>
+            <button type="button" id="paleta-alternar" aria-label="Trocar a paleta de cores">
+                <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6C11 6 5 12.500 5 20.500S11.500 34 19 34C22.500 34 23 31.500 22 29.500C20.800 27 22.500 25 25 25H29C33 25 35 22.500 35 19C35 11.500 28.500 6 20 6Z"/><circle cx="12.500" cy="20" r="2.300"/><circle cx="17" cy="13.500" r="2.300"/><circle cx="25" cy="13.500" r="2.300"/></svg>
             </button>
             <button type="button" id="tema-alternar" aria-label="Modo escuro" aria-pressed="false">
                 <svg viewBox="0 0 40 40" aria-hidden="true">
@@ -222,14 +226,14 @@
             </button>
         </div>
         <div class="musica-sons" role="group" aria-label="Sons ambientes">
-            <button type="button" data-som="chuva" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><g fill="#B79ACB"><path d="M80 8C90 26 98 34 98 46A18 18 0 0 1 62 46C62 34 70 26 80 8Z"/><path d="M44 52C53 68 60 75 60 86A16 16 0 0 1 28 86C28 75 35 68 44 52Z"/><path d="M116 52C125 68 132 75 132 86A16 16 0 0 1 100 86C100 75 107 68 116 52Z"/></g></svg></i>Chuva</button>
-            <button type="button" data-som="trovao" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><path d="M92 4L44 68H74L62 116L116 48H84Z" fill="#E3A58E"/></svg></i>Trovão</button>
+            <button type="button" data-som="chuva" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><g style="fill:var(--som-chuva)"><path d="M80 8C90 26 98 34 98 46A18 18 0 0 1 62 46C62 34 70 26 80 8Z"/><path d="M44 52C53 68 60 75 60 86A16 16 0 0 1 28 86C28 75 35 68 44 52Z"/><path d="M116 52C125 68 132 75 132 86A16 16 0 0 1 100 86C100 75 107 68 116 52Z"/></g></svg></i>Chuva</button>
+            <button type="button" data-som="trovao" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><path d="M92 4L44 68H74L62 116L116 48H84Z" style="fill:var(--som-fogo)"/></svg></i>Trovão</button>
             <button type="button" data-som="vento" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><g fill="none" stroke="#FFFDFD" stroke-width="8" stroke-linecap="round"><path d="M22 48H96A17 17 0 1 0 79 31"/><path d="M34 68H124A16 16 0 1 1 108 84"/><path d="M22 88H74A12 12 0 1 1 62 100"/></g></svg></i>Vento</button>
-            <button type="button" data-som="ondas" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><path d="M14 50Q31 28 47 46T80 46T113 46T146 50V104H14Z" fill="#CDB9E2"/><path d="M14 68Q31 50 47 66T80 66T113 66T146 68V104H14Z" fill="#9A80B4"/><path d="M14 88Q31 72 47 86T80 86T113 86T146 88V104H14Z" fill="#7D6592"/></svg></i>Ondas</button>
-            <button type="button" data-som="fogo" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><path d="M80 6C92 30 112 42 112 68C112 88 98 98 80 98C62 98 48 88 48 68C48 50 70 34 80 6Z" fill="#E3A58E"/><path d="M81 46C88 58 96 64 96 77C96 90 89 95 80 95C71 95 64 90 64 78C64 66 76 60 81 46Z" fill="#FFF6E2"/><path d="M42 110L118 94M42 94L118 110" stroke="#B98577" stroke-width="10" stroke-linecap="round"/></svg></i>Fogo</button>
-            <button type="button" data-som="cafe" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><path d="M62 12Q54 20 62 28T62 42M84 12Q76 20 84 28T84 42" fill="none" stroke="#FFFDFD" stroke-width="5" stroke-linecap="round"/><path d="M106 60H116A13 13 0 0 1 116 86H102" fill="none" stroke="#FFFDFD" stroke-width="8"/><path d="M38 50H108V72A30 30 0 0 1 78 102H68A30 30 0 0 1 38 72Z" fill="#FFFDFD"/><path d="M38 50H108V60H38Z" fill="#C98F7E"/><path d="M30 110H116" stroke="#C98F7E" stroke-width="7" stroke-linecap="round"/></svg></i>Café</button>
-            <button type="button" data-som="marrom" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><circle cx="80" cy="60" r="48" fill="#C98F7E"/><path d="M44 60Q53 34 62 60T80 60T98 60T116 60" fill="none" stroke="#FFFDFD" stroke-width="6" stroke-linecap="round"/></svg></i>Ruído marrom</button>
-            <button type="button" data-som="rosa" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><circle cx="80" cy="60" r="48" fill="#F3C6CB"/><path d="M44 60H54L61 42L71 80L81 34L91 84L99 50L105 60H116" fill="none" stroke="#66507A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Ruído rosa</button>
+            <button type="button" data-som="ondas" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><path d="M14 50Q31 28 47 46T80 46T113 46T146 50V104H14Z" style="fill:var(--som-onda-1)"/><path d="M14 68Q31 50 47 66T80 66T113 66T146 68V104H14Z" style="fill:var(--som-onda-2)"/><path d="M14 88Q31 72 47 86T80 86T113 86T146 88V104H14Z" style="fill:var(--som-onda-3)"/></svg></i>Ondas</button>
+            <button type="button" data-som="fogo" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><path d="M80 6C92 30 112 42 112 68C112 88 98 98 80 98C62 98 48 88 48 68C48 50 70 34 80 6Z" style="fill:var(--som-fogo)"/><path d="M81 46C88 58 96 64 96 77C96 90 89 95 80 95C71 95 64 90 64 78C64 66 76 60 81 46Z" fill="#FFF6E2"/><path d="M42 110L118 94M42 94L118 110" style="stroke:var(--som-lenha)" stroke-width="10" stroke-linecap="round"/></svg></i>Fogo</button>
+            <button type="button" data-som="cafe" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><path d="M62 12Q54 20 62 28T62 42M84 12Q76 20 84 28T84 42" fill="none" stroke="#FFFDFD" stroke-width="5" stroke-linecap="round"/><path d="M106 60H116A13 13 0 0 1 116 86H102" fill="none" stroke="#FFFDFD" stroke-width="8"/><path d="M38 50H108V72A30 30 0 0 1 78 102H68A30 30 0 0 1 38 72Z" fill="#FFFDFD"/><path d="M38 50H108V60H38Z" style="fill:var(--som-cafe)"/><path d="M30 110H116" style="stroke:var(--som-cafe)" stroke-width="7" stroke-linecap="round"/></svg></i>Café</button>
+            <button type="button" data-som="marrom" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><circle cx="80" cy="60" r="48" style="fill:var(--som-cafe)"/><path d="M44 60Q53 34 62 60T80 60T98 60T116 60" fill="none" stroke="#FFFDFD" stroke-width="6" stroke-linecap="round"/></svg></i>Ruído marrom</button>
+            <button type="button" data-som="rosa" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><circle cx="80" cy="60" r="48" style="fill:var(--som-rosa)"/><path d="M44 60H54L61 42L71 80L81 34L91 84L99 50L105 60H116" fill="none" style="stroke:var(--som-traco)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Ruído rosa</button>
         </div>
         <label class="musica-volume">Volume <input type="range" id="musica-volume" min="0" max="100" value="70"></label>
         <select id="musica-timer" aria-label="Desligar sozinho">
