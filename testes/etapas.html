@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Foco e descanso em tempo real, sem notificações</title>
+</head>
+<body>
+<script src="comum.js"></script>
+<script>
+testar(async () => {
+    await abrirLimpo();
+    const alturaDaVela = () => D.querySelector(".cera").getBoundingClientRect().height;
+
+    // qualquer notificação, pedido de permissão ou nota tocada fica anotada aqui
+    const incomodos = [];
+    const Falsa = function () { incomodos.push("notificação"); };
+    Falsa.permission = "default";
+    Falsa.requestPermission = async () => incomodos.push("permissão");
+    Object.defineProperty(W, "Notification", { value: Falsa, configurable: true });
+    W.ServiceWorkerRegistration.prototype.showNotification = async () => incomodos.push("notificação");
+    W.AudioContext.prototype.createOscillator = () => incomodos.push("som");
+
+    adicionar("Estudar");
+    mudar("alvo", "0");
+    mudar("foco-min", 0);
+    mudar("foco-seg", 3);
+    mudar("pausa-min", 0);
+    mudar("pausa-seg", 2);
+    mudar("longa-min", 1);
+    W.abrirAba("pomodoro");
+
+    const historico = [];
+    let inicio;
+    const inteira = alturaDaVela();
+    E("btn-iniciar").click();
+    inicio = performance.now();
+    new MutationObserver(() => historico.push({ etapa: E("status-pomodoro").textContent, segundo: (performance.now() - inicio) / 1000 }))
+        .observe(E("status-pomodoro"), { childList: true });
+    ok("a chama se mexe", E("relogio").classList.contains("rodando"));
+    await esperar(2600);
+    ok("a vela diminui", alturaDaVela() < inteira * 0.7, [inteira, alturaDaVela()]);
+    await esperar(16200);
+
+    const [foco, descanso, longo] = ["Hora de focar", "Hora da pausa", "Hora da pausa longa"];
+    igual("foco e descanso se alternam sozinhos", historico.map(h => h.etapa), [descanso, foco, descanso, foco, descanso, foco, longo]);
+    const previsto = [3, 5, 8, 10, 13, 15, 18];
+    ok("cada troca sai na hora certa", historico.every((h, i) => Math.abs(h.segundo - previsto[i]) < 0.8), historico.map(h => h.segundo));
+    igual("nenhuma notificação, permissão ou som", incomodos, []);
+    igual("o relógio segue", E("btn-iniciar").textContent, "Pausar");
+
+    E("btn-iniciar").click();
+    const parado = E("tempo-display").textContent;
+    await esperar(1300);
+    ok("pausar para o relógio e a chama", E("tempo-display").textContent === parado && !E("relogio").classList.contains("rodando"));
+
+    // atividade com horário também não avisa
+    await abrirLimpo();
+    irPara(14, 0);
+    adicionar("Dentista", "14:01");
+    irPara(14, 1);
+    await esperar(1000);
+    ok("não há sino nem lembrete", !/lembrete|notifica/i.test(D.documentElement.outerHTML) && !D.querySelector(".sino"));
+});
+</script>
+</body>
+</html>

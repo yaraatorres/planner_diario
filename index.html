@@ -269,14 +269,7 @@
         <input type="file" id="dados-arquivo" accept=".json,application/json" hidden>
     </dialog>
 
-    <div class="avisos" id="avisos" role="status"></div>
-    <template id="modelo-aviso">
-        <div class="aviso">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="sino" d="M12 3.500a5.500 5.500 0 0 0-5.500 5.500c0 5-2 6.500-2 7.500h15c0-1-2-2.500-2-7.500A5.500 5.500 0 0 0 12 3.500Z"/><path d="M10 19.500a2.200 2.200 0 0 0 4 0"/></svg>
-            <div><strong></strong><p></p></div>
-            <button type="button" aria-label="Fechar aviso">&times;</button>
-        </div>
-    </template>
+    <p id="erro-salvar" role="alert" hidden>Não consegui salvar. Baixe uma cópia das atividades antes de fechar o planner.</p>
 
     <div class="mini" id="mini" hidden>
         <span aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span>

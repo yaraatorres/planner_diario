@@ -106,19 +106,10 @@ async function excluir(data, nome, resposta) {
 
 /* ===== O que está na tela ou guardado ===== */
 const guardado = () => JSON.parse(localStorage.getItem("myDailyPlanner"));
-const avisos = () => [...D.querySelectorAll("#avisos strong")].map(a => a.textContent);
 
 // nomes das atividades do dia; as concluídas ganham um asterisco
 const nomesDe = data => ["dia", "noite"].flatMap(periodo => W.atividadesDe(data, periodo))
     .map(a => a.nome + (a.concluida ? "*" : ""));
-
-// troca as notificações do sistema por uma lista, para o teste ver o que sairia
-function capturarNotificacoes() {
-    const enviadas = [];
-    Object.defineProperty(W, "Notification", { value: { permission: "granted" }, configurable: true });
-    W.navigator.serviceWorker.getRegistration = async () => ({ showNotification: titulo => enviadas.push(titulo) });
-    return enviadas;
-}
 
 /* ===== Execução ===== */
 async function testar(roteiro) {

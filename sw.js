@@ -1,7 +1,7 @@
 /* Faz o planner abrir sem internet.
    Com internet, os arquivos vêm sempre do site, para uma versão nova aparecer na hora;
    a cópia guardada só é usada quando a rede falha. As atividades não passam por aqui. */
-const CACHE = "planner-v2";
+const CACHE = "planner-v5";
 const ARQUIVOS = ["./", "style.css", "script.js", "sons.js", "manifest.webmanifest", "icones/icone.svg", "icones/icone-192.png"];
 const FONTES = ["https://fonts.googleapis.com", "https://fonts.gstatic.com"];
 
@@ -52,11 +52,4 @@ self.addEventListener("fetch", evento => {
     if (origin === self.location.origin) evento.respondWith(daRede(evento));
     else if (FONTES.includes(origin)) evento.respondWith(daCopia(evento));
     // o resto (a rádio) segue direto para a internet
-});
-
-// clicar na notificação do Pomodoro volta para o planner
-self.addEventListener("notificationclick", evento => {
-    evento.notification.close();
-    evento.waitUntil(self.clients.matchAll({ type: "window" })
-        .then(abas => abas.length ? abas[0].focus() : self.clients.openWindow("./")));
 });

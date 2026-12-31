@@ -1,7 +1,7 @@
 """Roda os testes do planner em um navegador invisível.
 
     python testes/rodar.py              todos
-    python testes/rodar.py foco avisos  só alguns
+    python testes/rodar.py foco etapas  só alguns
 
 Precisa apenas do Python 3.9 ou mais novo e do Chrome, Edge ou Chromium.
 Cada teste usa um perfil temporário: os dados do seu navegador não são tocados.

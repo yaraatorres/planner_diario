@@ -222,20 +222,14 @@ function obterPlanejamento(data) {
 
 let ultimoSalvo = bruto;
 
-let falhouAoSalvar = false;
-
 function salvarAtividades() {
     const texto = JSON.stringify(planejamentos);
     try {
         localStorage.setItem("myDailyPlanner", texto);
         ultimoSalvo = texto;
-        if (falhouAoSalvar) fecharAviso("salvar");
-        falhouAoSalvar = false;
+        document.getElementById("erro-salvar").hidden = true;
     } catch {
-        falhouAoSalvar = true;
-        // na abertura da página, os avisos ainda não estão prontos
-        setTimeout(() => falhouAoSalvar && mostrarAviso("salvar", "Não consegui salvar",
-            "O navegador está sem espaço ou bloqueou os dados. Baixe uma cópia antes de fechar o planner.", false));
+        document.getElementById("erro-salvar").hidden = false;
     }
 }
 
@@ -938,7 +932,6 @@ let temporizadorId = null;
 let segundosRestantes = 25 * 60;
 let fim = 0;
 let iniciado = false;
-let audioCtx = null;
 
 function limitar(input) {
     const n = Math.floor(Number(input.value)) || 0;
@@ -1041,30 +1034,8 @@ function atualizarMini() {
     if (!$("mini").hidden && $("mini").style.left) moverMini($("mini").offsetLeft, $("mini").offsetTop);
 }
 
-function tocarAviso() {
-    // sem permissão de som, as notas ficariam na fila e tocariam atrasadas
-    if (audioCtx.state !== "running") return;
-    [0, 0.25, 0.5].forEach((atraso, i) => {
-        const nota = audioCtx.createOscillator();
-        const ganho = audioCtx.createGain();
-        const t = audioCtx.currentTime + atraso;
-        nota.frequency.value = [523, 659, 784][i];
-        ganho.gain.setValueAtTime(0.2, t);
-        ganho.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
-        nota.connect(ganho).connect(audioCtx.destination);
-        nota.start(t);
-        nota.stop(t + 0.4);
-    });
-}
-
-// nome próprio: sons.js já tem uma prepararAudio, e a última carregada valeria para as duas
-function prepararAviso() {
-    audioCtx = audioCtx || new AudioContext();
-    audioCtx.resume();
-}
-
 /* Os tempos escolhidos valem sempre (localStorage). O Pomodoro em andamento fica só
-   nesta aba (sessionStorage), para duas abas abertas não tocarem o aviso juntas. */
+   nesta aba (sessionStorage). */
 const CAMPOS_TEMPO = ["foco-min", "foco-seg", "pausa-min", "pausa-seg", "longa-min"];
 
 // só quando a pessoa muda: outra aba pode ter escolhido tempos diferentes
@@ -1129,8 +1100,6 @@ function recuperarPomodoro() {
         ultimoRegistro = Math.max(segundosRestantes, Math.min(salvo.registro || 0, duracao(modoAtual)));
         if (salvo.rodando) {
             iniciar();
-            // o navegador só libera o som depois de um clique ou tecla nesta página
-            ["pointerup", "keydown"].forEach(t => document.addEventListener(t, prepararAviso, { once: true }));
         } else {
             $("status-pomodoro").textContent = modoAtual === "foco" ? "Foco parado" : "Pausa parada";
         }
@@ -1144,77 +1113,6 @@ function recuperarPomodoro() {
     $("status-pomodoro").textContent = terminou === "foco" ? "O foco terminou" : "A pausa terminou";
     guardarPomodoro();
 }
-
-/* ===== Aviso de que o descanso ou o foco começou ===== */
-function textoDuracao(modo) {
-    const total = duracao(modo);
-    const partes = [];
-    if (total >= 60) partes.push(`${Math.floor(total / 60)} min`);
-    if (total % 60) partes.push(`${total % 60} s`);
-    return partes.join(" e ");
-}
-
-function avisarEtapa() {
-    const tempo = textoDuracao(modoAtual);
-    const alvo = acharAlvo()?.atividade.nome;
-    const [titulo, texto] = {
-        foco: ["Foco iniciado", `${tempo} de foco${alvo ? ` em: ${alvo}` : ""}.`],
-        pausa: ["Descanso iniciado", `Você tem ${tempo} para descansar.`],
-        longa: ["Descanso longo iniciado", `Você completou ${CICLOS_ATE_PAUSA_LONGA} ciclos. Aproveite ${tempo}.`]
-    }[modoAtual];
-    mostrarAviso("etapa", titulo, texto, true);
-    // em outra aba ou programa, o aviso sai pelo sistema
-    if (document.hidden || !document.hasFocus()) notificar("pomodoro", titulo, texto);
-}
-
-const MAXIMO_DE_AVISOS = 4;
-
-// um aviso novo com a mesma chave toma o lugar do anterior
-function mostrarAviso(chave, titulo, texto, some) {
-    fecharAviso(chave);
-    const aviso = $("modelo-aviso").content.firstElementChild.cloneNode(true);
-    aviso.dataset.chave = chave;
-    aviso.some = some;
-    aviso.querySelector("strong").textContent = titulo;
-    aviso.querySelector("p").textContent = texto;
-    aviso.querySelector("button").addEventListener("click", () => fecharAviso(chave));
-    $("avisos").append(aviso);
-    if ($("avisos").children.length > MAXIMO_DE_AVISOS) fecharAviso($("avisos").firstElementChild.dataset.chave);
-    agendarSumico(aviso);
-}
-
-function fecharAviso(chave) {
-    const aviso = [...$("avisos").children].find(a => a.dataset.chave === chave);
-    if (!aviso) return;
-    clearTimeout(aviso.sumirId);
-    aviso.remove();
-}
-
-// só conta os segundos com a página à vista, para o aviso não sumir sem ser lido
-function agendarSumico(aviso) {
-    clearTimeout(aviso.sumirId);
-    if (aviso.some && !document.hidden) aviso.sumirId = setTimeout(() => fecharAviso(aviso.dataset.chave), 10000);
-}
-
-async function notificar(etiqueta, titulo, texto) {
-    if (!("Notification" in window) || Notification.permission !== "granted") return;
-    const opcoes = { body: texto, icon: "icones/icone-192.png", tag: etiqueta, renotify: true, silent: audioCtx?.state === "running" };
-    try {
-        // no celular, só o service worker pode mostrar notificações
-        const registro = await navigator.serviceWorker?.getRegistration();
-        if (registro) return await registro.showNotification(titulo, opcoes);
-        const notificacao = new Notification(titulo, opcoes);
-        notificacao.onclick = () => { window.focus(); notificacao.close(); };
-    } catch {}
-}
-
-function pedirNotificacoes() {
-    try {
-        if ("Notification" in window && Notification.permission === "default") Notification.requestPermission()?.catch(() => {});
-    } catch {}
-}
-
-document.addEventListener("visibilitychange", () => [...$("avisos").children].forEach(agendarSumico));
 
 // o navegador atrasa o setInterval de abas em segundo plano; dentro de um worker, não
 function ligarPulso(acao, intervalo = 250) {
@@ -1238,7 +1136,6 @@ function pausar() {
 }
 
 function iniciar() {
-    prepararAviso();
     iniciado = true;
     fim = Date.now() + segundosRestantes * 1000;
     const pulso = ligarPulso(() => {
@@ -1250,8 +1147,6 @@ function iniciar() {
             const inicio = Date.now() - fim < 5000 ? fim : Date.now();
             fim = inicio + segundosRestantes * 1000;
             $("status-pomodoro").textContent = textoEtapa();
-            tocarAviso();
-            avisarEtapa();
             guardarPomodoro();
         } else if (ultimoRegistro - segundosRestantes >= 60) {
             registrarFoco(); // de minuto em minuto, para não perder nada se a aba for fechada
@@ -1265,10 +1160,7 @@ function iniciar() {
 }
 
 function alternar() {
-    if (temporizadorId === null) {
-        pedirNotificacoes();
-        return iniciar();
-    }
+    if (temporizadorId === null) return iniciar();
     // o tempo exato do clique, sem esperar a próxima batida do relógio
     segundosRestantes = Math.min(segundosRestantes, Math.max(1, Math.ceil((fim - Date.now()) / 1000)));
     registrarFoco();
@@ -1277,7 +1169,6 @@ function alternar() {
 
 function zerar() {
     registrarFoco();
-    fecharAviso("etapa");
     iniciado = false;
     modoAtual = "foco";
     ciclosSeguidos = 0;

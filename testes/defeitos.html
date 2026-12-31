@@ -45,17 +45,17 @@ testar(async () => {
     adicionar("Sem espaço");
     await esperar(50);
     ok("a atividade aparece mesmo sem salvar", listaDoDia().includes("Sem espaço"));
-    igual("e um aviso explica", avisos(), ["Não consegui salvar"]);
+    ok("e uma mensagem explica", !E("erro-salvar").hidden);
     W.lerDeOutraAba();
     ok("ela não some da memória", listaDoDia().includes("Sem espaço"));
     armazem.setItem = gravar;
     adicionar("Com espaço");
-    igual("depois, tudo é salvo e o aviso fecha",
-        [guardado()[W.obterDataAtual()].dia.map(a => a.nome), avisos()], [["Sem espaço", "Com espaço"], []]);
+    igual("depois, tudo é salvo e a mensagem some",
+        [guardado()[W.obterDataAtual()].dia.map(a => a.nome), E("erro-salvar").hidden], [["Sem espaço", "Com espaço"], true]);
 
     await abrirLimpo();
     mudar("longa-min", "0");
-    igual("a pausa longa tem ao menos 1 minuto", W.textoDuracao("longa"), "1 min");
+    igual("a pausa longa tem ao menos 1 minuto", W.duracao("longa"), 60);
 
     // teclado na janela de edição
     adicionar("Antes");

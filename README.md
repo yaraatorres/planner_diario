@@ -15,7 +15,7 @@ Planner diário que roda no navegador, com calendário do mês, visão da semana
 - **Calendário e semana:** atividades de dia e de noite, com horário opcional.
 - **Repetições:** todo dia ou só em alguns dias da semana. Dá para mudar ou excluir um único dia ou todos os próximos.
 - **Pendências:** o que ficou para trás nos últimos 7 dias pode ser trazido para hoje de uma vez.
-- **Pomodoro:** tempos ajustáveis, em forma de relógio ou de uma vela que derrete. Escolha em qual atividade focar e veja quanto tempo dedicou a ela. Foco e descanso se alternam sozinhos, com um aviso a cada troca. Tem pausa longa a cada 4 ciclos, e a contagem continua se a página for recarregada.
+- **Pomodoro:** tempos ajustáveis, em forma de relógio ou de uma vela que derrete. Escolha em qual atividade focar e veja quanto tempo dedicou a ela. Foco e descanso se alternam sozinhos. Tem pausa longa a cada 4 ciclos, e a contagem continua se a página for recarregada.
 - **Música e sons:** rádio lo-fi e oito sons ambientes, com desligamento automático.
 - **Aparência:** modo claro e escuro, e duas paletas no modo claro.
 - **Cópia de segurança:** baixe um arquivo com tudo e restaure em outro aparelho.
@@ -49,7 +49,7 @@ Os testes abrem o planner em um navegador invisível e usam a página como uma p
 python testes/rodar.py
 ```
 
-Para rodar só alguns, informe os nomes: `python testes/rodar.py avisos foco`.
+Para rodar só alguns, informe os nomes: `python testes/rodar.py etapas foco`.
 
 ## Como é feito
 
