@@ -25,6 +25,12 @@
     --aberto: #FFF3EF;
 
     /* o que muda entre o modo claro e o escuro */
+    --cera: #F6E9D2;
+    --cera-borda: rgba(92, 64, 28, 0.28);
+    --pavio: #6B5947;
+    --fogo: #F59B35;
+    --miolo: #FFE493;
+    --madeira: #A67A45;
     color-scheme: light;
     --sobre-ameixa: white;
     --sobre-acento: #000000;
@@ -54,13 +60,6 @@
     --som-cafe: #D9798B;
     --som-rosa: #FFCED8;
     --som-traco: #2F3D2C;
-    --cera: #FEFAF3;
-    --cera-sombra: #EBC0C4;
-    --cera-topo: #F5C6CC;
-    --fogo: #F28DA0;
-    --pavio: #2F3D2C;
-    --brilho: rgba(254, 250, 243, 0.7);
-    --brilho-fora: rgba(254, 250, 243, 0.4);
     --visto: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='white' stroke-width='2'%3E%3Cpath d='M2.5 6.5 5 9l4.500-5.500'/%3E%3C/svg%3E");
     /* cores difusas: a primária e a secundária sobre o rosa do fundo */
     --imagem-fundo:
@@ -69,8 +68,8 @@
         radial-gradient(ellipse 50% 60% at 15% 100%, #FFDDDD, transparent),
         linear-gradient(#FFCED8, #FFCED8);
 
-    --serifa: "Newsreader", Georgia, serif;
-    --tabela: "Space Grotesk", "Segoe UI", sans-serif;
+    --serifa: "Fraunces", Georgia, serif;
+    --tabela: "Nunito Sans", "Segoe UI", sans-serif;
     --borda: 1.5px solid var(--moldura);
 }
 
@@ -105,12 +104,6 @@
     --ponto-noite: #9B7BC4;
     --som: #DDD0E8;
     --som-ligado: #66507A;
-    --cera: #FFFFFF;
-    --cera-sombra: #DCC7DB;
-    --cera-topo: #EFE0EA;
-    --pavio: #261D2E;
-    --brilho: rgba(255, 246, 226, 0.6);
-    --brilho-fora: rgba(255, 246, 226, 0.3);
     --visto: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='white' stroke-width='2'%3E%3Cpath d='M2.5 6.5 5 9l4.500-5.500'/%3E%3C/svg%3E");
     /* cores difusas: os mesmos lilás, rosa e pêssego das etiquetas, iguais em todas as abas */
     --imagem-fundo:
@@ -130,7 +123,6 @@
     --hoje-selecionado: #E99C7E;
     --sobre-hoje-selecionado: #261D2E;
     --anel-pausa: #E99C7E;
-    --fogo: #E99C7E;
     --som-chuva: #B79ACB;
     --som-fogo: #E3A58E;
     --som-onda-1: #CDB9E2;
@@ -172,7 +164,6 @@
     --botao-destaque-foco: #DCE5EC;
     --hoje-selecionado: #D3B09F;
     --anel-pausa: #D3B09F;
-    --fogo: #D3B09F;
     --sobre-hoje-selecionado: #18202A;
     --janela: #262E36;
     --cortina: rgba(10, 13, 16, 0.65);
@@ -191,12 +182,6 @@
     --som-cafe: #C98F7E;
     --som-rosa: #F3C6CB;
     --som-traco: #66507A;
-    --cera: #DAD4CF;
-    --cera-sombra: #ABA39F;
-    --cera-topo: #C6BFB9;
-    --pavio: #AEBAC4;
-    --brilho: rgba(255, 240, 216, 0.12);
-    --brilho-fora: rgba(255, 240, 216, 0.06);
     --visto: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%2318202A' stroke-width='2'%3E%3Cpath d='M2.5 6.5 5 9l4.500-5.500'/%3E%3C/svg%3E");
     --imagem-fundo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1280 820' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='ceu' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2312161B'/%3E%3Cstop offset='1' stop-color='%231F272F'/%3E%3C/linearGradient%3E%3CradialGradient id='nevoa'%3E%3Cstop offset='0' stop-color='%233A4855' stop-opacity='0.5'/%3E%3Cstop offset='1' stop-color='%233A4855' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='1280' height='820' fill='url(%23ceu)'/%3E%3Cellipse cx='700' cy='330' rx='900' ry='210' transform='rotate(-24 700 330)' fill='url(%23nevoa)'/%3E%3Ccircle cx='1189' cy='568' r='1.9' fill='%23DCE6EF' opacity='0.66'/%3E%3Ccircle cx='40' cy='267' r='1.9' fill='%23DCE6EF' opacity='0.60'/%3E%3Ccircle cx='928' cy='220' r='1.9' fill='%23DCE6EF' opacity='0.74'/%3E%3Ccircle cx='677' cy='267' r='1.9' fill='%23DCE6EF' opacity='0.62'/%3E%3Ccircle cx='279' cy='722' r='1.9' fill='%23DCE6EF' opacity='0.66'/%3E%3Ccircle cx='906' cy='366' r='1.9' fill='%23DCE6EF' opacity='0.67'/%3E%3Ccircle cx='924' cy='759' r='1.9' fill='%23DCE6EF' opacity='0.70'/%3E%3Ccircle cx='1047' cy='287' r='1.9' fill='%23DCE6EF' opacity='0.71'/%3E%3Ccircle cx='885' cy='123' r='1.9' fill='%23DCE6EF' opacity='0.69'/%3E%3Ccircle cx='634' cy='191' r='1.3' fill='%23DCE6EF' opacity='0.49'/%3E%3Ccircle cx='93' cy='777' r='1.3' fill='%23DCE6EF' opacity='0.45'/%3E%3Ccircle cx='1192' cy='647' r='1.3' fill='%23DCE6EF' opacity='0.57'/%3E%3Ccircle cx='362' cy='762' r='1.3' fill='%23DCE6EF' opacity='0.58'/%3E%3Ccircle cx='547' cy='389' r='1.3' fill='%23DCE6EF' opacity='0.57'/%3E%3Ccircle cx='1006' cy='338' r='1.3' fill='%23DCE6EF' opacity='0.55'/%3E%3Ccircle cx='1089' cy='755' r='1.3' fill='%23DCE6EF' opacity='0.58'/%3E%3Ccircle cx='1125' cy='686' r='1.3' fill='%23DCE6EF' opacity='0.55'/%3E%3Ccircle cx='773' cy='22' r='1.3' fill='%23DCE6EF' opacity='0.47'/%3E%3Ccircle cx='757' cy='668' r='1.3' fill='%23DCE6EF' opacity='0.43'/%3E%3Ccircle cx='97' cy='253' r='1.3' fill='%23DCE6EF' opacity='0.40'/%3E%3Ccircle cx='358' cy='187' r='1.3' fill='%23DCE6EF' opacity='0.45'/%3E%3Ccircle cx='1160' cy='16' r='1.3' fill='%23DCE6EF' opacity='0.54'/%3E%3Ccircle cx='124' cy='193' r='1.3' fill='%23DCE6EF' opacity='0.46'/%3E%3Ccircle cx='539' cy='509' r='1.3' fill='%23DCE6EF' opacity='0.59'/%3E%3Ccircle cx='20' cy='145' r='1.3' fill='%23DCE6EF' opacity='0.49'/%3E%3Ccircle cx='389' cy='159' r='1.3' fill='%23DCE6EF' opacity='0.44'/%3E%3Ccircle cx='1089' cy='70' r='1.3' fill='%23DCE6EF' opacity='0.40'/%3E%3Ccircle cx='679' cy='532' r='1.3' fill='%23DCE6EF' opacity='0.43'/%3E%3Ccircle cx='587' cy='487' r='1.3' fill='%23DCE6EF' opacity='0.43'/%3E%3Ccircle cx='672' cy='34' r='1.3' fill='%23DCE6EF' opacity='0.51'/%3E%3Ccircle cx='746' cy='648' r='1.3' fill='%23DCE6EF' opacity='0.43'/%3E%3Ccircle cx='1058' cy='188' r='1.3' fill='%23DCE6EF' opacity='0.53'/%3E%3Ccircle cx='139' cy='703' r='1.3' fill='%23DCE6EF' opacity='0.53'/%3E%3Ccircle cx='822' cy='313' r='1.3' fill='%23DCE6EF' opacity='0.42'/%3E%3Ccircle cx='853' cy='105' r='1.3' fill='%23DCE6EF' opacity='0.42'/%3E%3Ccircle cx='1213' cy='580' r='1.3' fill='%23DCE6EF' opacity='0.54'/%3E%3Ccircle cx='143' cy='13' r='1.3' fill='%23DCE6EF' opacity='0.44'/%3E%3Ccircle cx='73' cy='769' r='1.3' fill='%23DCE6EF' opacity='0.40'/%3E%3Ccircle cx='1216' cy='73' r='1.3' fill='%23DCE6EF' opacity='0.56'/%3E%3Ccircle cx='199' cy='537' r='1.3' fill='%23DCE6EF' opacity='0.44'/%3E%3Ccircle cx='487' cy='689' r='1.3' fill='%23DCE6EF' opacity='0.51'/%3E%3Ccircle cx='209' cy='673' r='1.3' fill='%23DCE6EF' opacity='0.45'/%3E%3Ccircle cx='942' cy='73' r='1.3' fill='%23DCE6EF' opacity='0.49'/%3E%3Ccircle cx='140' cy='429' r='1.3' fill='%23DCE6EF' opacity='0.56'/%3E%3Ccircle cx='888' cy='674' r='1.3' fill='%23DCE6EF' opacity='0.59'/%3E%3Ccircle cx='699' cy='709' r='0.9' fill='%23DCE6EF' opacity='0.39'/%3E%3Ccircle cx='520' cy='102' r='0.9' fill='%23DCE6EF' opacity='0.41'/%3E%3Ccircle cx='502' cy='630' r='0.9' fill='%23DCE6EF' opacity='0.33'/%3E%3Ccircle cx='447' cy='216' r='0.9' fill='%23DCE6EF' opacity='0.44'/%3E%3Ccircle cx='1049' cy='124' r='0.9' fill='%23DCE6EF' opacity='0.41'/%3E%3Ccircle cx='67' cy='624' r='0.9' fill='%23DCE6EF' opacity='0.39'/%3E%3Ccircle cx='853' cy='347' r='0.9' fill='%23DCE6EF' opacity='0.43'/%3E%3Ccircle cx='1260' cy='305' r='0.9' fill='%23DCE6EF' opacity='0.33'/%3E%3Ccircle cx='1140' cy='390' r='0.9' fill='%23DCE6EF' opacity='0.37'/%3E%3Ccircle cx='436' cy='670' r='0.9' fill='%23DCE6EF' opacity='0.26'/%3E%3Ccircle cx='493' cy='44' r='0.9' fill='%23DCE6EF' opacity='0.33'/%3E%3Ccircle cx='818' cy='813' r='0.9' fill='%23DCE6EF' opacity='0.41'/%3E%3Ccircle cx='1091' cy='344' r='0.9' fill='%23DCE6EF' opacity='0.35'/%3E%3Ccircle cx='405' cy='55' r='0.9' fill='%23DCE6EF' opacity='0.26'/%3E%3Ccircle cx='376' cy='334' r='0.9' fill='%23DCE6EF' opacity='0.38'/%3E%3Ccircle cx='1111' cy='454' r='0.9' fill='%23DCE6EF' opacity='0.41'/%3E%3Ccircle cx='189' cy='811' r='0.9' fill='%23DCE6EF' opacity='0.30'/%3E%3Ccircle cx='708' cy='636' r='0.9' fill='%23DCE6EF' opacity='0.34'/%3E%3Ccircle cx='423' cy='362' r='0.9' fill='%23DCE6EF' opacity='0.30'/%3E%3Ccircle cx='1050' cy='639' r='0.9' fill='%23DCE6EF' opacity='0.41'/%3E%3Ccircle cx='190' cy='201' r='0.9' fill='%23DCE6EF' opacity='0.31'/%3E%3Ccircle cx='1243' cy='556' r='0.9' fill='%23DCE6EF' opacity='0.32'/%3E%3Ccircle cx='31' cy='375' r='0.9' fill='%23DCE6EF' opacity='0.35'/%3E%3Ccircle cx='28' cy='697' r='0.9' fill='%23DCE6EF' opacity='0.30'/%3E%3Ccircle cx='1019' cy='510' r='0.9' fill='%23DCE6EF' opacity='0.43'/%3E%3Ccircle cx='262' cy='561' r='0.9' fill='%23DCE6EF' opacity='0.31'/%3E%3Ccircle cx='1094' cy='550' r='0.9' fill='%23DCE6EF' opacity='0.27'/%3E%3Ccircle cx='271' cy='219' r='0.9' fill='%23DCE6EF' opacity='0.37'/%3E%3Ccircle cx='894' cy='555' r='0.9' fill='%23DCE6EF' opacity='0.35'/%3E%3Ccircle cx='768' cy='229' r='0.9' fill='%23DCE6EF' opacity='0.41'/%3E%3Ccircle cx='1267' cy='101' r='0.9' fill='%23DCE6EF' opacity='0.28'/%3E%3Ccircle cx='747' cy='437' r='0.9' fill='%23DCE6EF' opacity='0.39'/%3E%3Ccircle cx='54' cy='51' r='0.9' fill='%23DCE6EF' opacity='0.31'/%3E%3Ccircle cx='885' cy='290' r='0.9' fill='%23DCE6EF' opacity='0.33'/%3E%3Ccircle cx='485' cy='448' r='0.9' fill='%23DCE6EF' opacity='0.30'/%3E%3Ccircle cx='171' cy='385' r='0.9' fill='%23DCE6EF' opacity='0.39'/%3E%3Ccircle cx='1047' cy='686' r='0.9' fill='%23DCE6EF' opacity='0.43'/%3E%3Ccircle cx='1219' cy='750' r='0.9' fill='%23DCE6EF' opacity='0.26'/%3E%3Ccircle cx='998' cy='719' r='0.9' fill='%23DCE6EF' opacity='0.40'/%3E%3Ccircle cx='236' cy='279' r='0.9' fill='%23DCE6EF' opacity='0.42'/%3E%3Ccircle cx='355' cy='621' r='0.9' fill='%23DCE6EF' opacity='0.35'/%3E%3Ccircle cx='607' cy='124' r='0.9' fill='%23DCE6EF' opacity='0.27'/%3E%3Ccircle cx='734' cy='537' r='0.9' fill='%23DCE6EF' opacity='0.44'/%3E%3Ccircle cx='411' cy='585' r='0.9' fill='%23DCE6EF' opacity='0.29'/%3E%3Ccircle cx='61' cy='431' r='0.9' fill='%23DCE6EF' opacity='0.43'/%3E%3Ccircle cx='309' cy='321' r='0.9' fill='%23DCE6EF' opacity='0.40'/%3E%3Ccircle cx='602' cy='291' r='0.9' fill='%23DCE6EF' opacity='0.26'/%3E%3Ccircle cx='1246' cy='662' r='0.9' fill='%23DCE6EF' opacity='0.38'/%3E%3Ccircle cx='7' cy='570' r='0.9' fill='%23DCE6EF' opacity='0.37'/%3E%3Ccircle cx='336' cy='9' r='0.9' fill='%23DCE6EF' opacity='0.34'/%3E%3Ccircle cx='569' cy='501' r='0.9' fill='%23DCE6EF' opacity='0.40'/%3E%3Ccircle cx='596' cy='706' r='0.9' fill='%23DCE6EF' opacity='0.25'/%3E%3Ccircle cx='308' cy='450' r='0.9' fill='%23DCE6EF' opacity='0.35'/%3E%3Ccircle cx='524' cy='253' r='0.9' fill='%23DCE6EF' opacity='0.28'/%3E%3Ccircle cx='604' cy='74' r='0.9' fill='%23DCE6EF' opacity='0.29'/%3E%3Ccircle cx='287' cy='27' r='0.9' fill='%23DCE6EF' opacity='0.28'/%3E%3Ccircle cx='263' cy='763' r='0.9' fill='%23DCE6EF' opacity='0.44'/%3E%3Ccircle cx='315' cy='403' r='0.9' fill='%23DCE6EF' opacity='0.25'/%3E%3Ccircle cx='835' cy='624' r='0.9' fill='%23DCE6EF' opacity='0.40'/%3E%3Ccircle cx='249' cy='146' r='0.9' fill='%23DCE6EF' opacity='0.42'/%3E%3Ccircle cx='1023' cy='623' r='0.9' fill='%23DCE6EF' opacity='0.44'/%3E%3Ccircle cx='610' cy='775' r='0.9' fill='%23DCE6EF' opacity='0.30'/%3E%3Ccircle cx='983' cy='768' r='0.9' fill='%23DCE6EF' opacity='0.32'/%3E%3Ccircle cx='623' cy='404' r='0.9' fill='%23DCE6EF' opacity='0.42'/%3E%3Ccircle cx='824' cy='442' r='0.9' fill='%23DCE6EF' opacity='0.29'/%3E%3Ccircle cx='819' cy='29' r='0.9' fill='%23DCE6EF' opacity='0.39'/%3E%3Ccircle cx='549' cy='764' r='0.9' fill='%23DCE6EF' opacity='0.43'/%3E%3Ccircle cx='817' cy='688' r='0.9' fill='%23DCE6EF' opacity='0.29'/%3E%3Ccircle cx='249' cy='638' r='0.9' fill='%23DCE6EF' opacity='0.32'/%3E%3Ccircle cx='180' cy='623' r='0.9' fill='%23DCE6EF' opacity='0.28'/%3E%3Ccircle cx='230' cy='152' r='0.9' fill='%23DCE6EF' opacity='0.32'/%3E%3Ccircle cx='384' cy='473' r='0.9' fill='%23DCE6EF' opacity='0.43'/%3E%3Ccircle cx='648' cy='118' r='0.9' fill='%23DCE6EF' opacity='0.38'/%3E%3Ccircle cx='1168' cy='798' r='0.9' fill='%23DCE6EF' opacity='0.31'/%3E%3Ccircle cx='497' cy='196' r='0.9' fill='%23DCE6EF' opacity='0.40'/%3E%3Ccircle cx='695' cy='228' r='0.9' fill='%23DCE6EF' opacity='0.39'/%3E%3Ccircle cx='679' cy='379' r='0.9' fill='%23DCE6EF' opacity='0.40'/%3E%3Ccircle cx='1210' cy='444' r='0.9' fill='%23DCE6EF' opacity='0.27'/%3E%3C/svg%3E");
 }
@@ -216,7 +201,7 @@ body {
     flex-direction: column;
     background: var(--fundo);
     color: var(--texto);
-    font-family: "Figtree", "Segoe UI", sans-serif;
+    font-family: "Nunito Sans", "Segoe UI", sans-serif;
     font-size: 1rem;
     line-height: 1.3;
 }
@@ -286,11 +271,14 @@ textarea { resize: vertical; }
 .marcar[aria-pressed="true"]::before { background: var(--ameixa) var(--visto) center / 60% no-repeat; }
 .nome-atividade { flex: 1; min-width: 0; text-align: left; line-height: 1.2; overflow-wrap: anywhere; }
 .nome-atividade:hover { text-decoration: underline; }
-.concluida .nome-atividade { text-decoration: line-through; color: var(--texto-suave); }
+.concluida .nome-atividade { color: var(--texto-suave); }
+.concluida .nome-texto { text-decoration: line-through; }
+.foco-atividade { display: block; margin-top: 0.125rem; font-size: 0.8125rem; color: var(--texto-suave); }
+.foco-atividade:empty { display: none; }
 .atividade-item small { font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 .atividade-item .botao-excluir { width: 1.75rem; flex: none; font-size: 1.25rem; color: var(--texto-suave); }
 .atividade-item .botao-excluir:hover { color: var(--texto); }
-.atividade-item.repete .nome-atividade::after { content: " \21BB" / ""; color: var(--texto-suave); }
+.atividade-item.repete .nome-texto::after { content: " \21BB" / ""; color: var(--texto-suave); }
 .pendencias { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.875rem; padding: 0.5rem 0.75rem; border: 1px solid var(--linha); border-radius: 0.75rem; }
 .pendencias p { flex: 1 1 100%; font-weight: 600; }
 .pendencias button { min-height: 2.25rem; padding: 0; border: 0; background: transparent; text-decoration: underline; text-underline-offset: 0.2em; }
@@ -308,7 +296,7 @@ textarea { resize: vertical; }
 .moldura { position: relative; flex: 1; min-height: 0; width: min(73rem, 100% - 9rem); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 22rem; border: 0.6875rem solid var(--moldura); border-bottom: 0; border-radius: 1.75rem 1.75rem 0 0; background: var(--papel); overflow: hidden; }
 .painel-calendario { min-width: 0; min-height: 0; padding: 0.875rem 1.25rem 1rem; display: flex; flex-direction: column; gap: 0.375rem; font-family: var(--tabela); }
 .calendario-cabecalho { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
-#mes-calendario { font-family: inherit; font-size: 1.6875rem; font-weight: 500; letter-spacing: 0; }
+#mes-calendario { font-size: 1.6875rem; }
 .nomes-semana, .calendario-mes { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.3125rem; }
 .nomes-semana { flex: none; font-size: 0.875rem; color: var(--texto-suave); }
 .nomes-semana span { padding: 0 0.4375rem; overflow: hidden; }
@@ -379,12 +367,19 @@ textarea { resize: vertical; }
 .pomo-tempo { min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 0.75rem; container-type: inline-size; }
 #status-pomodoro { font-family: var(--serifa); font-size: 2.125rem; line-height: 1.1; letter-spacing: -0.02em; }
 #tempo-display { font-family: var(--serifa); font-size: min(10.5rem, 38cqw); line-height: 0.95; letter-spacing: -0.03em; font-variant-numeric: lining-nums tabular-nums; margin-bottom: 0.5rem; }
+.digito { display: inline-block; width: 0.57em; text-align: center; }
 .pomo-botoes, .pomo-tempos { display: flex; gap: 0.5rem 1rem; }
 .pomo-botoes { gap: 0.625rem; }
 .pomo-botoes button { min-height: 3rem; padding: 0 1.375rem; border: var(--borda); border-color: var(--ameixa); border-radius: 0.875rem; background: transparent; font-weight: 600; }
 .pomo-botoes .principal { min-width: 8rem; background: var(--botao-destaque); box-shadow: none; }
 .pomo-botoes .principal:hover { background: var(--botao-destaque-foco); }
-.pomo-tempos { margin-top: 0.75rem; }
+.pomo-tempos { margin-top: 0.75rem; flex-wrap: wrap; }
+.pomo-alvo { display: flex; align-items: center; gap: 0.625rem; max-width: 100%; white-space: nowrap; }
+.pomo-alvo select { min-width: 0; width: 15rem; flex: 0 1 auto; text-overflow: ellipsis; }
+.ciclos { display: flex; align-items: center; gap: 0.625rem; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+#ciclos-pontos { display: flex; gap: 0.3125rem; }
+#ciclos-pontos i { width: 0.6875rem; height: 0.6875rem; border: 1.5px solid var(--ameixa); border-radius: 50%; }
+#ciclos-pontos .feito { background: var(--ameixa); }
 .pomo-tempos fieldset { min-width: 0; margin: 0; border: 0; padding: 0; font-size: 0.875rem; white-space: nowrap; }
 .pomo-tempos legend { padding: 0; margin-bottom: 0.25rem; font-weight: 600; }
 .pomo-tempos input { width: 3.25rem; min-height: 2.5rem; padding: 0.25rem; text-align: center; font-size: 1rem; appearance: textfield; }
@@ -418,19 +413,29 @@ textarea { resize: vertical; }
 .vela { display: none; }
 .estilo-vela::before, .estilo-vela::after, .estilo-vela > svg, .estilo-vela .carinha { display: none; }
 .estilo-vela .vela { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
-.cera { position: relative; width: 15%; height: calc(8% + var(--resta, 1) * 38%); background: linear-gradient(90deg, var(--cera-sombra), var(--cera) 30%, var(--cera) 70%, var(--cera-sombra)); transition: height 0.3s linear; }
-/* o topo redondo da vela */
-.cera::before { content: ""; position: absolute; top: -1.6cqw; left: 0; width: 100%; height: 3.2cqw; border-radius: 50%; background: var(--cera-topo); }
-.chama { position: absolute; bottom: 100%; left: 50%; width: 21cqw; height: 22.75cqw; margin-left: -10.5cqw; overflow: visible; }
-.chama .brilho { fill: var(--brilho-fora); }
-.chama .brilho + .brilho { fill: var(--brilho); }
+/* a altura acompanha o tempo que resta: inteira no começo, um toco no fim */
+.cera { position: relative; width: 20%; height: calc(5% + var(--resta, 1) * 41%); border-radius: 1cqw 1cqw 0 0; background: var(--cera); box-shadow: inset 0 0 0 1px var(--cera-borda); transition: height 1s linear; }
+.chama { position: absolute; bottom: calc(100% - 0.4cqw); left: 50%; width: 12cqw; height: 18cqw; margin-left: -6cqw; overflow: visible; }
 .chama .fogo { fill: var(--fogo); }
-.chama .miolo { fill: #FFF6E2; }
-.chama .pavio { fill: none; stroke: var(--pavio); stroke-width: 4; stroke-linecap: round; }
-.chama g { transform-origin: 60px 98px; }
+.chama .miolo { fill: var(--miolo); }
+.chama .pavio { fill: none; stroke: var(--pavio); stroke-width: 7; }
+/* a chama só fica acesa com o tempo correndo */
+.chama g { transform-origin: 40px 95px; opacity: 0; transition: opacity 0.4s; }
+.rodando .chama g { opacity: 1; }
 .rodando .chama g { animation: tremer 1.1s ease-in-out infinite alternate; }
 @keyframes tremer { from { transform: scale(1, 0.95); } to { transform: scale(0.95, 1.06); } }
-.prato { position: relative; z-index: -1; width: 34%; height: 4cqw; margin-top: -1cqw; flex: none; border-radius: 1cqw 1cqw 50% 50% / 1cqw 1cqw 100% 100%; background: var(--ameixa); }
+.prato { width: 39%; height: 7cqw; margin-top: -0.2cqw; flex: none; border-radius: 0 0 2cqw 2cqw; background: var(--madeira); clip-path: polygon(0 0, 100% 0, 91% 100%, 9% 100%); }
+
+/* ===== Aviso de troca de etapa ===== */
+.aviso { position: fixed; top: 4.5rem; right: 1.5rem; z-index: 960; width: min(22rem, 100vw - 1.5rem); display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.5rem 0.75rem 1rem; border: 2px solid var(--moldura); border-radius: 1.125rem; background: var(--janela); box-shadow: 0 1rem 3rem var(--sombra-forte); animation: chegar 0.35s ease-out; }
+.aviso svg { width: 1.75rem; height: 1.75rem; flex: none; fill: none; stroke: var(--ameixa); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.aviso .sino { fill: var(--botao-destaque); }
+.aviso div { flex: 1; min-width: 0; }
+.aviso strong { font-family: var(--serifa); font-size: 1.25rem; font-weight: 500; line-height: 1.2; }
+.aviso p { overflow-wrap: anywhere; color: var(--texto-suave); }
+.aviso button { width: 2.75rem; height: 2.75rem; flex: none; border: 0; border-radius: 50%; background: transparent; font-size: 1.5rem; line-height: 1; }
+.aviso button:hover { background: var(--celula-aberta); }
+@keyframes chegar { from { opacity: 0; transform: translateY(-1rem); } }
 
 /* ===== Janela de edição ===== */
 .modal-edicao { position: fixed; inset: 0; z-index: 1000; display: flex; justify-content: center; align-items: center; padding: 0.75rem; }
@@ -609,6 +614,7 @@ footer { display: none; }
 
 /* ===== Celular ===== */
 @media (max-width: 700px) {
+    .aviso { top: 0.75rem; right: 0.75rem; }
     .cabecalho { height: auto; flex-direction: column; align-items: stretch; gap: 0; padding: 0.375rem 0.75rem 0.375rem; }
     .cabecalho h1 { line-height: 2.25rem; }
     .menu { justify-content: space-between; }
@@ -640,8 +646,9 @@ footer { display: none; }
     .pomo-tempo { grid-area: 3 / 1; align-items: center; gap: 0.375rem; container-type: normal; }
     #status-pomodoro { font-size: 1.5rem; }
     #tempo-display { font-size: min(5.75rem, 15vh); margin-bottom: 0.25rem; }
-    .pomo-tempos { margin-top: 0.375rem; }
-    .pomo-tempos input { width: 2.75rem; }
+    .pomo-tempos { margin-top: 0.375rem; gap: 0.5rem; justify-content: center; }
+    .pomo-tempos fieldset { font-size: 0.8125rem; }
+    .pomo-tempos input { width: 2.25rem; }
 
     .mini { left: auto; right: 6rem; top: 0.5rem; }
     #dados-abrir { position: absolute; right: 3.375rem; top: 0.25rem; width: 2.5rem; height: 2.5rem; }
@@ -702,12 +709,16 @@ footer { display: none; }
     .pomo-lateral > .listas-lateral { display: flex; }
     .pomo-lateral > .form-rapido, .pomo-lateral > h2 { display: none; }
     .relogio-area, .pomo-tempo { grid-area: auto; }
-    .pomo-tempo { align-items: flex-start; gap: 0.375rem; container-type: inline-size; }
+    .pomo-tempo { align-items: flex-start; gap: 0.375rem; container-type: inline-size; justify-content: safe center; overflow-y: auto; scrollbar-width: none; }
+    .pomo-tempo > * { flex: none; }
+    .pomo-alvo select { min-height: 2.25rem; padding-block: 0.25rem; }
+    .ciclos { font-size: 0.8125rem; }
+    .pomo-botoes button { min-height: 2.5rem; }
     .pomo-lateral .atividade-item small { display: none; }
     #status-pomodoro { font-size: 1.25rem; }
-    #tempo-display { font-size: min(5.5rem, 36cqw); margin: 0; }
-    .pomo-tempos { margin-top: 0; }
-    .pomo-tempos input { width: 2.5rem; }
+    #tempo-display { font-size: min(4.5rem, 36cqw); margin: 0; }
+    .pomo-tempos { margin-top: 0; justify-content: flex-start; gap: 0.25rem 0.5rem; }
+    .pomo-tempos input { width: 2.125rem; min-height: 2.25rem; }
     .pomo-botoes .principal { min-width: 6rem; }
     .mini { top: auto; left: auto; bottom: 0.5rem; right: 0.5rem; }
     #musica-abrir, #tema-alternar, #paleta-alternar, #dados-abrir { height: 2.5rem; }
@@ -726,11 +737,11 @@ footer { display: none; }
     .cabecalho { gap: 0.5rem; }
     .icones { gap: 0; }
     #tema-alternar, #paleta-alternar, #dados-abrir { width: 2rem; }
-    #aba-pomodoro { grid-template-columns: 16.5rem minmax(0, 1fr) 14rem; }
+    #aba-pomodoro { grid-template-columns: minmax(0, 20.5rem) minmax(0, 1fr) 14rem; }
     .objetos button { padding: 0 0.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .rodando .chama g, .tocando .fone-nota { animation: none; }
+    .rodando .chama g, .tocando .fone-nota, .aviso { animation: none; }
     .anel, .cera { transition: none; }
 }

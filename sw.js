@@ -52,3 +52,10 @@ self.addEventListener("fetch", evento => {
     else if (FONTES.includes(origin)) evento.respondWith(daCopia(evento));
     // o resto (a rádio) segue direto para a internet
 });
+
+// clicar na notificação do Pomodoro volta para o planner
+self.addEventListener("notificationclick", evento => {
+    evento.notification.close();
+    evento.waitUntil(self.clients.matchAll({ type: "window" })
+        .then(abas => abas.length ? abas[0].focus() : self.clients.openWindow("./")));
+});

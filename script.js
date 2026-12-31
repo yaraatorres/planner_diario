@@ -293,6 +293,10 @@ function gravadasDaSerie(id, desde) {
             .filter(a => a.repeticao === id).map(atividade => ({ data, periodo, atividade }))));
 }
 
+function criarId() {
+    return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+}
+
 // aplica os dias escolhidos no modal à atividade e às próximas
 function trocarRepeticao(atividade, antiga, data, novaData, periodo, dias) {
     const fim = antiga?.fim;
@@ -302,7 +306,7 @@ function trocarRepeticao(atividade, antiga, data, novaData, periodo, dias) {
     if (dias.length === 0) return;
 
     const regra = {
-        id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
+        id: criarId(),
         nome: atividade.nome, horario: atividade.horario, periodo, dias, inicio: novaData,
         excecoes: [...new Set([data, novaData, ...(antiga?.excecoes || [])])].filter(d => d >= novaData),
         origem: antiga ? [...(antiga.origem || []), antiga.id] : []
@@ -373,6 +377,83 @@ function mostrarPendencias() {
             criarBotao("deixar", "Deixar lá", dispensarPendencias));
         area.prepend(aviso);
     });
+}
+
+
+/* ===================================
+   FOCO NAS ATIVIDADES
+   O tempo do Pomodoro soma na atividade escolhida (foco, em segundos, e ciclos) e no
+   total do dia: planejamentos.focos = { "2027-01-31": { segundos, ciclos } }
+=================================== */
+
+let alvoId = null;
+let opcoesAlvo = [];
+
+function obterFocos() {
+    const focos = planejamentos.focos;
+    if (!focos || typeof focos !== "object" || Array.isArray(focos)) planejamentos.focos = {};
+    return planejamentos.focos;
+}
+
+function acharAlvo() {
+    if (!alvoId) return null;
+    for (const data of Object.keys(planejamentos)) {
+        if (!/^\d{4}-/.test(data)) continue;
+        for (const periodo of ["dia", "noite"]) {
+            const atividade = (planejamentos[data][periodo] || []).find(a => a.id === alvoId);
+            if (atividade) return { atividade, data, periodo };
+        }
+    }
+    return null;
+}
+
+// a lista "Focar em" mostra o que falta no dia selecionado e a atividade já escolhida
+function atualizarAlvo() {
+    const alvo = acharAlvo();
+    if (!alvo) alvoId = null;
+    opcoesAlvo = ["dia", "noite"].flatMap(periodo => atividadesDe(dataSelecionada, periodo).sort(porHorario)
+        .filter(a => !a.concluida).map(atividade => ({ atividade, data: dataSelecionada, periodo })));
+    if (alvo && !opcoesAlvo.some(o => o.atividade === alvo.atividade)) opcoesAlvo.unshift(alvo);
+    document.getElementById("alvo").replaceChildren(new Option("Nenhuma atividade", ""),
+        ...opcoesAlvo.map(({ atividade }, i) => {
+            const escolhida = Boolean(alvoId) && atividade.id === alvoId;
+            return new Option(atividade.nome, i, escolhida, escolhida);
+        }));
+}
+
+function escolherAlvo(opcao) {
+    // o tempo até aqui fica com a atividade anterior
+    registrarFoco();
+    alvoId = null;
+    if (opcao) {
+        const { atividade, data, periodo } = opcao;
+        fixarOcorrencia(atividade, data, periodo);
+        const lista = obterPlanejamento(data)[periodo];
+        const escolhida = lista[acharIndice(lista, atividade)];
+        if (escolhida) {
+            escolhida.id = escolhida.id || criarId();
+            alvoId = escolhida.id;
+            salvarAtividades();
+        }
+    }
+    carregarAtividades();
+    guardarPomodoro();
+}
+
+function formatarFoco(segundos) {
+    const minutos = Math.floor((segundos || 0) / 60);
+    if (minutos < 60) return `${minutos} min`;
+    return `${Math.floor(minutos / 60)} h${minutos % 60 ? ` ${minutos % 60} min` : ""}`;
+}
+
+function textoFoco(atividade) {
+    return atividade.foco >= 60 ? `${formatarFoco(atividade.foco)} de foco` : "";
+}
+
+// atualiza os cartões sem redesenhar a lista, para não tirar o foco do teclado
+function atualizarFocoNosCartoes() {
+    document.querySelectorAll(".atividade-item").forEach(cartao =>
+        cartao.querySelector(".foco-atividade").textContent = textoFoco(cartao.querySelector(".marcar").atividade));
 }
 
 
@@ -507,6 +588,11 @@ function alternarConclusao(atividade, periodo) {
     fixarOcorrencia(atividade, dataSelecionada, periodo);
     atividade.concluida = !atividade.concluida;
     salvarAtividades();
+    if (atividade.concluida && alvoId && atividade.id === alvoId) {
+        registrarFoco();
+        alvoId = null;
+        guardarPomodoro();
+    }
     carregarAtividades();
     // a lista é redesenhada, então o foco volta para o mesmo botão
     const marcadores = document.querySelectorAll(".aba:not([hidden]) .marcar");
@@ -587,7 +673,14 @@ function criarCartao(atividade, periodo, lista) {
     marcar.setAttribute("aria-pressed", Boolean(atividade.concluida));
     marcar.setAttribute("aria-label", `Concluir ${atividade.nome}`);
 
-    const nome = criarBotao("nome-atividade", atividade.nome, () => abrirModalEdicao(atividade, periodo));
+    const nome = criarBotao("nome-atividade", "", () => abrirModalEdicao(atividade, periodo));
+    const texto = document.createElement("span");
+    texto.className = "nome-texto";
+    texto.textContent = atividade.nome;
+    const foco = document.createElement("span");
+    foco.className = "foco-atividade";
+    foco.textContent = textoFoco(atividade);
+    nome.append(texto, foco);
     nome.title = "Editar atividade";
 
     const hora = document.createElement("small");
@@ -630,6 +723,7 @@ function carregarAtividades() {
     atualizarCalendario();
     atualizarSemana();
     mostrarPendencias();
+    atualizarAlvo();
     atualizarResumo();
     avisarRolagem();
 }
@@ -805,7 +899,11 @@ document.querySelectorAll("[data-aba]").forEach(botao => {
 =================================== */
 
 const $ = id => document.getElementById(id);
-let modoAtual = "foco";
+const CICLOS_ATE_PAUSA_LONGA = 4;
+let modoAtual = "foco"; // "foco", "pausa" ou "longa"
+let ciclosSeguidos = 0;
+// segundos que restavam na última vez em que o foco foi somado
+let ultimoRegistro = 25 * 60;
 let temporizadorId = null;
 let segundosRestantes = 25 * 60;
 let fim = 0;
@@ -819,7 +917,7 @@ function limitar(input) {
 }
 
 function duracao(modo) {
-    const total = limitar($(`${modo}-min`)) * 60 + limitar($(`${modo}-seg`));
+    const total = limitar($(`${modo}-min`)) * 60 + (modo === "longa" ? 0 : limitar($(`${modo}-seg`)));
     return Math.max(total, 1);
 }
 
@@ -827,10 +925,24 @@ function formatarTempo(s) {
     return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 }
 
+// os algarismos da Fraunces têm larguras diferentes: cada um ganha um espaço fixo,
+// para o relógio não balançar a cada segundo
+function mostrarTempo(texto) {
+    const visor = $("tempo-display");
+    if (visor.textContent === texto && visor.children.length) return;
+    visor.setAttribute("aria-label", texto);
+    visor.replaceChildren(...[...texto].map(letra => {
+        const espaco = document.createElement("span");
+        espaco.textContent = letra;
+        if (letra !== ":") espaco.className = "digito";
+        return espaco;
+    }));
+}
+
 function atualizarDisplay() {
     const texto = formatarTempo(segundosRestantes);
     const rodando = temporizadorId !== null;
-    $("tempo-display").textContent = texto;
+    mostrarTempo(texto);
     $("mini-tempo").textContent = texto;
     preencherTexto("[data-tempo]", texto);
     $("anel").style.strokeDashoffset = 100 - (segundosRestantes / duracao(modoAtual)) * 100;
@@ -842,10 +954,54 @@ function atualizarDisplay() {
     preencherTexto("[data-iniciar]", acao);
     $("mini-play").textContent = rodando ? "❚❚" : "▶";
     $("mini-play").setAttribute("aria-label", rodando ? "Pausar" : "Continuar");
-    $("carinha").textContent = modoAtual === "pausa" ? "ᴗ ‿ ᴗ" : "◕ ‿ ◕";
-    $("relogio").classList.toggle("em-pausa", modoAtual === "pausa");
-    ["foco-min", "foco-seg", "pausa-min", "pausa-seg"].forEach(id => $(id).disabled = rodando);
+    $("carinha").textContent = modoAtual !== "foco" ? "ᴗ ‿ ᴗ" : "◕ ‿ ◕";
+    $("relogio").classList.toggle("em-pausa", modoAtual !== "foco");
+    mostrarCiclos();
+    CAMPOS_TEMPO.forEach(id => $(id).disabled = rodando);
     atualizarMini();
+}
+
+function mostrarCiclos() {
+    const numero = modoAtual === "foco" ? ciclosSeguidos + 1 : ciclosSeguidos;
+    const hoje = obterFocos()[obterDataAtual()];
+    const total = hoje?.segundos >= 60 ? `. Hoje: ${formatarFoco(hoje.segundos)} de foco` : "";
+    $("ciclos-texto").textContent = `Ciclo ${numero} de ${CICLOS_ATE_PAUSA_LONGA}${total}`;
+    [...$("ciclos-pontos").children].forEach((ponto, i) => ponto.classList.toggle("feito", i < ciclosSeguidos));
+}
+
+const textoEtapa = () => ({ foco: "Hora de focar", pausa: "Hora da pausa", longa: "Hora da pausa longa" })[modoAtual];
+
+// soma o foco desde o último registro; "completo" quando o ciclo chegou ao fim
+function registrarFoco(completo = false, data = obterDataAtual()) {
+    if (modoAtual !== "foco") return;
+    const segundos = Math.max(0, ultimoRegistro - segundosRestantes);
+    ultimoRegistro = segundosRestantes;
+    if (segundos === 0 && !completo) return;
+    lerDeOutraAba();
+    const dia = obterFocos()[data] || (obterFocos()[data] = { segundos: 0, ciclos: 0 });
+    dia.segundos += segundos;
+    if (completo) dia.ciclos++;
+    const alvo = acharAlvo()?.atividade;
+    if (alvo) {
+        alvo.foco = (alvo.foco || 0) + segundos;
+        if (completo) alvo.ciclos = (alvo.ciclos || 0) + 1;
+    }
+    salvarAtividades();
+    guardarPomodoro();
+    atualizarFocoNosCartoes();
+}
+
+// terminou o tempo: foco vira pausa (longa a cada 4 ciclos) e pausa vira foco
+function passarEtapa(data) {
+    if (modoAtual === "foco") {
+        registrarFoco(true, data);
+        ciclosSeguidos++;
+        modoAtual = ciclosSeguidos >= CICLOS_ATE_PAUSA_LONGA ? "longa" : "pausa";
+    } else {
+        if (modoAtual === "longa") ciclosSeguidos = 0;
+        modoAtual = "foco";
+    }
+    segundosRestantes = ultimoRegistro = duracao(modoAtual);
 }
 
 function atualizarMini() {
@@ -879,13 +1035,14 @@ function prepararAviso() {
 
 /* Os tempos escolhidos valem sempre (localStorage). O Pomodoro em andamento fica só
    nesta aba (sessionStorage), para duas abas abertas não tocarem o aviso juntas. */
-const CAMPOS_TEMPO = ["foco-min", "foco-seg", "pausa-min", "pausa-seg"];
+const CAMPOS_TEMPO = ["foco-min", "foco-seg", "pausa-min", "pausa-seg", "longa-min"];
 
 function guardarPomodoro() {
     try {
         localStorage.setItem("myDailyPlanner_tempos", JSON.stringify(CAMPOS_TEMPO.map(id => Number($(id).value))));
         sessionStorage.setItem("myDailyPlanner_pomodoro", JSON.stringify({
-            modo: modoAtual, iniciado, rodando: temporizadorId !== null, restantes: segundosRestantes, fim
+            modo: modoAtual, iniciado, rodando: temporizadorId !== null, restantes: segundosRestantes, fim,
+            registro: ultimoRegistro, ciclos: ciclosSeguidos, alvo: alvoId
         }));
     } catch {}
 }
@@ -896,37 +1053,117 @@ function lerGuardado(armazem, chave) {
 
 function recuperarPomodoro() {
     const tempos = lerGuardado("localStorage", "myDailyPlanner_tempos");
-    if (Array.isArray(tempos) && tempos.length === CAMPOS_TEMPO.length) {
-        CAMPOS_TEMPO.forEach((id, i) => $(id).value = Number(tempos[i]) || 0);
+    if (Array.isArray(tempos)) {
+        CAMPOS_TEMPO.forEach((id, i) => { if (i in tempos) $(id).value = Number(tempos[i]) || 0; });
     }
-    segundosRestantes = duracao("foco");
+    segundosRestantes = ultimoRegistro = duracao("foco");
 
     const salvo = lerGuardado("sessionStorage", "myDailyPlanner_pomodoro");
-    if (!salvo?.iniciado || !["foco", "pausa"].includes(salvo.modo)) return;
+    if (typeof salvo?.alvo === "string") {
+        alvoId = salvo.alvo;
+        atualizarAlvo();
+    }
+    if (!salvo?.iniciado || !["foco", "pausa", "longa"].includes(salvo.modo)) return;
+    ciclosSeguidos = Math.min(Math.max(Math.floor(salvo.ciclos) || 0, 0), CICLOS_ATE_PAUSA_LONGA);
     iniciado = true;
     modoAtual = salvo.modo;
     const restantes = salvo.rodando ? Math.ceil((salvo.fim - Date.now()) / 1000) : salvo.restantes;
     if (restantes > 0) {
         segundosRestantes = Math.min(restantes, duracao(modoAtual));
+        ultimoRegistro = Math.max(segundosRestantes, Math.min(salvo.registro || 0, duracao(modoAtual)));
         if (salvo.rodando) {
             iniciar();
             // o navegador só libera o som depois de um clique ou tecla nesta página
             ["pointerup", "keydown"].forEach(t => document.addEventListener(t, prepararAviso, { once: true }));
         } else {
-            $("status-pomodoro").textContent = modoAtual === "pausa" ? "Pausa parada" : "Foco parado";
+            $("status-pomodoro").textContent = modoAtual === "foco" ? "Foco parado" : "Pausa parada";
         }
         return;
     }
     // acabou com a página fechada: deixa a próxima etapa pronta, sem começar sozinha
     const terminou = modoAtual;
-    modoAtual = terminou === "foco" ? "pausa" : "foco";
-    segundosRestantes = duracao(modoAtual);
+    ultimoRegistro = Math.min(salvo.registro || 0, duracao(modoAtual));
+    segundosRestantes = 0;
+    passarEtapa(formatarData(new Date(salvo.fim)));
     $("status-pomodoro").textContent = terminou === "foco" ? "O foco terminou" : "A pausa terminou";
     guardarPomodoro();
 }
 
+/* ===== Aviso de que o descanso ou o foco começou ===== */
+let sumirId = null;
+
+function textoDuracao(modo) {
+    const total = duracao(modo);
+    const partes = [];
+    if (total >= 60) partes.push(`${Math.floor(total / 60)} min`);
+    if (total % 60) partes.push(`${total % 60} s`);
+    return partes.join(" e ");
+}
+
+function avisarEtapa() {
+    const tempo = textoDuracao(modoAtual);
+    const alvo = acharAlvo()?.atividade.nome;
+    const [titulo, texto] = {
+        foco: ["Foco iniciado", `${tempo} de foco${alvo ? ` em: ${alvo}` : ""}.`],
+        pausa: ["Descanso iniciado", `Você tem ${tempo} para descansar.`],
+        longa: ["Descanso longo iniciado", `Você completou ${CICLOS_ATE_PAUSA_LONGA} ciclos. Aproveite ${tempo}.`]
+    }[modoAtual];
+    $("aviso-titulo").textContent = titulo;
+    $("aviso-texto").textContent = texto;
+    $("aviso").hidden = false;
+    agendarSumico();
+    // em outra aba ou programa, o aviso sai pelo sistema
+    if (document.hidden || !document.hasFocus()) notificar(titulo, texto);
+}
+
+function fecharAviso() {
+    clearTimeout(sumirId);
+    $("aviso").hidden = true;
+}
+
+// só conta os segundos com a página à vista, para o aviso não sumir sem ser lido
+function agendarSumico() {
+    clearTimeout(sumirId);
+    if (!document.hidden) sumirId = setTimeout(fecharAviso, 10000);
+}
+
+async function notificar(titulo, texto) {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const opcoes = { body: texto, icon: "icones/icone-192.png", tag: "pomodoro", renotify: true, silent: audioCtx?.state === "running" };
+    try {
+        // no celular, só o service worker pode mostrar notificações
+        const registro = await navigator.serviceWorker?.getRegistration();
+        if (registro) return await registro.showNotification(titulo, opcoes);
+        const notificacao = new Notification(titulo, opcoes);
+        notificacao.onclick = () => { window.focus(); notificacao.close(); };
+    } catch {}
+}
+
+function pedirNotificacoes() {
+    try {
+        if ("Notification" in window && Notification.permission === "default") Notification.requestPermission()?.catch(() => {});
+    } catch {}
+}
+
+$("aviso-fechar").addEventListener("click", fecharAviso);
+document.addEventListener("visibilitychange", () => $("aviso").hidden || agendarSumico());
+
+// o navegador atrasa o setInterval de abas em segundo plano; dentro de um worker, não
+function ligarPulso(acao) {
+    try {
+        const endereco = URL.createObjectURL(new Blob(["setInterval(() => postMessage(0), 250)"], { type: "text/javascript" }));
+        const worker = new Worker(endereco);
+        URL.revokeObjectURL(endereco);
+        worker.onmessage = acao;
+        return { parar: () => worker.terminate() };
+    } catch {
+        const id = setInterval(acao, 250);
+        return { parar: () => clearInterval(id) };
+    }
+}
+
 function pausar() {
-    clearInterval(temporizadorId);
+    temporizadorId?.parar();
     temporizadorId = null;
     atualizarDisplay();
     guardarPomodoro();
@@ -936,31 +1173,47 @@ function iniciar() {
     prepararAviso();
     iniciado = true;
     fim = Date.now() + segundosRestantes * 1000;
-    temporizadorId = setInterval(() => {
+    const pulso = ligarPulso(() => {
+        if (temporizadorId !== pulso) return;
         segundosRestantes = Math.max(0, Math.ceil((fim - Date.now()) / 1000));
         if (segundosRestantes === 0) {
-            modoAtual = modoAtual === "foco" ? "pausa" : "foco";
-            segundosRestantes = duracao(modoAtual);
-            fim = Date.now() + segundosRestantes * 1000;
-            $("status-pomodoro").textContent = modoAtual === "pausa" ? "Hora da pausa" : "Hora de focar";
+            passarEtapa();
+            // conta a partir do fim previsto; se o computador dormiu, recomeça de agora
+            const inicio = Date.now() - fim < 5000 ? fim : Date.now();
+            fim = inicio + segundosRestantes * 1000;
+            $("status-pomodoro").textContent = textoEtapa();
             tocarAviso();
+            avisarEtapa();
             guardarPomodoro();
+        } else if (ultimoRegistro - segundosRestantes >= 60) {
+            registrarFoco(); // de minuto em minuto, para não perder nada se a aba for fechada
         }
         atualizarDisplay();
-    }, 250);
-    $("status-pomodoro").textContent = modoAtual === "pausa" ? "Hora da pausa" : "Hora de focar";
+    });
+    temporizadorId = pulso;
+    $("status-pomodoro").textContent = textoEtapa();
     atualizarDisplay();
     guardarPomodoro();
 }
 
 function alternar() {
-    temporizadorId === null ? iniciar() : pausar();
+    if (temporizadorId === null) {
+        pedirNotificacoes();
+        return iniciar();
+    }
+    // o tempo exato do clique, sem esperar a próxima batida do relógio
+    segundosRestantes = Math.min(segundosRestantes, Math.max(1, Math.ceil((fim - Date.now()) / 1000)));
+    registrarFoco();
+    pausar();
 }
 
 function zerar() {
+    registrarFoco();
+    fecharAviso();
     iniciado = false;
     modoAtual = "foco";
-    segundosRestantes = duracao("foco");
+    ciclosSeguidos = 0;
+    segundosRestantes = ultimoRegistro = duracao("foco");
     $("status-pomodoro").textContent = "Pronto para focar";
     pausar();
 }
@@ -970,14 +1223,15 @@ $("mini-play").addEventListener("click", alternar);
 $("btn-resetar").addEventListener("click", zerar);
 document.querySelectorAll("[data-iniciar]").forEach(b => b.addEventListener("click", alternar));
 document.querySelectorAll("[data-zerar]").forEach(b => b.addEventListener("click", zerar));
-["foco", "pausa"].forEach(modo => ["min", "seg"].forEach(parte => {
-    $(`${modo}-${parte}`).addEventListener("change", () => {
-        const total = duracao(modo);
-        if (modo === modoAtual) segundosRestantes = total;
-        atualizarDisplay();
-        guardarPomodoro();
-    });
+CAMPOS_TEMPO.forEach(id => $(id).addEventListener("change", () => {
+    const modo = id.split("-")[0];
+    const total = duracao(modo);
+    if (modo === modoAtual) segundosRestantes = ultimoRegistro = total;
+    atualizarDisplay();
+    guardarPomodoro();
 }));
+$("alvo").addEventListener("change", event => escolherAlvo(opcoesAlvo[event.target.value]));
+window.addEventListener("pagehide", () => registrarFoco());
 
 /* ===== Mini relógio arrastável (mouse e toque) ===== */
 let arraste = null;
@@ -1014,7 +1268,7 @@ window.addEventListener("resize", atualizarMini);
 function baixarCopia() {
     // dias sem nada não precisam ir para o arquivo
     const dias = Object.entries(planejamentos).filter(([, p]) => p?.dia?.length || p?.noite?.length);
-    const conteudo = JSON.stringify({ app: "myDailyPlanner", planejamentos: Object.fromEntries(dias), repeticoes: obterRepeticoes() }, null, 2);
+    const conteudo = JSON.stringify({ app: "myDailyPlanner", planejamentos: Object.fromEntries(dias), repeticoes: obterRepeticoes(), focos: obterFocos() }, null, 2);
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([conteudo], { type: "application/json" }));
     link.download = `planner-${obterDataAtual()}.json`;
@@ -1054,11 +1308,25 @@ function restaurarRepeticoes(regras) {
     return novas;
 }
 
+// tempo de foco por dia: fica o maior, para restaurar duas vezes não somar em dobro
+function restaurarFocos(focos) {
+    const numero = n => Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+    Object.entries(focos && typeof focos === "object" ? focos : {}).forEach(([data, foco]) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return;
+        const atual = obterFocos()[data] || { segundos: 0, ciclos: 0 };
+        obterFocos()[data] = {
+            segundos: Math.max(atual.segundos, numero(foco?.segundos)),
+            ciclos: Math.max(atual.ciclos, numero(foco?.ciclos))
+        };
+    });
+}
+
 // junta a cópia com o que já existe, sem apagar nem repetir; devolve quantas entraram
 function restaurarCopia(texto) {
     const copia = JSON.parse(texto);
     if (copia?.app !== "myDailyPlanner" || !copia.planejamentos) throw new Error("não é uma cópia do planner");
     let novas = restaurarRepeticoes(copia.repeticoes);
+    restaurarFocos(copia.focos);
     Object.entries(copia.planejamentos).forEach(([data, dia]) => {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || formatarData(converterData(data)) !== data) return;
         ["dia", "noite"].forEach(periodo => {
@@ -1070,6 +1338,8 @@ function restaurarCopia(texto) {
                 const horario = /^\d{2}:\d{2}$/.test(a.horario) ? a.horario : "";
                 if (jaExistem.has(JSON.stringify([a.nome, horario]))) return;
                 const nova = { nome: a.nome, horario, concluida: a.concluida === true };
+                if (Number.isFinite(a.foco) && a.foco > 0) nova.foco = Math.floor(a.foco);
+                if (Number.isFinite(a.ciclos) && a.ciclos > 0) nova.ciclos = Math.floor(a.ciclos);
                 const serie = typeof a.repeticao === "string" && serieDe(a);
                 if (serie) {
                     nova.repeticao = serie.id;
@@ -1080,10 +1350,9 @@ function restaurarCopia(texto) {
             });
         });
     });
-    if (novas) {
-        salvarAtividades();
-        carregarAtividades();
-    }
+    salvarAtividades();
+    carregarAtividades();
+    atualizarDisplay();
     return novas;
 }
 
