@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Lembretes no horário das atividades</title>
+</head>
+<body>
+<script src="comum.js"></script>
+<script>
+testar(async () => {
+    const fecharAvisos = () => E("avisos").replaceChildren();
+    const escolherAntecedencia = valor => {
+        E("lembretes-abrir").click();
+        mudar("lembretes-quando", valor);
+        E("lembretes-fechar").click();
+    };
+    const lembra = (nome, esperado) => {
+        W.verificarLembretes();
+        igual(nome, avisos(), esperado);
+        fecharAvisos();
+    };
+
+    irPara(14, 0);
+    await abrirLimpo();
+    const notificacoes = capturarNotificacoes();
+    adicionar("Dentista", "15:00");
+    adicionar("Sem hora");
+    adicionar("Já passou", "13:58");
+    lembra("nada antes da hora", []);
+    irPara(15, 0);
+    lembra("avisa na hora", ["Agora: Dentista"]);
+    lembra("uma vez só", []);
+    await esperar(50);
+    ok("fora do planner, sai notificação do sistema", D.hasFocus() || notificacoes[0] === "Agora: Dentista", notificacoes);
+    await recarregar();
+    lembra("não repete ao recarregar", []);
+
+    adicionar("Feita", "15:10");
+    concluir("Feita");
+    irPara(15, 10);
+    lembra("concluída não avisa", []);
+
+    E("lembretes-abrir").click();
+    igual("a janela abre com a escolha atual", [E("lembretes").open, E("lembretes-quando").value], [true, "0"]);
+    E("lembretes-fechar").click();
+    escolherAntecedencia("10");
+    adicionar("Aula", "16:00", "noite");
+    irPara(15, 49);
+    lembra("11 minutos antes ainda não", []);
+    irPara(15, 50);
+    lembra("avisa 10 minutos antes", ["Em 10 min: Aula"]);
+    irPara(16, 0);
+    lembra("não avisa de novo na hora", []);
+
+    adicionar("Atrasada", "16:30");
+    irPara(16, 33);
+    lembra("logo depois do horário ainda avisa", ["Agora: Atrasada"]);
+    adicionar("Perdida", "16:50");
+    irPara(17, 0);
+    lembra("muito depois, não", []);
+
+    adicionar("Muda", "18:00");
+    irPara(17, 50);
+    lembra("avisa no primeiro horário", ["Em 10 min: Muda"]);
+    abrirEdicao(W.obterDataAtual(), "Muda");
+    E("editar-horario").value = "19:00";
+    salvarEdicao();
+    irPara(18, 50);
+    lembra("e de novo no horário novo", ["Em 10 min: Muda"]);
+
+    adicionar("Remédio", "21:00");
+    abrirEdicao(W.obterDataAtual(), "Remédio");
+    E("todo-dia").click();
+    salvarEdicao();
+    irPara(20, 50);
+    lembra("repetida avisa hoje", ["Em 10 min: Remédio"]);
+    irPara(20, 50, 1);
+    lembra("e amanhã", ["Em 10 min: Remédio"]);
+
+    W.selecionarData(W.somarDias(W.obterDataAtual(), 1));
+    adicionar("Madrugada", "00:05");
+    irPara(23, 56, 1);
+    lembra("avisa antes da meia-noite", ["Em 9 min: Madrugada"]);
+    irPara(0, 5, 2);
+    lembra("sem repetir depois dela", []);
+    ok("esquece os dias passados", [...W.lerLembrados()].every(chave => chave.slice(0, 10) >= W.obterDataAtual()));
+
+    W.selecionarData(W.obterDataAtual());
+    escolherAntecedencia("nao");
+    adicionar("Calada", "08:00");
+    irPara(8, 0, 2);
+    lembra("desligado não avisa", []);
+
+    irPara(8, 10, 2);
+    escolherAntecedencia("0");
+    adicionar("Sozinha", "09:00");
+    irPara(9, 0, 2);
+    await esperar(5600);
+    igual("avisa sem ninguém mexer", avisos(), ["Agora: Sozinha"]);
+    W.eval('modoAtual = "pausa"');
+    W.avisarEtapa();
+    igual("empilha com o aviso do Pomodoro", avisos(), ["Agora: Sozinha", "Descanso iniciado"]);
+
+    // os lembretes são silenciosos; o Pomodoro continua com som
+    const notas = [];
+    const silencio = [];
+    const criarNota = W.AudioContext.prototype.createOscillator;
+    W.AudioContext.prototype.createOscillator = function () {
+        notas.push(1);
+        return criarNota.call(this);
+    };
+    capturarNotificacoes();
+    W.navigator.serviceWorker.getRegistration = async () => ({ showNotification: (titulo, opcoes) => silencio.push(opcoes.silent) });
+    W.prepararAviso();
+    await W.eval("audioCtx.resume()");
+    Object.defineProperty(D, "hasFocus", { value: () => false, configurable: true });
+    adicionar("Quieta", "09:30");
+    irPara(9, 30, 2);
+    W.verificarLembretes();
+    ok("o lembrete aparece", avisos().includes("Agora: Quieta"), avisos());
+    D.querySelector("#avisos .aviso:last-child button").click();
+    E("lembretes-exemplo").click();
+    await esperar(300);
+    igual("lembrete e exemplo não fazem som", [notas.length, silencio], [0, [true, true]]);
+    W.tocarAviso();
+    igual("o som do Pomodoro continua", notas.length, 3);
+    igual("mostra o exemplo", avisos().length, 3);
+    for (let i = 0; i < 4; i++) W.lembrar(`chave ${i}`, "Outra", "10:00", 0);
+    igual("no máximo 4 na tela", avisos().length, 4);
+});
+</script>
+</body>
+</html>

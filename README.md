@@ -42,6 +42,16 @@ python -m http.server 8000
 
 Depois acesse `http://localhost:8000`.
 
+## Testes
+
+Os testes abrem o planner em um navegador invisível e usam a página como uma pessoa usaria: adicionam atividades, adiantam o relógio e conferem o que aparece. Precisam só do Python 3.9 ou mais novo e do Chrome ou Edge.
+
+```bash
+python testes/rodar.py
+```
+
+Para rodar só alguns, informe os nomes: `python testes/rodar.py lembretes foco`.
+
 ## Como é feito
 
 HTML, CSS e JavaScript puros, sem bibliotecas.
@@ -53,3 +63,4 @@ HTML, CSS e JavaScript puros, sem bibliotecas.
 | `script.js` | Atividades, repetições, calendário, semana, Pomodoro e cópia de segurança |
 | `sons.js` | Rádio e sons ambientes criados com a Web Audio API |
 | `sw.js` e `manifest.webmanifest` | Instalação e uso sem internet |
+| `testes/` | Testes automáticos |

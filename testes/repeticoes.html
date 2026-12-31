@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Repetições, pendências e cópia de segurança</title>
+</head>
+<body>
+<script src="comum.js"></script>
+<script>
+testar(async () => {
+    const aplicarEm = alcance => mudar("editar-alcance", alcance);
+
+    // 1º de março de 2027 é uma segunda-feira
+    await abrirLimpo();
+    W.selecionarData("2027-03-01");
+    adicionar("Água");
+    abrirEdicao("2027-03-01", "Água");
+    ok("atividade comum não pergunta o alcance", E("campo-alcance").hidden && !E("editar-dias").hidden);
+    E("todo-dia").click();
+    salvarEdicao();
+    igual("todo dia, a partir do início", ["2027-02-28", "2027-03-01", "2027-03-09"].map(nomesDe), [[], ["Água"], ["Água"]]);
+
+    W.selecionarData("2027-03-03");
+    concluir("Água");
+    igual("concluir vale só para o dia", ["2027-03-03", "2027-03-04"].map(nomesDe), [["Água*"], ["Água"]]);
+    igual("o foco do teclado volta para o botão", D.activeElement.className, "marcar");
+    await recarregar();
+    igual("continua assim ao recarregar", ["2027-03-03", "2027-03-04"].map(nomesDe), [["Água*"], ["Água"]]);
+
+    abrirEdicao("2027-03-04", "Água");
+    ok("só neste dia esconde os dias da semana", E("editar-dias").hidden);
+    E("editar-nome").value = "Chá";
+    salvarEdicao();
+    igual("editar só um dia", ["2027-03-04", "2027-03-05"].map(nomesDe), [["Chá"], ["Água"]]);
+
+    await excluir("2027-03-05", "Água", "sim");
+    igual("excluir só um dia", ["2027-03-05", "2027-03-06"].map(nomesDe), [[], ["Água"]]);
+    await excluir("2027-03-06", "Água", "nao");
+    igual("cancelar não exclui", nomesDe("2027-03-06"), ["Água"]);
+
+    const copia = JSON.stringify({ app: "myDailyPlanner", planejamentos: guardado(), repeticoes: guardado().repeticoes });
+
+    W.selecionarData("2027-03-12");
+    concluir("Água");
+    abrirEdicao("2027-03-08", "Água");
+    aplicarEm("proximos");
+    E("editar-nome").value = "Suco";
+    salvarEdicao();
+    igual("editar este e os próximos preserva o passado e o que foi concluído",
+        ["2027-03-07", "2027-03-08", "2027-03-09", "2027-03-12", "2027-03-05"].map(nomesDe),
+        [["Água"], ["Suco"], ["Suco"], ["Água*"], []]);
+
+    igual("restaurar não traz a versão trocada", [W.restaurarCopia(copia), nomesDe("2027-03-09")], [0, ["Suco"]]);
+
+    await excluir("2027-03-10", "Suco", "proximos");
+    igual("excluir este e os próximos", ["2027-03-09", "2027-03-10", "2027-03-20", "2027-03-12"].map(nomesDe),
+        [["Suco"], [], [], ["Água*"]]);
+
+    await abrirLimpo();
+    ok("restaura em um planner vazio", W.restaurarCopia(copia) > 0);
+    igual("tudo volta como estava", ["2027-03-02", "2027-03-03", "2027-03-04", "2027-03-05", "2027-03-09"].map(nomesDe),
+        [["Água"], ["Água*"], ["Chá"], [], ["Água"]]);
+    igual("restaurar duas vezes não repete", W.restaurarCopia(copia), 0);
+    await excluir("2027-03-08", "Água", "proximos");
+    W.restaurarCopia(copia);
+    igual("restaurar traz de volta a repetição excluída", nomesDe("2027-03-09"), ["Água"]);
+
+    // toda quinta (4), depois toda terça
+    await abrirLimpo();
+    W.selecionarData("2027-03-04");
+    adicionar("Aula");
+    abrirEdicao("2027-03-04", "Aula");
+    marcarDiaDaSemana(4);
+    salvarEdicao();
+    igual("uma vez por semana", ["2027-03-05", "2027-03-11"].map(nomesDe), [[], ["Aula"]]);
+
+    abrirEdicao("2027-03-11", "Aula");
+    aplicarEm("proximos");
+    E("editar-data").dispatchEvent(new Event("focus"));
+    mudar("editar-data", "2027-03-09");
+    salvarEdicao();
+    igual("mudar a data de quinta para terça leva a repetição junto",
+        ["2027-03-04", "2027-03-09", "2027-03-11", "2027-03-16", "2027-03-18"].map(nomesDe),
+        [["Aula"], ["Aula"], [], ["Aula"], []]);
+
+    abrirEdicao("2027-03-16", "Aula");
+    E("editar-data").value = "2027-03-17";
+    salvarEdicao();
+    igual("mover só um dia", ["2027-03-16", "2027-03-17", "2027-03-23"].map(nomesDe), [[], ["Aula"], ["Aula"]]);
+
+    abrirEdicao("2027-03-23", "Aula");
+    aplicarEm("proximos");
+    marcarDiaDaSemana(2);
+    salvarEdicao();
+    igual("desmarcar os dias encerra a repetição", ["2027-03-23", "2027-03-30"].map(nomesDe), [["Aula"], []]);
+
+    // pendências
+    await abrirLimpo();
+    const hoje = W.obterDataAtual();
+    const ontem = W.somarDias(hoje, -1);
+    const antes = W.somarDias(hoje, -3);
+    const pendencias = () => D.querySelector("#aba-calendario .pendencias");
+
+    W.selecionarData(ontem);
+    adicionar("Pagar");
+    adicionar("Rotina");
+    abrirEdicao(ontem, "Rotina");
+    E("todo-dia").click();
+    salvarEdicao();
+    W.selecionarData(W.somarDias(hoje, -9));
+    adicionar("Antiga");
+    W.selecionarData(hoje);
+    ok("avisa da pendência de ontem, sem contar a repetida nem a antiga",
+        pendencias()?.textContent.includes("1 pendente de ontem"), pendencias()?.textContent);
+    igual("o aviso aparece nas três abas", D.querySelectorAll(".pendencias").length, 3);
+
+    W.selecionarData(antes);
+    adicionar("Ler");
+    ok("o aviso só aparece em hoje", !pendencias());
+    W.selecionarData(hoje);
+    ok("junta os últimos dias", pendencias().textContent.includes("2 pendentes dos últimos dias"), pendencias().textContent);
+
+    pendencias().querySelector(".trazer").click();
+    igual("trazer para hoje move as atividades", [nomesDe(ontem), nomesDe(antes), nomesDe(hoje).sort()],
+        [["Rotina"], [], ["Ler", "Pagar", "Rotina"]]);
+    ok("depois de trazer, o aviso some", !pendencias());
+
+    W.selecionarData(ontem);
+    adicionar("Deixada");
+    W.selecionarData(hoje);
+    pendencias().querySelector(".deixar").click();
+    ok("deixar lá não move nada", !pendencias() && nomesDe(ontem).includes("Deixada"));
+    await recarregar();
+    ok("e não pergunta de novo", !pendencias());
+});
+</script>
+</body>
+</html>

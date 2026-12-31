@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Defeitos já corrigidos, para não voltarem</title>
+</head>
+<body>
+<script src="comum.js"></script>
+<script>
+testar(async () => {
+    const listaDoDia = () => D.querySelector("#aba-calendario .listas-lateral").textContent;
+
+    // uma aba contando não desfaz os tempos escolhidos em outra
+    await abrirLimpo();
+    E("btn-iniciar").click();
+    localStorage.setItem("myDailyPlanner_tempos", "[50,0,10,0,20]");
+    avancar(61);
+    await esperar(1500);
+    igual("tempos escolhidos em outra aba ficam", localStorage.getItem("myDailyPlanner_tempos"), "[50,0,10,0,20]");
+
+    // ano digitado pela metade
+    await abrirLimpo();
+    const mes = E("mes-calendario").textContent;
+    mudar("data-planejamento", "0002-03-17");
+    igual("ano incompleto não muda o calendário", E("mes-calendario").textContent, mes);
+    E("data-planejamento").dispatchEvent(new Event("blur"));
+    igual("e o campo volta para o dia", E("data-planejamento").value, W.obterDataAtual());
+    adicionar("Fica");
+    abrirEdicao(W.obterDataAtual(), "Fica");
+    E("editar-data").value = "0027-03-17";
+    salvarEdicao();
+    ok("a edição recusa o ano 27", !E("modal-edicao").hidden && nomesDe(W.obterDataAtual()).includes("Fica"));
+    E("editar-data").value = W.somarDias(W.obterDataAtual(), 1);
+    salvarEdicao();
+    igual("e aceita uma data boa", [E("modal-edicao").hidden, nomesDe(W.somarDias(W.obterDataAtual(), 1))], [true, ["Fica"]]);
+
+    // lembrete na mesma hora em que se adiciona outra atividade
+    await abrirLimpo();
+    irPara(14, 0);
+    adicionar("Dentista", "15:00");
+    irPara(15, 0);
+    adicionar("Outra");
+    W.verificarLembretes();
+    igual("adicionar não engole o lembrete", avisos(), ["Agora: Dentista"]);
+    concluir("Dentista");
+    igual("concluir fecha o lembrete", avisos(), []);
+
+    // navegador sem espaço
+    await abrirLimpo();
+    const armazem = W.Storage.prototype;
+    const gravar = armazem.setItem;
+    armazem.setItem = function (chave, valor) {
+        if (chave === "myDailyPlanner") throw new W.DOMException("cheio", "QuotaExceededError");
+        return gravar.call(this, chave, valor);
+    };
+    adicionar("Sem espaço");
+    await esperar(50);
+    ok("a atividade aparece mesmo sem salvar", listaDoDia().includes("Sem espaço"));
+    igual("e um aviso explica", avisos(), ["Não consegui salvar"]);
+    W.lerDeOutraAba();
+    ok("ela não some da memória", listaDoDia().includes("Sem espaço"));
+    armazem.setItem = gravar;
+    adicionar("Com espaço");
+    igual("depois, tudo é salvo e o aviso fecha",
+        [guardado()[W.obterDataAtual()].dia.map(a => a.nome), avisos()], [["Sem espaço", "Com espaço"], []]);
+
+    await abrirLimpo();
+    mudar("longa-min", "0");
+    igual("a pausa longa tem ao menos 1 minuto", W.textoDuracao("longa"), "1 min");
+
+    // teclado na janela de edição
+    adicionar("Antes");
+    const botao = cartao("Antes").querySelector(".nome-atividade");
+    botao.focus();
+    botao.click();
+    ok("a janela bloqueia o fundo", D.querySelector("main").inert);
+    W.fecharModalEdicao();
+    ok("fechar libera o fundo e devolve o foco", !D.querySelector("main").inert && D.activeElement === botao);
+    botao.click();
+    E("editar-nome").value = "Depois";
+    salvarEdicao();
+    igual("salvar leva o foco para a atividade", D.activeElement.textContent, "Depois");
+
+    // aba duplicada: os dois quadros dividem a mesma sessionStorage
+    await abrirLimpo();
+    E("btn-iniciar").click();
+    const copia = await abrirOutraAba();
+    avancar(120);
+    await esperar(1500);
+    perto("aba duplicada não conta em dobro", guardado().focos[W.obterDataAtual()].segundos, 120);
+    igual("só a original continua", [W.eval("iniciado"), copia.eval("iniciado")], [true, false]);
+
+    await abrirLimpo();
+    const outra = await abrirOutraAba();
+    for (const [nome, janela] of [["A1", W], ["B1", outra], ["A2", W]]) {
+        adicionar(nome, "", "dia", janela);
+        await esperar(200);
+    }
+    igual("duas abas não apagam uma à outra", guardado()[W.obterDataAtual()].dia.map(a => a.nome), ["A1", "B1", "A2"]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Abrir sem internet</title>
+</head>
+<body>
+<script src="comum.js"></script>
+<script>
+testar(async () => {
+    const semInternet = async () => {
+        try {
+            await fetch(`/nao-existe-${Math.random()}`);
+            return false;
+        } catch {
+            return true;
+        }
+    };
+
+    W = await carregarQuadro("principal", "/");
+    const { serviceWorker } = W.navigator;
+    await serviceWorker.ready;
+    for (let i = 0; i < 50 && !serviceWorker.controller; i++) await esperar(100);
+    ok("o service worker assume a página", serviceWorker.controller);
+    await carregarQuadro("principal", "/");
+    await esperar(500);
+
+    await fetch("/desligar", { method: "POST" });
+    ok("o servidor de teste caiu", await semInternet());
+    for (const endereco of ["/", "/?x=1", "/index.html"]) {
+        W = await carregarQuadro("principal", endereco);
+        D = W.document;
+        igual(`${endereco} abre inteiro`, [
+            typeof W.trocarRepeticao, typeof W.pararTudo,
+            W.getComputedStyle(D.body).overflow, D.querySelectorAll(".dia-calendario").length >= 28
+        ], ["function", "function", "hidden", true]);
+    }
+});
+</script>
+</body>
+</html>

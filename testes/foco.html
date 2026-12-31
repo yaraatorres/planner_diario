@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Foco nas atividades e ciclos</title>
+</head>
+<body>
+<script src="comum.js"></script>
+<script>
+testar(async () => {
+    const atividade = nome => Object.entries(guardado()).filter(([data]) => /^\d/.test(data))
+        .flatMap(([, dia]) => [...dia.dia, ...dia.noite]).find(a => a.nome === nome) || {};
+    const totais = () => Object.values(guardado().focos || {})
+        .reduce((soma, dia) => [soma[0] + dia.segundos, soma[1] + dia.ciclos], [0, 0]);
+    const escolhida = () => E("alvo").selectedOptions[0].textContent;
+    const focarEm = nome => mudar("alvo", [...E("alvo").options].find(o => o.textContent === nome).value);
+    const situacao = () => E("status-pomodoro").textContent;
+    const iniciarOuPausar = () => E("btn-iniciar").click();
+    const passar = async segundos => {
+        avancar(segundos);
+        await esperar(800);
+    };
+
+    await abrirLimpo(() => localStorage.setItem("myDailyPlanner_tempos", "[25,0,5,0]"));
+    igual("tempos salvos antes da pausa longa existir", E("longa-min").value, "15");
+
+    adicionar("A");
+    adicionar("B");
+    focarEm("A");
+    igual("escolhe a atividade", escolhida(), "A");
+    iniciarOuPausar();
+    await passar(600);
+    perto("grava com o tempo correndo", atividade("A").foco, 600);
+    iniciarOuPausar();
+    perto("pausar não perde tempo", atividade("A").foco, 600);
+
+    iniciarOuPausar();
+    focarEm("B");
+    await passar(300);
+    perto("trocar de atividade para a primeira", atividade("A").foco, 600);
+    perto("e soma na segunda", atividade("B").foco, 300);
+
+    await recarregar();
+    await esperar(800);
+    igual("a escolha continua ao recarregar", [escolhida(), E("btn-iniciar").textContent], ["B", "Pausar"]);
+    perto("recarregar não conta em dobro", totais()[0], 900);
+
+    await passar(1500);
+    igual("fim do foco conta um ciclo", [atividade("B").ciclos, atividade("A").ciclos, situacao()], [1, undefined, "Hora da pausa"]);
+    perto("total do dia", totais()[0], 1500);
+    igual("uma bolinha cheia", D.querySelectorAll("#ciclos-pontos .feito").length, 1);
+
+    const antesDaPausa = totais()[0];
+    await passar(301);
+    igual("o foco recomeça sozinho", situacao(), "Hora de focar");
+    perto("a pausa não conta como foco", totais()[0], antesDaPausa);
+
+    for (const segundos of [1501, 301, 1501, 301, 1501]) await passar(segundos);
+    igual("depois de 4 ciclos, pausa longa", situacao(), "Hora da pausa longa");
+    igual("4 ciclos no dia", totais()[1], 4);
+    await recarregar();
+    await esperar(800);
+    igual("a pausa longa continua ao recarregar", situacao(), "Hora da pausa longa");
+    await passar(901);
+    ok("depois dela, volta ao ciclo 1", E("ciclos-texto").textContent.startsWith("Ciclo 1 de 4"), E("ciclos-texto").textContent);
+    ok("o cartão mostra o tempo de foco", [...D.querySelectorAll(".foco-atividade")].some(f => /h.*de foco/.test(f.textContent)));
+
+    await passar(120);
+    const focoDeB = atividade("B").foco;
+    concluir("B");
+    igual("concluir solta a atividade", [escolhida(), atividade("B").concluida], ["Nenhuma atividade", true]);
+    await passar(120);
+    perto("depois de concluída, não soma mais", atividade("B").foco, focoDeB);
+    E("btn-resetar").click();
+    igual("zerar limpa os ciclos", [situacao(), D.querySelectorAll("#ciclos-pontos .feito").length], ["Pronto para focar", 0]);
+
+    // o foco termina com o planner fechado
+    const antes = totais();
+    const focoDeA = atividade("A").foco;
+    focarEm("A");
+    iniciarOuPausar();
+    await fecharPlanner();
+    avancar(3600);
+    await recarregar();
+    igual("fechado durante o foco: conta um ciclo", [situacao(), totais()[1]], ["O foco terminou", antes[1] + 1]);
+    perto("e só o tempo de um ciclo", atividade("A").foco - focoDeA, 1500);
+    await recarregar();
+    igual("abrir de novo não conta outra vez", totais()[1], antes[1] + 1);
+    E("btn-resetar").click();
+
+    // atividade que se repete
+    const hoje = W.obterDataAtual();
+    const amanha = W.somarDias(hoje, 1);
+    W.selecionarData(hoje);
+    adicionar("Rotina");
+    abrirEdicao(hoje, "Rotina");
+    E("todo-dia").click();
+    salvarEdicao();
+    W.selecionarData(amanha);
+    focarEm("Rotina");
+    iniciarOuPausar();
+    await passar(180);
+    iniciarOuPausar();
+    const gravadas = guardado()[amanha].dia.filter(a => a.nome === "Rotina");
+    ok("na repetida, o foco fica só naquele dia",
+        gravadas.length === 1 && gravadas[0].foco >= 180 && !W.atividadesDe(W.somarDias(amanha, 1), "dia")[0].foco, gravadas);
+    W.selecionarData(hoje);
+    igual("a escolha vale mesmo vendo outro dia", escolhida(), "Rotina");
+
+    // cópia de segurança
+    const copia = JSON.stringify({ app: "myDailyPlanner", planejamentos: guardado(), repeticoes: guardado().repeticoes, focos: guardado().focos });
+    const total = totais();
+    const foco = atividade("A").foco;
+    W.restaurarCopia(copia);
+    igual("restaurar não soma em dobro", totais(), total);
+    await abrirLimpo();
+    W.restaurarCopia(copia);
+    igual("a cópia leva o tempo de foco", [totais(), atividade("A").foco], [total, foco]);
+});
+</script>
+</body>
+</html>

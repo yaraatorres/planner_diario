@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Pomodoro ao recarregar e virada do dia</title>
+</head>
+<body>
+<script src="comum.js"></script>
+<script>
+testar(async () => {
+    const tempo = () => E("tempo-display").textContent;
+    const situacao = () => E("status-pomodoro").textContent;
+    const botao = () => E("btn-iniciar").textContent;
+
+    await abrirLimpo();
+    igual("começa em 25 minutos", tempo(), "25:00");
+
+    mudar("foco-min", 10);
+    mudar("pausa-min", 2);
+    await recarregar();
+    igual("tempos escolhidos são mantidos", [tempo(), E("pausa-min").value], ["10:00", "2"]);
+
+    E("btn-iniciar").click();
+    avancar(60);
+    await esperar(800);
+    await recarregar();
+    await esperar(800);
+    ok("segue contando depois de recarregar", /^0(9:00|8:5)/.test(tempo()) && botao() === "Pausar", [tempo(), botao()]);
+
+    E("btn-iniciar").click();
+    const pausado = tempo();
+    avancar(60);
+    await recarregar();
+    igual("pausado continua pausado", [tempo(), botao()], [pausado, "Continuar"]);
+
+    E("btn-iniciar").click();
+    await fecharPlanner();
+    avancar(3600);
+    await recarregar();
+    igual("se acabou com a página fechada, a próxima etapa espera", [tempo(), botao(), situacao()], ["02:00", "Continuar", "O foco terminou"]);
+
+    E("btn-resetar").click();
+    await recarregar();
+    igual("zerado continua zerado", [tempo(), botao()], ["10:00", "Iniciar"]);
+
+    await fecharPlanner();
+    localStorage.setItem("myDailyPlanner_tempos", "{ruim");
+    sessionStorage.setItem("myDailyPlanner_pomodoro", "xx");
+    await recarregar();
+    igual("dado corrompido não impede de abrir", tempo(), "25:00");
+
+    const dia = () => E("data-planejamento").value;
+    const ontem = dia();
+    avancar(86400);
+    W.verificarViradaDoDia();
+    ok("à meia-noite, passa para o novo dia", dia() !== ontem && dia() === W.obterDataAtual(), [ontem, dia()]);
+
+    W.selecionarData("2020-01-05");
+    avancar(86400);
+    W.verificarViradaDoDia();
+    igual("quem via outra data continua nela", dia(), "2020-01-05");
+
+    W.selecionarData(W.obterDataAtual());
+    const antes = dia();
+    const nome = D.querySelector(".form-rapido").elements.nome;
+    nome.value = "pela metade";
+    avancar(86400);
+    W.verificarViradaDoDia();
+    igual("quem está escrevendo não muda de dia", [dia(), nome.value], [antes, "pela metade"]);
+});
+</script>
+</body>
+</html>
