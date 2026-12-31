@@ -1205,9 +1205,9 @@ function agendarSumico(aviso) {
     if (aviso.some && !document.hidden) aviso.sumirId = setTimeout(() => fecharAviso(aviso.dataset.chave), 10000);
 }
 
-async function notificar(etiqueta, titulo, texto) {
+async function notificar(etiqueta, titulo, texto, silenciosa = audioCtx?.state === "running") {
     if (!("Notification" in window) || Notification.permission !== "granted") return;
-    const opcoes = { body: texto, icon: "icones/icone-192.png", tag: etiqueta, renotify: true, silent: audioCtx?.state === "running" };
+    const opcoes = { body: texto, icon: "icones/icone-192.png", tag: etiqueta, renotify: true, silent: silenciosa };
     try {
         // no celular, só o service worker pode mostrar notificações
         const registro = await navigator.serviceWorker?.getRegistration();
@@ -1391,21 +1391,14 @@ function verificarLembretes() {
     agora.forEach(a => lembrados.add(a.chave));
     guardarLembrados(lembrados);
     agora.forEach(a => lembrar(a.chave, a.nome, a.horario, Math.ceil(a.minutos)));
-    tocarLembrete();
 }
 
+// os lembretes não fazem som, nem na notificação do sistema
 function lembrar(chave, nome, horario, minutos) {
     const titulo = minutos > 0 ? `Em ${minutos} min: ${nome}` : `Agora: ${nome}`;
     const texto = `Horário: ${horario}.`;
     mostrarAviso(chave, titulo, texto, false);
-    if (document.hidden || !document.hasFocus()) notificar(chave, titulo, texto);
-}
-
-// o navegador só libera o som depois de algum clique ou tecla na página
-function tocarLembrete() {
-    if (!navigator.userActivation?.hasBeenActive) return;
-    audioCtx = audioCtx || new AudioContext();
-    audioCtx.resume().then(tocarAviso).catch(() => {});
+    if (document.hidden || !document.hasFocus()) notificar(chave, titulo, texto, true);
 }
 
 // quem anota às 09:02 algo das 09:00 não precisa ser lembrado; antes de mudar a lista,
@@ -1447,8 +1440,7 @@ $("lembretes-exemplo").addEventListener("click", () => {
     $("lembretes").close();
     const texto = "É assim que o planner vai avisar você.";
     mostrarAviso("exemplo", "Agora: Exemplo de lembrete", texto, true);
-    notificar("exemplo", "Agora: Exemplo de lembrete", texto);
-    tocarLembrete();
+    notificar("exemplo", "Agora: Exemplo de lembrete", texto, true);
 });
 
 /* ===== Cópia de segurança: baixar e restaurar ===== */
