@@ -328,7 +328,7 @@ $("musica-timer").addEventListener("change", e => {
 document.querySelectorAll("[data-som]").forEach(b => b.addEventListener("click", () => alternarSom(b.dataset.som)));
 document.addEventListener("keydown", e => {
     // com outra janela aberta, o Esc é dela
-    if (e.key === "Escape" && !$("musica").hidden && $("modal-edicao").hidden && !$("confirmar").open) fecharMusica();
+    if (e.key === "Escape" && !$("musica").hidden && $("modal-edicao").hidden && !document.querySelector("dialog[open]")) fecharMusica();
 });
 
 $("musica-volume").value = volumeMusica;

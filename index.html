@@ -33,6 +33,9 @@
                     <g class="fone-nota"><path d="M30 40V26L41 23V37"/><circle cx="27" cy="40" r="3"/><circle cx="38" cy="37" r="3"/></g>
                 </svg>
             </button>
+            <button type="button" id="dados-abrir" aria-label="Seus dados: baixar ou restaurar cópia" title="Baixar ou restaurar cópia">
+                <svg viewBox="0 0 40 40" aria-hidden="true"><path class="caixa" d="M6 24H13L16 28H24L27 24H34V34H6Z"/><path class="seta" d="M20 6V20M14 15L20 21L26 15"/></svg>
+            </button>
             <button type="button" id="paleta-alternar" aria-label="Trocar a paleta de cores">
                 <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6C11 6 5 12.500 5 20.500S11.500 34 19 34C22.500 34 23 31.500 22 29.500C20.800 27 22.500 25 25 25H29C33 25 35 22.500 35 19C35 11.500 28.500 6 20 6Z"/><circle cx="12.500" cy="20" r="2.300"/><circle cx="17" cy="13.500" r="2.300"/><circle cx="25" cy="13.500" r="2.300"/></svg>
             </button>
@@ -186,6 +189,19 @@
             <form id="form-edicao" class="formulario-edicao">
                 <label for="editar-nome">Nome da atividade</label>
                 <textarea id="editar-nome" placeholder="Digite sua atividade..." required></textarea>
+                <div class="linha-edicao">
+                    <div>
+                        <label for="editar-data">Data</label>
+                        <input type="date" id="editar-data" required>
+                    </div>
+                    <div>
+                        <label for="editar-periodo">Período</label>
+                        <select id="editar-periodo">
+                            <option value="dia">Dia</option>
+                            <option value="noite">Noite</option>
+                        </select>
+                    </div>
+                </div>
                 <label for="editar-horario">Horário (opcional)</label>
                 <input type="time" id="editar-horario">
                 <div class="botoes-modal">
@@ -204,6 +220,18 @@
                 <button type="submit" value="nao" class="nao" autofocus>Não</button>
             </div>
         </form>
+    </dialog>
+
+    <dialog class="confirmar dados" id="dados" aria-labelledby="dados-titulo">
+        <h2 id="dados-titulo">Seus dados</h2>
+        <p>As atividades ficam só neste navegador. Baixe uma cópia para não perder nada ou para levar a outro aparelho.</p>
+        <div class="dados-botoes">
+            <button type="button" id="dados-baixar" class="principal">Baixar cópia</button>
+            <button type="button" id="dados-restaurar" class="principal nao">Restaurar cópia</button>
+            <button type="button" id="dados-fechar" class="principal nao">Fechar</button>
+        </div>
+        <p id="dados-status" aria-live="polite"></p>
+        <input type="file" id="dados-arquivo" accept=".json,application/json" hidden>
     </dialog>
 
     <div class="mini" id="mini" hidden>

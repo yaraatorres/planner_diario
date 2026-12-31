@@ -2,10 +2,11 @@
    CONTROLE DO MODAL DE EDIÇÃO
 =================================== */
 
+// { atividade, data, periodo }: a atividade aberta e onde ela está guardada
 let atividadeEmEdicao = null;
 
-function abrirModalEdicao(atividade) {
-    atividadeEmEdicao = atividade;
+function abrirModalEdicao(atividade, periodo) {
+    atividadeEmEdicao = { atividade, data: dataSelecionada, periodo };
     const modalEdicao = document.getElementById("modal-edicao");
     const inputEditarNome = document.getElementById("editar-nome");
     const inputEditarHorario = document.getElementById("editar-horario");
@@ -13,6 +14,8 @@ function abrirModalEdicao(atividade) {
     if (modalEdicao && inputEditarNome && inputEditarHorario) {
         inputEditarNome.value = atividade.nome;
         inputEditarHorario.value = atividade.horario || "";
+        document.getElementById("editar-data").value = dataSelecionada;
+        document.getElementById("editar-periodo").value = periodo;
         modalEdicao.removeAttribute("hidden");
         inputEditarNome.focus();
     }
@@ -58,14 +61,25 @@ document.addEventListener("DOMContentLoaded", function() {
 
             const novoNome = document.getElementById("editar-nome").value.trim();
             const novoHorario = document.getElementById("editar-horario").value;
+            const novaData = document.getElementById("editar-data").value;
+            const novoPeriodo = document.getElementById("editar-periodo").value;
 
             if (novoNome === "") {
                 alert("O nome da atividade não pode ficar vazio.");
                 return;
             }
 
-            atividadeEmEdicao.nome = novoNome;
-            atividadeEmEdicao.horario = novoHorario;
+            const { atividade, data, periodo } = atividadeEmEdicao;
+            const origem = obterPlanejamento(data)[periodo];
+            const destino = obterPlanejamento(novaData)[novoPeriodo];
+            const indice = acharIndice(origem, atividade);
+            const editada = { ...(origem[indice] || atividade), nome: novoNome, horario: novoHorario };
+            if (indice !== -1 && origem === destino) {
+                origem[indice] = editada;
+            } else {
+                if (indice !== -1) origem.splice(indice, 1);
+                destino.push(editada);
+            }
 
             salvarAtividades();
             carregarAtividades();
@@ -151,8 +165,35 @@ function obterPlanejamento(data) {
     return planejamentos[data];
 }
 
+let ultimoSalvo = bruto;
+
 function salvarAtividades() {
-    localStorage.setItem("myDailyPlanner", JSON.stringify(planejamentos));
+    ultimoSalvo = JSON.stringify(planejamentos);
+    localStorage.setItem("myDailyPlanner", ultimoSalvo);
+}
+
+// outra aba do navegador salvou: usa os dados dela, para uma não apagar o que a outra fez
+function lerDeOutraAba() {
+    const atual = localStorage.getItem("myDailyPlanner");
+    if (!atual || atual === ultimoSalvo) return;
+    let dados;
+    try { dados = JSON.parse(atual); } catch { return; }
+    if (!dados || typeof dados !== "object") return;
+    planejamentos = dados;
+    ultimoSalvo = atual;
+    carregarAtividades();
+}
+window.addEventListener("storage", event => {
+    if (event.key === "myDailyPlanner") lerDeOutraAba();
+});
+// uma aba que ficou congelada em segundo plano pode ter perdido o aviso
+window.addEventListener("pageshow", lerDeOutraAba);
+document.addEventListener("visibilitychange", () => document.hidden || lerDeOutraAba());
+
+// se os dados vieram de outra aba, o objeto é outro: procura pelo conteúdo
+function acharIndice(lista, atividade) {
+    const indice = lista.indexOf(atividade);
+    return indice !== -1 ? indice : lista.findIndex(a => a.nome === atividade.nome && a.horario === atividade.horario);
 }
 
 
@@ -307,9 +348,10 @@ caixaConfirmar.addEventListener("click", event => {
 });
 
 async function excluirAtividade(atividade, periodo) {
-    const listaAtividades = obterPlanejamento(dataSelecionada)[periodo];
+    const data = dataSelecionada;
     if (!await pedirConfirmacao()) return;
-    const indice = listaAtividades.indexOf(atividade);
+    const listaAtividades = obterPlanejamento(data)[periodo];
+    const indice = acharIndice(listaAtividades, atividade);
     if (indice !== -1) listaAtividades.splice(indice, 1);
     salvarAtividades();
     carregarAtividades();
@@ -335,7 +377,7 @@ function criarCartao(atividade, periodo, lista) {
     marcar.setAttribute("aria-pressed", Boolean(atividade.concluida));
     marcar.setAttribute("aria-label", `Concluir ${atividade.nome}`);
 
-    const nome = criarBotao("nome-atividade", atividade.nome, () => abrirModalEdicao(atividade));
+    const nome = criarBotao("nome-atividade", atividade.nome, () => abrirModalEdicao(atividade, periodo));
     nome.title = "Editar atividade";
 
     const hora = document.createElement("small");
@@ -612,7 +654,8 @@ function tocarAviso() {
     });
 }
 
-function prepararAudio() {
+// nome próprio: sons.js já tem uma prepararAudio, e a última carregada valeria para as duas
+function prepararAviso() {
     audioCtx = audioCtx || new AudioContext();
     audioCtx.resume();
 }
@@ -624,7 +667,7 @@ function pausar() {
 }
 
 function iniciar() {
-    prepararAudio();
+    prepararAviso();
     iniciado = true;
     fim = Date.now() + segundosRestantes * 1000;
     temporizadorId = setInterval(() => {
@@ -697,6 +740,70 @@ $("mini").addEventListener("click", e => {
 }, true);
 $("mini-tempo").addEventListener("click", () => abrirAba("pomodoro"));
 window.addEventListener("resize", atualizarMini);
+
+/* ===== Cópia de segurança: baixar e restaurar ===== */
+function baixarCopia() {
+    // dias sem nada não precisam ir para o arquivo
+    const dias = Object.entries(planejamentos).filter(([, p]) => p?.dia?.length || p?.noite?.length);
+    const conteudo = JSON.stringify({ app: "myDailyPlanner", planejamentos: Object.fromEntries(dias) }, null, 2);
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([conteudo], { type: "application/json" }));
+    link.download = `planner-${obterDataAtual()}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    $("dados-status").textContent = "Cópia baixada. Guarde o arquivo em um lugar seguro.";
+}
+
+// junta a cópia com o que já existe, sem apagar nem repetir; devolve quantas entraram
+function restaurarCopia(texto) {
+    const copia = JSON.parse(texto);
+    if (copia?.app !== "myDailyPlanner" || !copia.planejamentos) throw new Error("não é uma cópia do planner");
+    let novas = 0;
+    Object.entries(copia.planejamentos).forEach(([data, dia]) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || formatarData(converterData(data)) !== data) return;
+        ["dia", "noite"].forEach(periodo => {
+            if (!Array.isArray(dia?.[periodo])) return;
+            const lista = obterPlanejamento(data)[periodo];
+            const jaExistem = new Set(lista.map(a => JSON.stringify([a.nome, a.horario || ""])));
+            dia[periodo].forEach(a => {
+                if (typeof a?.nome !== "string" || !a.nome.trim()) return;
+                const horario = /^\d{2}:\d{2}$/.test(a.horario) ? a.horario : "";
+                if (jaExistem.has(JSON.stringify([a.nome, horario]))) return;
+                lista.push({ nome: a.nome, horario, concluida: a.concluida === true });
+                novas++;
+            });
+        });
+    });
+    if (novas) {
+        salvarAtividades();
+        carregarAtividades();
+    }
+    return novas;
+}
+
+$("dados-abrir").addEventListener("click", () => {
+    $("dados-status").textContent = "";
+    $("dados").showModal();
+});
+$("dados-fechar").addEventListener("click", () => $("dados").close());
+$("dados").addEventListener("click", event => {
+    if (event.target === $("dados")) $("dados").close();
+});
+$("dados-baixar").addEventListener("click", baixarCopia);
+$("dados-restaurar").addEventListener("click", () => $("dados-arquivo").click());
+$("dados-arquivo").addEventListener("change", async event => {
+    const arquivo = event.target.files[0];
+    if (!arquivo) return;
+    try {
+        const novas = restaurarCopia(await arquivo.text());
+        $("dados-status").textContent = novas === 0
+            ? "Tudo o que está na cópia já está no planner."
+            : `${novas} ${novas === 1 ? "atividade restaurada" : "atividades restauradas"}.`;
+    } catch {
+        $("dados-status").textContent = "Não consegui ler esse arquivo. Escolha uma cópia baixada pelo planner.";
+    }
+    event.target.value = "";
+});
 
 /* ===== Modo claro ou escuro ===== */
 function escolherTema(tema) {
