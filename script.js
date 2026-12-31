@@ -305,6 +305,22 @@ function selecionarData(data) {
     carregarAtividades();
 }
 
+// planner aberto na virada da meia-noite: quem estava em "hoje" passa para o novo dia
+let hojeVisto = obterDataAtual();
+
+function verificarViradaDoDia() {
+    const hoje = obterDataAtual();
+    if (hoje === hojeVisto) return;
+    const estavaEmHoje = dataSelecionada === hojeVisto;
+    hojeVisto = hoje;
+    // com um texto pela metade, não troca o dia para a atividade não ir parar na data errada
+    const escrevendo = [...document.querySelectorAll(".form-rapido")].some(f => f.elements.nome.value.trim());
+    if (estavaEmHoje && !escrevendo) selecionarData(hoje);
+    else carregarAtividades();
+}
+setInterval(verificarViradaDoDia, 15000);
+document.addEventListener("visibilitychange", () => document.hidden || verificarViradaDoDia());
+
 
 /* ===================================
    GERENCIAMENTO DE ATIVIDADES
@@ -641,6 +657,8 @@ function atualizarMini() {
 }
 
 function tocarAviso() {
+    // sem permissão de som, as notas ficariam na fila e tocariam atrasadas
+    if (audioCtx.state !== "running") return;
     [0, 0.25, 0.5].forEach((atraso, i) => {
         const nota = audioCtx.createOscillator();
         const ganho = audioCtx.createGain();
@@ -660,10 +678,59 @@ function prepararAviso() {
     audioCtx.resume();
 }
 
+/* Os tempos escolhidos valem sempre (localStorage). O Pomodoro em andamento fica só
+   nesta aba (sessionStorage), para duas abas abertas não tocarem o aviso juntas. */
+const CAMPOS_TEMPO = ["foco-min", "foco-seg", "pausa-min", "pausa-seg"];
+
+function guardarPomodoro() {
+    try {
+        localStorage.setItem("myDailyPlanner_tempos", JSON.stringify(CAMPOS_TEMPO.map(id => Number($(id).value))));
+        sessionStorage.setItem("myDailyPlanner_pomodoro", JSON.stringify({
+            modo: modoAtual, iniciado, rodando: temporizadorId !== null, restantes: segundosRestantes, fim
+        }));
+    } catch {}
+}
+
+function lerGuardado(armazem, chave) {
+    try { return JSON.parse(window[armazem].getItem(chave)); } catch { return null; }
+}
+
+function recuperarPomodoro() {
+    const tempos = lerGuardado("localStorage", "myDailyPlanner_tempos");
+    if (Array.isArray(tempos) && tempos.length === CAMPOS_TEMPO.length) {
+        CAMPOS_TEMPO.forEach((id, i) => $(id).value = Number(tempos[i]) || 0);
+    }
+    segundosRestantes = duracao("foco");
+
+    const salvo = lerGuardado("sessionStorage", "myDailyPlanner_pomodoro");
+    if (!salvo?.iniciado || !["foco", "pausa"].includes(salvo.modo)) return;
+    iniciado = true;
+    modoAtual = salvo.modo;
+    const restantes = salvo.rodando ? Math.ceil((salvo.fim - Date.now()) / 1000) : salvo.restantes;
+    if (restantes > 0) {
+        segundosRestantes = Math.min(restantes, duracao(modoAtual));
+        if (salvo.rodando) {
+            iniciar();
+            // o navegador só libera o som depois de um clique ou tecla nesta página
+            ["pointerup", "keydown"].forEach(t => document.addEventListener(t, prepararAviso, { once: true }));
+        } else {
+            $("status-pomodoro").textContent = modoAtual === "pausa" ? "Pausa parada" : "Foco parado";
+        }
+        return;
+    }
+    // acabou com a página fechada: deixa a próxima etapa pronta, sem começar sozinha
+    const terminou = modoAtual;
+    modoAtual = terminou === "foco" ? "pausa" : "foco";
+    segundosRestantes = duracao(modoAtual);
+    $("status-pomodoro").textContent = terminou === "foco" ? "O foco terminou" : "A pausa terminou";
+    guardarPomodoro();
+}
+
 function pausar() {
     clearInterval(temporizadorId);
     temporizadorId = null;
     atualizarDisplay();
+    guardarPomodoro();
 }
 
 function iniciar() {
@@ -678,11 +745,13 @@ function iniciar() {
             fim = Date.now() + segundosRestantes * 1000;
             $("status-pomodoro").textContent = modoAtual === "pausa" ? "Hora da pausa" : "Hora de focar";
             tocarAviso();
+            guardarPomodoro();
         }
         atualizarDisplay();
     }, 250);
     $("status-pomodoro").textContent = modoAtual === "pausa" ? "Hora da pausa" : "Hora de focar";
     atualizarDisplay();
+    guardarPomodoro();
 }
 
 function alternar() {
@@ -707,6 +776,7 @@ document.querySelectorAll("[data-zerar]").forEach(b => b.addEventListener("click
         const total = duracao(modo);
         if (modo === modoAtual) segundosRestantes = total;
         atualizarDisplay();
+        guardarPomodoro();
     });
 }));
 
@@ -836,6 +906,7 @@ function escolherEstilo(estilo) {
 document.querySelectorAll("[data-estilo]").forEach(b => b.addEventListener("click", () => escolherEstilo(b.dataset.estilo)));
 try { escolherEstilo(localStorage.getItem("myDailyPlanner_estiloRelogio") || "vela"); } catch {}
 
+recuperarPomodoro();
 atualizarDisplay();
 
 document.addEventListener("keydown", (e) => {
