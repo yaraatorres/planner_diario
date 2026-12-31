@@ -290,6 +290,11 @@ textarea { resize: vertical; }
 .atividade-item small { font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 .atividade-item .botao-excluir { width: 1.75rem; flex: none; font-size: 1.25rem; color: var(--texto-suave); }
 .atividade-item .botao-excluir:hover { color: var(--texto); }
+.atividade-item.repete .nome-atividade::after { content: " \21BB" / ""; color: var(--texto-suave); }
+.pendencias { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.875rem; padding: 0.5rem 0.75rem; border: 1px solid var(--linha); border-radius: 0.75rem; }
+.pendencias p { flex: 1 1 100%; font-weight: 600; }
+.pendencias button { min-height: 2.25rem; padding: 0; border: 0; background: transparent; text-decoration: underline; text-underline-offset: 0.2em; }
+.pendencias .deixar { color: var(--texto-suave); }
 .lista-vazia { padding: 0.5rem 0; color: var(--texto-suave); }
 .listas-lateral { flex: 1; display: flex; flex-direction: column; gap: 0.5rem; }
 .listas-lateral section { flex: none; }
@@ -442,6 +447,17 @@ textarea { resize: vertical; }
 label { font-weight: 500; }
 .linha-edicao { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.5rem; margin-top: 0.5rem; }
 .linha-edicao input, .linha-edicao select { margin-top: 0.375rem; }
+.campo-alcance { margin-top: 0.5rem; }
+.campo-alcance select { width: 100%; margin-top: 0.375rem; }
+.editar-dias { min-width: 0; margin: 0.5rem 0 0; padding: 0; border: 0; }
+.editar-dias legend { padding: 0; }
+.editar-dias > div { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 0.375rem; }
+.formulario-edicao .editar-dias label { position: relative; margin: 0; }
+.editar-dias input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.editar-dias span { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 1.5px solid var(--ameixa); border-radius: 50%; }
+.editar-dias input:checked + span { background: var(--ameixa); color: var(--sobre-ameixa); }
+.editar-dias input:focus-visible + span { outline: 2px solid var(--ameixa); outline-offset: 2px; }
+.editar-dias button { min-height: 2.25rem; padding: 0 0.75rem; }
 .botoes-modal { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin-top: 0.875rem; }
 .botoes-modal .botao-cancelar, .confirmar .nao { border: var(--borda); border-color: var(--ameixa); background: transparent; box-shadow: none; color: var(--texto); }
 .botoes-modal .botao-cancelar:hover, .confirmar .nao:hover { background: var(--celula-aberta); }
@@ -449,6 +465,7 @@ label { font-weight: 500; }
 /* ===== Confirmação de exclusão ===== */
 .confirmar { width: min(21.25rem, calc(100vw - 2rem)); margin: auto; padding: 1.75rem 1.5rem 1.5rem; color: var(--texto); text-align: center; }
 .confirmar-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; margin-top: 1.375rem; }
+.confirmar.repete .confirmar-botoes { grid-template-columns: 1fr; }
 .confirmar button { min-height: 3rem; }
 
 /* ===== Cópia dos dados ===== */

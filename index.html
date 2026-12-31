@@ -204,6 +204,26 @@
                 </div>
                 <label for="editar-horario">Horário (opcional)</label>
                 <input type="time" id="editar-horario">
+                <div id="campo-alcance" class="campo-alcance" hidden>
+                    <label for="editar-alcance">Aplicar as mudanças</label>
+                    <select id="editar-alcance">
+                        <option value="dia">Só neste dia</option>
+                        <option value="proximos">Neste e nos próximos</option>
+                    </select>
+                </div>
+                <fieldset class="editar-dias" id="editar-dias">
+                    <legend>Repetir toda semana (opcional)</legend>
+                    <div>
+                        <label><input type="checkbox" value="1" aria-label="Segunda"><span aria-hidden="true">S</span></label>
+                        <label><input type="checkbox" value="2" aria-label="Terça"><span aria-hidden="true">T</span></label>
+                        <label><input type="checkbox" value="3" aria-label="Quarta"><span aria-hidden="true">Q</span></label>
+                        <label><input type="checkbox" value="4" aria-label="Quinta"><span aria-hidden="true">Q</span></label>
+                        <label><input type="checkbox" value="5" aria-label="Sexta"><span aria-hidden="true">S</span></label>
+                        <label><input type="checkbox" value="6" aria-label="Sábado"><span aria-hidden="true">S</span></label>
+                        <label><input type="checkbox" value="0" aria-label="Domingo"><span aria-hidden="true">D</span></label>
+                        <button type="button" id="todo-dia">Todo dia</button>
+                    </div>
+                </fieldset>
                 <div class="botoes-modal">
                     <button type="button" id="cancelar-edicao" class="botao-cancelar">Cancelar</button>
                     <button type="submit" class="botao-salvar">Salvar alterações</button>
@@ -217,6 +237,7 @@
             <h2 id="confirmar-titulo">Tem certeza?</h2>
             <div class="confirmar-botoes">
                 <button type="submit" value="sim">Sim</button>
+                <button type="submit" value="proximos" hidden>Deste e dos próximos</button>
                 <button type="submit" value="nao" class="nao" autofocus>Não</button>
             </div>
         </form>

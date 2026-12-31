@@ -16,9 +16,27 @@ function abrirModalEdicao(atividade, periodo) {
         inputEditarHorario.value = atividade.horario || "";
         document.getElementById("editar-data").value = dataSelecionada;
         document.getElementById("editar-periodo").value = periodo;
+        const serie = serieDe(atividade);
+        document.getElementById("campo-alcance").hidden = !serie;
+        document.getElementById("editar-alcance").value = serie ? "dia" : "proximos";
+        marcarDias(serie ? serie.dias : []);
+        mostrarRepeticao();
         modalEdicao.removeAttribute("hidden");
         inputEditarNome.focus();
     }
+}
+
+/* Dias da semana em que a atividade se repete (0 = domingo, como em getDay) */
+const caixasDeDias = () => [...document.querySelectorAll("#editar-dias input")];
+const diasMarcados = () => caixasDeDias().filter(c => c.checked).map(c => Number(c.value));
+
+function marcarDias(dias) {
+    caixasDeDias().forEach(c => c.checked = dias.includes(Number(c.value)));
+}
+
+// mudar "só neste dia" não mexe na repetição, então os dias da semana somem
+function mostrarRepeticao() {
+    document.getElementById("editar-dias").hidden = document.getElementById("editar-alcance").value === "dia";
 }
 
 function fecharModalEdicao() {
@@ -54,6 +72,22 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 
+    document.getElementById("editar-alcance").addEventListener("change", mostrarRepeticao);
+    document.getElementById("todo-dia").addEventListener("click", () =>
+        marcarDias(diasMarcados().length === 7 ? [] : [0, 1, 2, 3, 4, 5, 6]));
+    // repete só na quinta e a data foi para terça: a repetição acompanha
+    const campoData = document.getElementById("editar-data");
+    let diaAnterior = null;
+    campoData.addEventListener("focus", () => diaAnterior = campoData.value);
+    campoData.addEventListener("change", () => {
+        if (!campoData.value) return;
+        const dias = diasMarcados();
+        if (diaAnterior && dias.length === 1 && dias[0] === converterData(diaAnterior).getDay()) {
+            marcarDias([converterData(campoData.value).getDay()]);
+        }
+        diaAnterior = campoData.value;
+    });
+
     if (formEdicao) {
         formEdicao.addEventListener("submit", function(event) {
             event.preventDefault();
@@ -70,6 +104,9 @@ document.addEventListener("DOMContentLoaded", function() {
             }
 
             const { atividade, data, periodo } = atividadeEmEdicao;
+            const serie = serieDe(atividade);
+            const soEsteDia = serie && document.getElementById("editar-alcance").value === "dia";
+            fixarOcorrencia(atividade, data, periodo);
             const origem = obterPlanejamento(data)[periodo];
             const destino = obterPlanejamento(novaData)[novoPeriodo];
             const indice = acharIndice(origem, atividade);
@@ -80,6 +117,8 @@ document.addEventListener("DOMContentLoaded", function() {
                 if (indice !== -1) origem.splice(indice, 1);
                 destino.push(editada);
             }
+            if (!soEsteDia) trocarRepeticao(editada, serie, data, novaData, novoPeriodo, diasMarcados());
+            else if (novaData !== data) delete editada.repeticao;
 
             salvarAtividades();
             carregarAtividades();
@@ -198,6 +237,146 @@ function acharIndice(lista, atividade) {
 
 
 /* ===================================
+   ATIVIDADES QUE SE REPETEM
+   Cada repetição é uma regra em planejamentos.repeticoes:
+   { id, nome, horario, periodo, dias, inicio, fim, excecoes, origem }
+   Os dias são calculados na hora de mostrar. Ao concluir, editar ou excluir um deles,
+   aquele dia vira uma atividade comum (com "repeticao" = id) e entra em excecoes.
+=================================== */
+
+function obterRepeticoes() {
+    if (!Array.isArray(planejamentos.repeticoes)) planejamentos.repeticoes = [];
+    return planejamentos.repeticoes;
+}
+
+function serieDe(atividade) {
+    return atividade.repeticao ? obterRepeticoes().find(r => r.id === atividade.repeticao) : undefined;
+}
+
+function aconteceEm(regra, data) {
+    return regra.inicio <= data && (!regra.fim || data <= regra.fim)
+        && regra.dias.includes(converterData(data).getDay()) && !regra.excecoes.includes(data);
+}
+
+// tudo o que aparece no dia: o que foi gravado nele mais o que se repete
+function atividadesDe(data, periodo) {
+    const regras = obterRepeticoes();
+    const gravadas = planejamentos[data]?.[periodo] || [];
+    const repetidas = regras.filter(r => r.periodo === periodo && aconteceEm(r, data))
+        .map(r => ({ nome: r.nome, horario: r.horario, concluida: false, repeticao: r.id, calculada: true }));
+    // as repetidas ficam sempre na mesma ordem, para não pularem de lugar ao concluir
+    const ordem = a => a.repeticao ? regras.findIndex(r => r.id === a.repeticao) : -1;
+    return [...gravadas, ...repetidas].sort((a, b) => ordem(a) - ordem(b));
+}
+
+// grava no dia uma atividade que só era calculada, para poder mudar só ela
+function fixarOcorrencia(atividade, data, periodo) {
+    if (!atividade.calculada) return;
+    delete atividade.calculada;
+    const regra = serieDe(atividade);
+    if (!regra || regra.excecoes.includes(data)) return;
+    regra.excecoes.push(data);
+    obterPlanejamento(data)[periodo].push(atividade);
+}
+
+// a repetição deixa de valer a partir da data; o que veio antes continua no histórico
+function encerrarRepeticao(regra, data) {
+    const vespera = somarDias(data, -1);
+    if (!regra.fim || regra.fim > vespera) regra.fim = vespera;
+    if (regra.fim < regra.inicio) planejamentos.repeticoes = obterRepeticoes().filter(r => r !== regra);
+}
+
+// atividades já gravadas que pertencem à repetição, da data em diante
+function gravadasDaSerie(id, desde) {
+    return Object.keys(planejamentos).filter(data => /^\d{4}-/.test(data) && data >= desde).flatMap(data =>
+        ["dia", "noite"].flatMap(periodo => (planejamentos[data][periodo] || [])
+            .filter(a => a.repeticao === id).map(atividade => ({ data, periodo, atividade }))));
+}
+
+// aplica os dias escolhidos no modal à atividade e às próximas
+function trocarRepeticao(atividade, antiga, data, novaData, periodo, dias) {
+    const fim = antiga?.fim;
+    const corte = data < novaData ? data : novaData;
+    if (antiga) encerrarRepeticao(antiga, corte);
+    delete atividade.repeticao;
+    if (dias.length === 0) return;
+
+    const regra = {
+        id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`,
+        nome: atividade.nome, horario: atividade.horario, periodo, dias, inicio: novaData,
+        excecoes: [...new Set([data, novaData, ...(antiga?.excecoes || [])])].filter(d => d >= novaData),
+        origem: antiga ? [...(antiga.origem || []), antiga.id] : []
+    };
+    if (fim) regra.fim = fim;
+    if (antiga) gravadasDaSerie(antiga.id, corte).forEach(g => g.atividade.repeticao = regra.id);
+    atividade.repeticao = regra.id;
+    obterRepeticoes().push(regra);
+}
+
+
+/* ===================================
+   PENDÊNCIAS DOS DIAS ANTERIORES
+=================================== */
+
+const CHAVE_PENDENCIAS = "myDailyPlanner_pendencias";
+const DIAS_DE_PENDENCIA = 7;
+
+// as que se repetem ficam de fora: elas já voltam sozinhas
+function buscarPendencias() {
+    const hoje = obterDataAtual();
+    let desde = somarDias(hoje, -DIAS_DE_PENDENCIA);
+    try {
+        const dispensadas = localStorage.getItem(CHAVE_PENDENCIAS);
+        if (dispensadas > desde) desde = dispensadas;
+    } catch {}
+    const achadas = [];
+    for (let data = desde; data < hoje; data = somarDias(data, 1)) {
+        ["dia", "noite"].forEach(periodo => (planejamentos[data]?.[periodo] || []).forEach(atividade => {
+            if (!atividade.concluida && !serieDe(atividade)) achadas.push({ data, periodo, atividade });
+        }));
+    }
+    return achadas;
+}
+
+function trazerPendencias() {
+    const hoje = obterPlanejamento(obterDataAtual());
+    buscarPendencias().forEach(({ data, periodo, atividade }) => {
+        const lista = planejamentos[data][periodo];
+        lista.splice(lista.indexOf(atividade), 1);
+        hoje[periodo].push(atividade);
+    });
+    salvarAtividades();
+    carregarAtividades();
+    document.querySelector(".aba:not([hidden]) .marcar")?.focus({ preventScroll: true });
+}
+
+// "Deixar lá": não pergunta de novo sobre os dias que já passaram
+function dispensarPendencias() {
+    try { localStorage.setItem(CHAVE_PENDENCIAS, obterDataAtual()); } catch {}
+    carregarAtividades();
+}
+
+function mostrarPendencias() {
+    document.querySelectorAll(".pendencias").forEach(aviso => aviso.remove());
+    if (dataSelecionada !== obterDataAtual()) return;
+    const pendencias = buscarPendencias();
+    if (pendencias.length === 0) return;
+    const soDeOntem = pendencias.every(p => p.data === somarDias(dataSelecionada, -1));
+    document.querySelectorAll(".listas-lateral, .aberta .coluna-listas").forEach(area => {
+        const aviso = document.createElement("div");
+        aviso.className = "pendencias";
+        const texto = document.createElement("p");
+        texto.textContent = `${pendencias.length} ${pendencias.length === 1 ? "pendente" : "pendentes"} ${soDeOntem ? "de ontem" : "dos últimos dias"}`;
+        texto.title = pendencias.map(p => p.atividade.nome).join(", ");
+        aviso.append(texto,
+            criarBotao("trazer", "Trazer para hoje", trazerPendencias),
+            criarBotao("deixar", "Deixar lá", dispensarPendencias));
+        area.prepend(aviso);
+    });
+}
+
+
+/* ===================================
    RESUMO E CALENDÁRIO
 =================================== */
 
@@ -206,8 +385,7 @@ function preencherTexto(seletor, texto) {
 }
 
 function atualizarResumo() {
-    const planejamento = obterPlanejamento(dataSelecionada);
-    const todasAtividades = [...planejamento.dia, ...planejamento.noite];
+    const todasAtividades = [...atividadesDe(dataSelecionada, "dia"), ...atividadesDe(dataSelecionada, "noite")];
     const total = todasAtividades.length;
     const concluidas = todasAtividades.filter(a => a.concluida).length;
     const pendentes = total - concluidas;
@@ -242,7 +420,6 @@ function atualizarCalendario() {
     const totalDias = new Date(ano, mes + 1, 0).getDate();
     for (let dia = 1; dia <= totalDias; dia++) {
         const data = formatarData(new Date(ano, mes, dia));
-        const planejamento = planejamentos[data] || { dia: [], noite: [] };
 
         const cartao = document.createElement("button");
         cartao.type = "button";
@@ -256,7 +433,7 @@ function atualizarCalendario() {
         numero.textContent = dia;
 
         const atividades = ["dia", "noite"].flatMap(periodo =>
-            [...(planejamento[periodo] || [])].sort(porHorario).map(atividade => ({ atividade, periodo })));
+            atividadesDe(data, periodo).sort(porHorario).map(atividade => ({ atividade, periodo })));
 
         const etiquetas = document.createElement("span");
         etiquetas.className = "etiquetas-dia";
@@ -326,7 +503,8 @@ document.addEventListener("visibilitychange", () => document.hidden || verificar
    GERENCIAMENTO DE ATIVIDADES
 =================================== */
 
-function alternarConclusao(atividade) {
+function alternarConclusao(atividade, periodo) {
+    fixarOcorrencia(atividade, dataSelecionada, periodo);
     atividade.concluida = !atividade.concluida;
     salvarAtividades();
     carregarAtividades();
@@ -335,11 +513,16 @@ function alternarConclusao(atividade) {
     [...marcadores].find(botao => botao.atividade === atividade)?.focus({ preventScroll: true });
 }
 
-// caixa "Tem certeza?": devolve true só quando a pessoa escolhe Sim
+// caixa "Tem certeza?": devolve "sim", "proximos" (só para as que se repetem) ou false
 const caixaConfirmar = document.getElementById("confirmar");
 let responderConfirmacao = null;
 
-function pedirConfirmacao() {
+function pedirConfirmacao(repete) {
+    caixaConfirmar.classList.toggle("repete", repete);
+    document.getElementById("confirmar-titulo").textContent = repete ? "Excluir de quais dias?" : "Tem certeza?";
+    caixaConfirmar.querySelector("[value=sim]").textContent = repete ? "Só deste dia" : "Sim";
+    caixaConfirmar.querySelector("[value=proximos]").hidden = !repete;
+    caixaConfirmar.querySelector("[value=nao]").textContent = repete ? "Cancelar" : "Não";
     caixaConfirmar.showModal();
     return new Promise(resolver => responderConfirmacao = resolver);
 }
@@ -352,7 +535,8 @@ function fecharConfirmacao(resposta) {
 
 caixaConfirmar.addEventListener("submit", event => {
     event.preventDefault();
-    fecharConfirmacao(event.submitter?.value === "sim");
+    const resposta = event.submitter?.value;
+    fecharConfirmacao(["sim", "proximos"].includes(resposta) && resposta);
 });
 // Esc ou clicar fora vale como Não
 caixaConfirmar.addEventListener("cancel", event => {
@@ -365,10 +549,20 @@ caixaConfirmar.addEventListener("click", event => {
 
 async function excluirAtividade(atividade, periodo) {
     const data = dataSelecionada;
-    if (!await pedirConfirmacao()) return;
+    const resposta = await pedirConfirmacao(Boolean(serieDe(atividade)));
+    if (!resposta) return;
+    const serie = serieDe(atividade);
+    fixarOcorrencia(atividade, data, periodo);
     const listaAtividades = obterPlanejamento(data)[periodo];
     const indice = acharIndice(listaAtividades, atividade);
     if (indice !== -1) listaAtividades.splice(indice, 1);
+    if (serie && resposta === "proximos") {
+        gravadasDaSerie(serie.id, data).filter(g => !g.atividade.concluida).forEach(g => {
+            const lista = planejamentos[g.data][g.periodo];
+            lista.splice(lista.indexOf(g.atividade), 1);
+        });
+        encerrarRepeticao(serie, data);
+    }
     salvarAtividades();
     carregarAtividades();
     document.querySelector(".aba:not([hidden]) .marcar")?.focus({ preventScroll: true });
@@ -388,7 +582,7 @@ function criarCartao(atividade, periodo, lista) {
     cartao.className = "atividade-item";
     cartao.classList.toggle("concluida", Boolean(atividade.concluida));
 
-    const marcar = criarBotao("marcar", "", () => alternarConclusao(atividade));
+    const marcar = criarBotao("marcar", "", () => alternarConclusao(atividade, periodo));
     marcar.atividade = atividade;
     marcar.setAttribute("aria-pressed", Boolean(atividade.concluida));
     marcar.setAttribute("aria-label", `Concluir ${atividade.nome}`);
@@ -398,6 +592,12 @@ function criarCartao(atividade, periodo, lista) {
 
     const hora = document.createElement("small");
     hora.textContent = atividade.horario || "";
+
+    if (serieDe(atividade)) {
+        cartao.classList.add("repete");
+        nome.title = "Editar atividade (se repete)";
+        nome.setAttribute("aria-label", `${atividade.nome}, se repete`);
+    }
 
     const excluir = criarBotao("botao-excluir", "\u00d7", () => excluirAtividade(atividade, periodo));
     excluir.setAttribute("aria-label", `Excluir ${atividade.nome}`);
@@ -418,9 +618,8 @@ function preencherLista(lista, atividades, periodo) {
 }
 
 function carregarAtividades() {
-    const planejamento = obterPlanejamento(dataSelecionada);
     document.querySelectorAll("[data-lista]").forEach(lista =>
-        preencherLista(lista, planejamento[lista.dataset.lista], lista.dataset.lista));
+        preencherLista(lista, atividadesDe(dataSelecionada, lista.dataset.lista), lista.dataset.lista));
 
     const titulo = converterData(dataSelecionada).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
     preencherTexto("[data-titulo-dia]", titulo.replace("-feira", ""));
@@ -430,6 +629,7 @@ function carregarAtividades() {
 
     atualizarCalendario();
     atualizarSemana();
+    mostrarPendencias();
     atualizarResumo();
     avisarRolagem();
 }
@@ -480,7 +680,6 @@ function atualizarSemana() {
 
     dias.forEach(data => {
         const aberta = data === dataSelecionada;
-        const planejamento = planejamentos[data] || {};
         const coluna = document.createElement("section");
         coluna.className = "coluna-dia";
         coluna.classList.toggle("aberta", aberta);
@@ -519,7 +718,7 @@ function atualizarSemana() {
         coluna.appendChild(conteudo);
 
         ["dia", "noite"].forEach(periodo => {
-            const atividades = planejamento[periodo] || [];
+            const atividades = atividadesDe(data, periodo);
             if (aberta) {
                 const subtitulo = document.createElement("h3");
                 subtitulo.textContent = periodo === "dia" ? "Durante o dia" : "Durante a noite";
@@ -815,7 +1014,7 @@ window.addEventListener("resize", atualizarMini);
 function baixarCopia() {
     // dias sem nada não precisam ir para o arquivo
     const dias = Object.entries(planejamentos).filter(([, p]) => p?.dia?.length || p?.noite?.length);
-    const conteudo = JSON.stringify({ app: "myDailyPlanner", planejamentos: Object.fromEntries(dias) }, null, 2);
+    const conteudo = JSON.stringify({ app: "myDailyPlanner", planejamentos: Object.fromEntries(dias), repeticoes: obterRepeticoes() }, null, 2);
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([conteudo], { type: "application/json" }));
     link.download = `planner-${obterDataAtual()}.json`;
@@ -824,11 +1023,42 @@ function baixarCopia() {
     $("dados-status").textContent = "Cópia baixada. Guarde o arquivo em um lugar seguro.";
 }
 
+// repetições da cópia: entram as que faltam e voltam as que foram encerradas aqui
+function restaurarRepeticoes(regras) {
+    const ehData = d => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && formatarData(converterData(d)) === d;
+    let novas = 0;
+    (Array.isArray(regras) ? regras : []).forEach(r => {
+        if (typeof r?.id !== "string" || !r.id || typeof r.nome !== "string" || !r.nome.trim()) return;
+        if (!["dia", "noite"].includes(r.periodo) || !ehData(r.inicio) || !Array.isArray(r.dias)) return;
+        const dias = [0, 1, 2, 3, 4, 5, 6].filter(d => r.dias.includes(d));
+        if (dias.length === 0) return;
+        const fim = ehData(r.fim) ? r.fim : undefined;
+        const existente = obterRepeticoes().find(x => x.id === r.id);
+        // já foi trocada por uma versão mais nova: restaurar deixaria as duas aparecendo
+        if (obterRepeticoes().some(x => x.origem?.includes(r.id))) return;
+        if (existente) {
+            if (!existente.fim || (fim && fim <= existente.fim)) return;
+            if (fim) existente.fim = fim; else delete existente.fim;
+        } else {
+            const regra = {
+                id: r.id, nome: r.nome, horario: /^\d{2}:\d{2}$/.test(r.horario) ? r.horario : "",
+                periodo: r.periodo, dias, inicio: r.inicio,
+                excecoes: Array.isArray(r.excecoes) ? r.excecoes.filter(ehData) : [],
+                origem: Array.isArray(r.origem) ? r.origem.filter(o => typeof o === "string") : []
+            };
+            if (fim) regra.fim = fim;
+            obterRepeticoes().push(regra);
+        }
+        novas++;
+    });
+    return novas;
+}
+
 // junta a cópia com o que já existe, sem apagar nem repetir; devolve quantas entraram
 function restaurarCopia(texto) {
     const copia = JSON.parse(texto);
     if (copia?.app !== "myDailyPlanner" || !copia.planejamentos) throw new Error("não é uma cópia do planner");
-    let novas = 0;
+    let novas = restaurarRepeticoes(copia.repeticoes);
     Object.entries(copia.planejamentos).forEach(([data, dia]) => {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || formatarData(converterData(data)) !== data) return;
         ["dia", "noite"].forEach(periodo => {
@@ -839,7 +1069,13 @@ function restaurarCopia(texto) {
                 if (typeof a?.nome !== "string" || !a.nome.trim()) return;
                 const horario = /^\d{2}:\d{2}$/.test(a.horario) ? a.horario : "";
                 if (jaExistem.has(JSON.stringify([a.nome, horario]))) return;
-                lista.push({ nome: a.nome, horario, concluida: a.concluida === true });
+                const nova = { nome: a.nome, horario, concluida: a.concluida === true };
+                const serie = typeof a.repeticao === "string" && serieDe(a);
+                if (serie) {
+                    nova.repeticao = serie.id;
+                    if (!serie.excecoes.includes(data)) serie.excecoes.push(data);
+                }
+                lista.push(nova);
                 novas++;
             });
         });
