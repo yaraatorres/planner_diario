@@ -118,9 +118,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 return;
             }
 
-            verificarLembretes();
             const { atividade, data, periodo } = atividadeEmEdicao;
-            fecharAviso(chaveDoLembrete(data, atividade));
             const serie = serieDe(atividade);
             const soEsteDia = serie && document.getElementById("editar-alcance").value === "dia";
             fixarOcorrencia(atividade, data, periodo);
@@ -139,7 +137,6 @@ document.addEventListener("DOMContentLoaded", function() {
             atividadeEmEdicao.editada = editada;
 
             salvarAtividades();
-            ignorarHorariosPassados();
             carregarAtividades();
             fecharModalEdicao();
         });
@@ -374,7 +371,6 @@ function buscarPendencias() {
 }
 
 function trazerPendencias() {
-    verificarLembretes();
     const hoje = obterPlanejamento(obterDataAtual());
     buscarPendencias().forEach(({ data, periodo, atividade }) => {
         const lista = planejamentos[data][periodo];
@@ -382,7 +378,6 @@ function trazerPendencias() {
         hoje[periodo].push(atividade);
     });
     salvarAtividades();
-    ignorarHorariosPassados();
     carregarAtividades();
     document.querySelector(".aba:not([hidden]) .marcar")?.focus({ preventScroll: true });
 }
@@ -620,7 +615,6 @@ document.addEventListener("visibilitychange", () => document.hidden || verificar
 function alternarConclusao(atividade, periodo) {
     fixarOcorrencia(atividade, dataSelecionada, periodo);
     atividade.concluida = !atividade.concluida;
-    fecharAviso(chaveDoLembrete(dataSelecionada, atividade));
     salvarAtividades();
     if (atividade.concluida && alvoId && atividade.id === alvoId) {
         registrarFoco();
@@ -673,7 +667,6 @@ async function excluirAtividade(atividade, periodo) {
     if (!resposta) return;
     const serie = serieDe(atividade);
     fixarOcorrencia(atividade, data, periodo);
-    fecharAviso(chaveDoLembrete(data, atividade));
     const listaAtividades = obterPlanejamento(data)[periodo];
     const indice = acharIndice(listaAtividades, atividade);
     if (indice !== -1) listaAtividades.splice(indice, 1);
@@ -777,10 +770,8 @@ document.querySelectorAll(".form-rapido").forEach(formulario => {
         event.preventDefault();
         const { nome, horario, periodo } = formulario.elements;
         if (nome.value.trim() === "") return;
-        verificarLembretes();
         obterPlanejamento(dataSelecionada)[periodo.value].push({ nome: nome.value.trim(), horario: horario.value, concluida: false });
         salvarAtividades();
-        ignorarHorariosPassados();
         carregarAtividades();
         nome.value = horario.value = "";
         nome.focus();
@@ -1205,9 +1196,9 @@ function agendarSumico(aviso) {
     if (aviso.some && !document.hidden) aviso.sumirId = setTimeout(() => fecharAviso(aviso.dataset.chave), 10000);
 }
 
-async function notificar(etiqueta, titulo, texto, silenciosa = audioCtx?.state === "running") {
+async function notificar(etiqueta, titulo, texto) {
     if (!("Notification" in window) || Notification.permission !== "granted") return;
-    const opcoes = { body: texto, icon: "icones/icone-192.png", tag: etiqueta, renotify: true, silent: silenciosa };
+    const opcoes = { body: texto, icon: "icones/icone-192.png", tag: etiqueta, renotify: true, silent: audioCtx?.state === "running" };
     try {
         // no celular, só o service worker pode mostrar notificações
         const registro = await navigator.serviceWorker?.getRegistration();
@@ -1342,107 +1333,6 @@ $("mini").addEventListener("click", e => {
 $("mini-tempo").addEventListener("click", () => abrirAba("pomodoro"));
 window.addEventListener("resize", atualizarMini);
 
-/* ===== Lembretes no horário das atividades ===== */
-const CHAVE_LEMBRETES = "myDailyPlanner_lembretes";
-const CHAVE_LEMBRADOS = "myDailyPlanner_lembrados";
-const TOLERANCIA_MIN = 5; // planner aberto logo depois do horário ainda avisa
-
-// minutos de antecedência, ou null quando os lembretes estão desligados
-function lerAntecedencia() {
-    try {
-        const salvo = localStorage.getItem(CHAVE_LEMBRETES);
-        return salvo === "nao" ? null : Math.min(Math.max(Number(salvo) || 0, 0), 30);
-    } catch { return 0; }
-}
-
-// o que já foi avisado vale para todas as abas; dias passados são esquecidos
-function lerLembrados() {
-    const lista = lerGuardado("localStorage", CHAVE_LEMBRADOS);
-    const hoje = obterDataAtual();
-    return new Set(Array.isArray(lista) ? lista.filter(c => typeof c === "string" && c.slice(0, 10) >= hoje) : []);
-}
-
-function guardarLembrados(lembrados) {
-    try { localStorage.setItem(CHAVE_LEMBRADOS, JSON.stringify([...lembrados])); } catch {}
-}
-
-function chaveDoLembrete(data, atividade) {
-    return `${data}|${atividade.horario}|${atividade.nome}`;
-}
-
-// atividades de hoje e de amanhã (um aviso das 00:05 pode sair antes da meia-noite)
-function atividadesComHorario() {
-    const hoje = obterDataAtual();
-    return [hoje, somarDias(hoje, 1)].flatMap(data => ["dia", "noite"].flatMap(periodo => atividadesDe(data, periodo)
-        .filter(a => a.horario && !a.concluida)
-        .map(a => ({
-            nome: a.nome, horario: a.horario, chave: chaveDoLembrete(data, a),
-            minutos: (new Date(`${data}T${a.horario}`) - Date.now()) / 60000
-        }))));
-}
-
-function verificarLembretes() {
-    const antecedencia = lerAntecedencia();
-    if (antecedencia === null) return;
-    const lembrados = lerLembrados();
-    const agora = atividadesComHorario().filter(a =>
-        a.minutos <= antecedencia && a.minutos > -TOLERANCIA_MIN && !lembrados.has(a.chave));
-    if (agora.length === 0) return;
-    agora.forEach(a => lembrados.add(a.chave));
-    guardarLembrados(lembrados);
-    agora.forEach(a => lembrar(a.chave, a.nome, a.horario, Math.ceil(a.minutos)));
-}
-
-// os lembretes não fazem som, nem na notificação do sistema
-function lembrar(chave, nome, horario, minutos) {
-    const titulo = minutos > 0 ? `Em ${minutos} min: ${nome}` : `Agora: ${nome}`;
-    const texto = `Horário: ${horario}.`;
-    mostrarAviso(chave, titulo, texto, false);
-    if (document.hidden || !document.hasFocus()) notificar(chave, titulo, texto, true);
-}
-
-// quem anota às 09:02 algo das 09:00 não precisa ser lembrado; antes de mudar a lista,
-// verificarLembretes() avisa sobre o que já estava nela, para não ser ignorado junto
-function ignorarHorariosPassados() {
-    const lembrados = lerLembrados();
-    atividadesComHorario().filter(a => a.minutos <= 0).forEach(a => lembrados.add(a.chave));
-    guardarLembrados(lembrados);
-}
-
-function mostrarEstadoDosLembretes() {
-    const permissao = "Notification" in window ? Notification.permission : "sem suporte";
-    $("lembretes-permitir").hidden = permissao !== "default";
-    $("lembretes-status").textContent = {
-        granted: "Em outra aba ou programa, o aviso aparece como notificação do sistema.",
-        default: "Permita as notificações para ver os avisos em outra aba ou programa.",
-        denied: "As notificações estão bloqueadas neste navegador. Para liberar, use o ícone ao lado do endereço do site."
-    }[permissao] || "Este navegador não mostra notificações. Os avisos aparecem só dentro do planner.";
-}
-
-$("lembretes-abrir").addEventListener("click", () => {
-    const antecedencia = lerAntecedencia();
-    $("lembretes-quando").value = antecedencia === null ? "nao" : String(antecedencia);
-    mostrarEstadoDosLembretes();
-    $("lembretes").showModal();
-});
-$("lembretes-fechar").addEventListener("click", () => $("lembretes").close());
-$("lembretes").addEventListener("click", event => {
-    if (event.target === $("lembretes")) $("lembretes").close();
-});
-$("lembretes-quando").addEventListener("change", event => {
-    try { localStorage.setItem(CHAVE_LEMBRETES, event.target.value); } catch {}
-});
-$("lembretes-permitir").addEventListener("click", async () => {
-    try { await Notification.requestPermission(); } catch {}
-    mostrarEstadoDosLembretes();
-});
-$("lembretes-exemplo").addEventListener("click", () => {
-    $("lembretes").close();
-    const texto = "É assim que o planner vai avisar você.";
-    mostrarAviso("exemplo", "Agora: Exemplo de lembrete", texto, true);
-    notificar("exemplo", "Agora: Exemplo de lembrete", texto, true);
-});
-
 /* ===== Cópia de segurança: baixar e restaurar ===== */
 function baixarCopia() {
     // dias sem nada não precisam ir para o arquivo
@@ -1504,7 +1394,6 @@ function restaurarFocos(focos) {
 function restaurarCopia(texto) {
     const copia = JSON.parse(texto);
     if (copia?.app !== "myDailyPlanner" || !copia.planejamentos) throw new Error("não é uma cópia do planner");
-    verificarLembretes();
     let novas = restaurarRepeticoes(copia.repeticoes);
     restaurarFocos(copia.focos);
     Object.entries(copia.planejamentos).forEach(([data, dia]) => {
@@ -1531,7 +1420,6 @@ function restaurarCopia(texto) {
         });
     });
     salvarAtividades();
-    ignorarHorariosPassados();
     carregarAtividades();
     atualizarDisplay();
     return novas;
@@ -1596,8 +1484,6 @@ try { escolherEstilo(localStorage.getItem("myDailyPlanner_estiloRelogio") || "ve
 
 recuperarPomodoro();
 atualizarDisplay();
-ligarPulso(verificarLembretes, 5000);
-verificarLembretes();
 
 // instalar e abrir sem internet; não existe quando o arquivo é aberto direto do computador
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {

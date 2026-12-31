@@ -63,6 +63,28 @@ testar(async () => {
     W.eval('modoAtual = "pausa"');
     W.avisarEtapa();
     igual("minutos e segundos", texto(), "Você tem 7 min e 30 s para descansar.");
+
+    for (let i = 0; i < 6; i++) W.mostrarAviso(`chave ${i}`, "Outro", "", false);
+    igual("no máximo 4 na tela", avisos().length, 4);
+
+    // o som da troca de etapa são três notas
+    let notas = 0;
+    const criarNota = W.AudioContext.prototype.createOscillator;
+    W.AudioContext.prototype.createOscillator = function () {
+        notas++;
+        return criarNota.call(this);
+    };
+    await W.eval("audioCtx.resume()");
+    W.tocarAviso();
+    igual("a troca de etapa tem som", notas, 3);
+
+    // atividade com horário não gera mais lembrete
+    await abrirLimpo();
+    irPara(14, 0);
+    adicionar("Dentista", "14:01");
+    irPara(14, 1);
+    await esperar(5600);
+    igual("não há lembrete de atividade", avisos(), []);
 });
 </script>
 </body>

@@ -34,17 +34,6 @@ testar(async () => {
     salvarEdicao();
     igual("e aceita uma data boa", [E("modal-edicao").hidden, nomesDe(W.somarDias(W.obterDataAtual(), 1))], [true, ["Fica"]]);
 
-    // lembrete na mesma hora em que se adiciona outra atividade
-    await abrirLimpo();
-    irPara(14, 0);
-    adicionar("Dentista", "15:00");
-    irPara(15, 0);
-    adicionar("Outra");
-    W.verificarLembretes();
-    igual("adicionar não engole o lembrete", avisos(), ["Agora: Dentista"]);
-    concluir("Dentista");
-    igual("concluir fecha o lembrete", avisos(), []);
-
     // navegador sem espaço
     await abrirLimpo();
     const armazem = W.Storage.prototype;
