@@ -1,0 +1,54 @@
+# My Daily Planner
+
+Planner diário que roda no navegador, com calendário do mês, visão da semana, Pomodoro e sons para focar. Sem cadastro: as atividades ficam só no seu aparelho.
+
+**[Abrir o planner](https://plannerdiario-xi.vercel.app)**
+
+![Calendário do mês com as atividades do dia ao lado](docs/calendario.png)
+
+| Semana | Pomodoro no modo escuro |
+| --- | --- |
+| ![Visão da semana com o dia de hoje aberto](docs/semana.png) | ![Pomodoro com a vela no modo escuro](docs/pomodoro.png) |
+
+## O que ele faz
+
+- **Calendário e semana:** atividades de dia e de noite, com horário opcional.
+- **Repetições:** todo dia ou só em alguns dias da semana. Dá para mudar ou excluir um único dia ou todos os próximos.
+- **Pendências:** o que ficou para trás nos últimos 7 dias pode ser trazido para hoje de uma vez.
+- **Pomodoro:** tempos ajustáveis, em forma de relógio ou de uma vela que derrete. A contagem continua se a página for recarregada.
+- **Música e sons:** rádio lo-fi e oito sons ambientes, com desligamento automático.
+- **Aparência:** modo claro e escuro, e duas paletas no modo claro.
+- **Cópia de segurança:** baixe um arquivo com tudo e restaure em outro aparelho.
+- **Funciona sem internet:** depois da primeira visita, só a rádio precisa de conexão.
+
+## Instalar como aplicativo
+
+- **Computador (Chrome ou Edge):** abra o site e clique no ícone de instalar, na barra de endereço.
+- **Android (Chrome):** menu ⋮ e depois "Adicionar à tela inicial".
+- **iPhone (Safari):** botão Compartilhar e depois "Adicionar à Tela de Início".
+
+## Seus dados
+
+As atividades são guardadas no `localStorage` do navegador e não são enviadas a nenhum servidor. Por isso, cada navegador tem as suas, e limpar os dados do site apaga tudo. Use o botão de cópia, no alto da página, para guardar ou levar as atividades para outro lugar.
+
+## Rodar no computador
+
+Não há nada para instalar nem compilar. Abra o `index.html` no navegador ou, para testar também o modo sem internet, use um servidor local:
+
+```bash
+python -m http.server 8000
+```
+
+Depois acesse `http://localhost:8000`.
+
+## Como é feito
+
+HTML, CSS e JavaScript puros, sem bibliotecas.
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `index.html` | Estrutura da página |
+| `style.css` | Temas, paletas e adaptação às telas |
+| `script.js` | Atividades, repetições, calendário, semana, Pomodoro e cópia de segurança |
+| `sons.js` | Rádio e sons ambientes criados com a Web Audio API |
+| `sw.js` e `manifest.webmanifest` | Instalação e uso sem internet |

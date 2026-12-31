@@ -1115,6 +1115,8 @@ $("dados-arquivo").addEventListener("change", async event => {
 function escolherTema(tema) {
     const escuro = tema === "escuro";
     document.documentElement.dataset.tema = tema;
+    // cor da barra do navegador ou da janela do aplicativo
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", escuro ? "#161B20" : "#FFCED8");
     $("tema-alternar").setAttribute("aria-pressed", escuro);
     $("tema-alternar").title = escuro ? "Mudar para o modo claro" : "Mudar para o modo escuro";
     try { localStorage.setItem("myDailyPlanner_tema", tema); } catch {}
@@ -1144,6 +1146,11 @@ try { escolherEstilo(localStorage.getItem("myDailyPlanner_estiloRelogio") || "ve
 
 recuperarPomodoro();
 atualizarDisplay();
+
+// instalar e abrir sem internet; não existe quando o arquivo é aberto direto do computador
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+}
 
 document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !$("modal-edicao").hidden) fecharModalEdicao();
