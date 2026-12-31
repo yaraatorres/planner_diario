@@ -7,14 +7,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- a fonte carrega sem segurar a página: com internet lenta, o planner abre na hora -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Space+Grotesk:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
     <!-- aplica o tema salvo antes de desenhar a página, para não piscar -->
     <script>
         try { document.documentElement.dataset.tema = localStorage.getItem("myDailyPlanner_tema") || "claro"; } catch {}
     </script>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-pagina="calendario">
     <header class="cabecalho">
         <h1>My Daily Planner</h1>
         <div class="menu">
@@ -23,6 +23,7 @@
                 <button type="button" role="tab" class="botao-aba" data-aba="dia" aria-controls="aba-dia" aria-selected="false">Meu dia<span class="extra"> e semana</span></button>
                 <button type="button" role="tab" class="botao-aba" data-aba="pomodoro" aria-controls="aba-pomodoro" aria-selected="false">Pomodoro</button>
             </nav>
+            <div class="icones">
             <button type="button" id="musica-abrir" aria-label="Música e sons" title="Música e sons" aria-expanded="false" aria-controls="musica">
                 <svg viewBox="0 0 64 56" aria-hidden="true">
                     <path class="fone-traco" d="M12 36V28A20 20 0 0 1 52 28V36"/>
@@ -37,11 +38,17 @@
                     <g class="sol"><circle cx="20" cy="20" r="7.500"/><path d="M20 5v3.500M20 31.500V35M5 20h3.500M31.500 20H35M9.400 9.400l2.500 2.500M28.100 28.100l2.500 2.500M9.400 30.600l2.500-2.500M28.100 11.900l2.500-2.500"/></g>
                 </svg>
             </button>
+            </div>
         </div>
     </header>
 
     <main class="container">
         <div class="aba" id="aba-calendario" role="tabpanel">
+            <div class="topo-mes">
+                <p class="titulo-grande" data-titulo-extenso></p>
+                <p class="texto-resumo" data-resumo></p>
+            </div>
+            <div class="moldura">
             <section class="painel-calendario">
                 <div class="calendario-cabecalho">
                     <h2 id="mes-calendario"></h2>
@@ -54,18 +61,18 @@
                 <div class="calendario-mes" id="calendario-mes"></div>
             </section>
 
-            <aside class="painel-lateral" id="painel-lateral" aria-label="Dia selecionado">
-                <div>
-                    <h2 data-titulo-dia></h2>
-                    <p class="texto-resumo" data-resumo></p>
-                    <div class="barra-progresso"><div class="barra-progresso-preenchimento" data-barra></div></div>
+            <aside class="painel-lateral" aria-label="Dia selecionado">
+                <div class="lateral-topo">
+                    <h2 data-titulo-curto></h2>
+                    <button type="button" class="tempo-lateral" data-tempo data-abrir-pomodoro title="Abrir Pomodoro">25:00</button>
+                    <button type="button" class="principal" data-iniciar>Iniciar</button>
                 </div>
                 <div class="listas-lateral rolavel">
-                    <section class="bloco-dia">
+                    <section>
                         <h3>Durante o dia</h3>
                         <div data-lista="dia"></div>
                     </section>
-                    <section class="bloco-noite">
+                    <section>
                         <h3>Durante a noite</h3>
                         <div data-lista="noite"></div>
                     </section>
@@ -79,52 +86,16 @@
                     </select>
                     <button type="submit">Adicionar</button>
                 </form>
-                <section class="bloco-pomodoro">
-                    <div>
-                        <h3>Pomodoro</h3>
-                        <span class="bloco-tempo" data-tempo>25:00</span>
-                    </div>
-                    <div class="bloco-pomodoro-botoes">
-                        <button type="button" class="principal" data-iniciar>Iniciar</button>
-                        <button type="button" data-zerar>Zerar</button>
-                    </div>
-                </section>
             </aside>
+            </div>
         </div>
 
         <div class="aba" id="aba-dia" role="tabpanel" hidden>
-            <aside class="semana-lateral" aria-label="Resumo do dia">
-                <div>
-                    <label for="data-planejamento">Ir para a data</label>
-                    <input type="date" id="data-planejamento">
-                </div>
-                <section>
-                    <h3>Progresso do dia</h3>
-                    <p class="numero-progresso" data-fracao></p>
-                    <div class="barra-progresso"><div class="barra-progresso-preenchimento" data-barra></div></div>
+            <section class="faixa">
+                <div class="faixa-titulo">
+                    <h2><span class="so-largo">Sua semana, de </span><span id="semana-titulo"></span></h2>
                     <p class="texto-resumo" data-resumo></p>
-                </section>
-                <section class="bloco-pomodoro">
-                    <div>
-                        <h3>Pomodoro</h3>
-                        <span class="bloco-tempo" data-tempo>25:00</span>
-                    </div>
-                    <div class="bloco-pomodoro-botoes">
-                        <button type="button" class="principal" data-iniciar>Iniciar</button>
-                        <button type="button" data-zerar>Zerar</button>
-                    </div>
-                </section>
-            </aside>
-            <section class="semana">
-                <div class="semana-cabecalho">
-                    <h2 id="semana-titulo"></h2>
-                    <div class="setas">
-                        <button type="button" id="semana-anterior" aria-label="Semana anterior">&#8249;</button>
-                        <button type="button" id="semana-hoje">Hoje</button>
-                        <button type="button" id="proxima-semana" aria-label="Próxima semana">&#8250;</button>
-                    </div>
                 </div>
-                <div class="semana-colunas" id="semana-colunas"></div>
                 <form class="form-rapido" id="form-semana">
                     <input type="text" name="nome" placeholder="Nova atividade" aria-label="Nova atividade" required>
                     <input type="time" name="horario" aria-label="Horário (opcional)">
@@ -134,67 +105,58 @@
                     </select>
                     <button type="submit">Adicionar</button>
                 </form>
+                <div class="faixa-controles">
+                    <label for="data-planejamento">Ir para a data</label>
+                    <input type="date" id="data-planejamento">
+                    <div class="setas">
+                        <button type="button" id="semana-anterior" aria-label="Semana anterior">&#8249;</button>
+                        <button type="button" id="semana-hoje">Hoje</button>
+                        <button type="button" id="proxima-semana" aria-label="Próxima semana">&#8250;</button>
+                    </div>
+                </div>
             </section>
+            <div class="semana-colunas" id="semana-colunas"></div>
         </div>
 
         <div class="aba" id="aba-pomodoro" role="tabpanel" hidden>
-            <section class="pomo-tarefas">
-                <h2 data-titulo-dia></h2>
-                <div class="rolavel">
-                    <h3>Durante o dia</h3>
-                    <div data-lista="dia"></div>
-                    <h3>Durante a noite</h3>
-                    <div data-lista="noite"></div>
-                </div>
-            </section>
-            <div class="pomo-pagina">
-                <div class="relogio-area">
-                <div class="relogio" id="relogio">
-                    <div class="vela" aria-hidden="true"><div class="cera"><i class="chama"></i></div><div class="prato"></div></div>
-                    <svg viewBox="0 0 120 120" aria-hidden="true">
-                        <circle cx="60" cy="60" r="54" class="trilho"/>
-                        <circle cx="60" cy="60" r="54" class="anel" id="anel" pathLength="100"/>
-                    </svg>
-                    <div class="relogio-centro">
-                        <div id="tempo-display" role="timer">25:00</div>
-                        <div class="carinha" id="carinha" aria-hidden="true">◕ ‿ ◕</div>
-                    </div>
-                </div>
-                </div>
-                <div class="pomo-controles">
+            <section class="pomo-tempo">
                 <p id="status-pomodoro" aria-live="polite">Pronto para focar</p>
+                <div id="tempo-display" role="timer">25:00</div>
                 <div class="pomo-botoes">
                     <button type="button" id="btn-iniciar" class="principal">Iniciar</button>
                     <button type="button" id="btn-resetar">Zerar</button>
                 </div>
                 <div class="pomo-tempos"><fieldset><legend>Foco</legend><input type="number" id="foco-min" value="25" min="0" max="600" aria-label="Foco: minutos"> min <input type="number" id="foco-seg" value="0" min="0" max="59" aria-label="Foco: segundos"> s</fieldset><fieldset><legend>Pausa</legend><input type="number" id="pausa-min" value="5" min="0" max="600" aria-label="Pausa: minutos"> min <input type="number" id="pausa-seg" value="0" min="0" max="59" aria-label="Pausa: segundos"> s</fieldset></div>
+            </section>
+            <div class="relogio-area">
+                <div class="relogio" id="relogio">
+                    <div class="vela" aria-hidden="true"><div class="cera"><svg class="chama" viewBox="0 0 120 130"><circle class="brilho" cx="60" cy="70" r="56"/><circle class="brilho" cx="60" cy="70" r="42"/><g><path class="fogo" d="M60 14C72 38 86 52 86 72A26 26 0 0 1 34 72C34 52 48 38 60 14Z"/><path class="miolo" d="M60 50C67 63 74 69 74 80A14 14 0 0 1 46 80C46 69 53 63 60 50Z"/></g><path class="pavio" d="M60 84V131"/></svg></div><div class="prato"></div></div>
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                        <circle cx="60" cy="60" r="54" class="trilho"/>
+                        <circle cx="60" cy="60" r="54" class="anel" id="anel" pathLength="100"/>
+                    </svg>
+                    <div class="relogio-centro"><div class="carinha" id="carinha" aria-hidden="true">◕ ‿ ◕</div></div>
                 </div>
             </div>
             <aside class="pomo-lateral">
                 <section class="escolha-objeto">
-                    <h3>Objeto do Pomodoro</h3>
+                    <h3>Objeto</h3>
                     <div class="objetos" role="group" aria-label="Objeto do Pomodoro">
                         <button type="button" data-estilo="vela" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="11" width="8" height="10" rx="1.500"/><path d="M12 3c3 3 2 6 0 6s-3-3 0-6z"/></svg> Vela</button>
                         <button type="button" data-estilo="fofo" aria-pressed="true"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 10v3h3M4 6l3-3M20 6l-3-3"/></svg> Relógio</button>
                     </div>
                 </section>
-                <section>
-                    <div class="calendario-cabecalho">
-                        <h3 id="mini-mes"></h3>
-                        <div class="setas">
-                            <button type="button" id="mini-mes-anterior" aria-label="Mês anterior">&#8249;</button>
-                            <button type="button" id="mini-mes-proximo" aria-label="Próximo mês">&#8250;</button>
-                        </div>
-                    </div>
-                    <div class="mini-semana" aria-hidden="true"><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span><span>D</span></div>
-                    <div class="mini-calendario" id="mini-calendario"></div>
-                </section>
-                <section class="progresso-lateral">
-                    <h3>Progresso do dia</h3>
-                    <p class="numero-progresso" data-porcentagem></p>
-                    <div class="barra-progresso"><div class="barra-progresso-preenchimento" data-barra></div></div>
-                    <p class="texto-resumo" data-resumo></p>
-                </section>
+                <h2 data-titulo-dia></h2>
+                <div class="listas-lateral rolavel">
+                    <section>
+                        <h3>Durante o dia</h3>
+                        <div data-lista="dia"></div>
+                    </section>
+                    <section>
+                        <h3>Durante a noite</h3>
+                        <div data-lista="noite"></div>
+                    </section>
+                </div>
                 <form class="form-rapido">
                     <input type="text" name="nome" placeholder="Nova atividade" aria-label="Nova atividade" required>
                     <input type="time" name="horario" aria-label="Horário (opcional)">

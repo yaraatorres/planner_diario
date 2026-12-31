@@ -170,14 +170,11 @@ function atualizarResumo() {
     const total = todasAtividades.length;
     const concluidas = todasAtividades.filter(a => a.concluida).length;
     const pendentes = total - concluidas;
-    const porcentagem = total === 0 ? 0 : Math.round((concluidas / total) * 100);
 
     preencherTexto("[data-resumo]", total === 0
         ? "Nada planejado ainda"
         : `${concluidas} ${concluidas === 1 ? "concluída" : "concluídas"}, ${pendentes} ${pendentes === 1 ? "pendente" : "pendentes"}`);
     preencherTexto("[data-fracao]", `${concluidas} de ${total}`);
-    preencherTexto("[data-porcentagem]", `${porcentagem}%`);
-    document.querySelectorAll("[data-barra]").forEach(barra => barra.style.width = porcentagem + "%");
 }
 
 // ordena por horário; atividades sem horário ficam no fim
@@ -185,24 +182,20 @@ function porHorario(a, b) {
     return (a.horario || "99:99").localeCompare(b.horario || "99:99");
 }
 
-const miniCalendario = document.getElementById("mini-calendario");
 const MAXIMO_POR_DIA = 2;
 const telaEstreita = window.matchMedia("(max-width: 960px), (max-height: 520px)");
 
 function atualizarCalendario() {
     calendarioMes.innerHTML = "";
-    miniCalendario.innerHTML = "";
     const ano = mesAtual.getFullYear();
     const mes = mesAtual.getMonth();
     const nomeMes = mesAtual.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
     mesCalendario.textContent = nomeMes;
-    document.getElementById("mini-mes").textContent = nomeMes;
 
     // espaços vazios até o dia da semana em que o mês começa (segunda primeiro)
     const vazios = (mesAtual.getDay() + 6) % 7;
     for (let i = 0; i < vazios; i++) {
         calendarioMes.appendChild(document.createElement("span"));
-        miniCalendario.appendChild(document.createElement("span"));
     }
 
     const totalDias = new Date(ano, mes + 1, 0).getDate();
@@ -260,25 +253,6 @@ function atualizarCalendario() {
             calendarioMes.querySelector(".selecionado")?.focus({ preventScroll: true });
         });
         calendarioMes.appendChild(cartao);
-
-        // o mesmo dia, em miniatura, na aba do Pomodoro
-        const mini = criarBotao("mini-dia", dia, () => {
-            selecionarData(data);
-            miniCalendario.querySelector(".selecionado")?.focus({ preventScroll: true });
-        });
-        mini.classList.toggle("hoje", data === obterDataAtual());
-        mini.classList.toggle("selecionado", data === dataSelecionada);
-        mini.setAttribute("aria-pressed", data === dataSelecionada);
-        mini.setAttribute("aria-label", cartao.getAttribute("aria-label"));
-        const pontos = document.createElement("span");
-        ["dia", "noite"].forEach(periodo => {
-            if (!planejamento[periodo]?.length) return;
-            const ponto = document.createElement("i");
-            ponto.className = `ponto-${periodo}`;
-            pontos.appendChild(ponto);
-        });
-        mini.appendChild(pontos);
-        miniCalendario.appendChild(mini);
     }
 }
 
@@ -385,6 +359,16 @@ function preencherLista(lista, atividades, periodo) {
     }
 }
 
+// 30 vira "trinta", para o título grande do calendário
+function porExtenso(dia) {
+    const ate19 = ["", "primeiro", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez",
+        "onze", "doze", "treze", "catorze", "quinze", "dezesseis", "dezessete", "dezoito", "dezenove"];
+    if (dia < 20) return ate19[dia];
+    const dezena = dia < 30 ? "vinte" : "trinta";
+    const unidade = dia % 10;
+    return unidade ? `${dezena} e ${unidade === 1 ? "um" : ate19[unidade]}` : dezena;
+}
+
 function carregarAtividades() {
     const planejamento = obterPlanejamento(dataSelecionada);
     document.querySelectorAll("[data-lista]").forEach(lista =>
@@ -392,10 +376,13 @@ function carregarAtividades() {
 
     const titulo = converterData(dataSelecionada).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
     preencherTexto("[data-titulo-dia]", titulo.replace("-feira", ""));
+    const [diaSemana, diaEMes] = titulo.replace("-feira", "").split(", ");
+    preencherTexto("[data-titulo-extenso]", `${diaSemana}, dia ${porExtenso(converterData(dataSelecionada).getDate())}.`);
+    preencherTexto("[data-titulo-curto]", dataSelecionada === obterDataAtual() ? "Hoje" : diaEMes);
 
-    atualizarResumo();
     atualizarCalendario();
     atualizarSemana();
+    atualizarResumo();
     avisarRolagem();
 }
 
@@ -434,17 +421,14 @@ function somarDias(data, dias) {
 
 function atualizarSemana() {
     const colunas = document.getElementById("semana-colunas");
-    const formulario = document.getElementById("form-semana");
     const segunda = somarDias(dataSelecionada, -((converterData(dataSelecionada).getDay() + 6) % 7));
     const dias = Array.from({ length: 7 }, (_, i) => somarDias(segunda, i));
 
     const diaEMes = data => converterData(data).toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
     document.getElementById("semana-titulo").textContent = `${diaEMes(dias[0])} a ${diaEMes(dias[6])}`;
 
-    // guarda o formulário fora das colunas antes de redesenhá-las, sem perder o que foi digitado
-    colunas.after(formulario);
     colunas.innerHTML = "";
-    colunas.style.setProperty("--colunas", dias.map(data => data === dataSelecionada ? "2.3fr" : "1fr").join(" "));
+    colunas.style.setProperty("--colunas", dias.map(data => data === dataSelecionada ? "2.9fr" : "1fr").join(" "));
 
     dias.forEach(data => {
         const aberta = data === dataSelecionada;
@@ -472,6 +456,11 @@ function atualizarSemana() {
         nomeCurto.className = "curto";
         nomeCurto.textContent = semana.slice(0, 3);
         titulo.append(nomeDia, nomeCurto, numero);
+        if (aberta) {
+            const fracao = document.createElement("small");
+            fracao.dataset.fracao = "";
+            titulo.appendChild(fracao);
+        }
         coluna.appendChild(titulo);
 
         const conteudo = document.createElement("div");
@@ -506,8 +495,7 @@ function atualizarSemana() {
             });
         });
 
-        if (aberta) conteudo.appendChild(formulario);
-        else listas.appendChild(criarBotao("adicionar-dia", "Adicionar", () => abrir(true)));
+        if (!aberta) listas.appendChild(criarBotao("adicionar-dia", "Adicionar", () => abrir(true)));
         colunas.appendChild(coluna);
     });
 }
@@ -522,8 +510,6 @@ botaoMesAnterior.addEventListener("click", () => {
     atualizarCalendario();
 });
 
-document.getElementById("mini-mes-anterior").addEventListener("click", () => botaoMesAnterior.click());
-document.getElementById("mini-mes-proximo").addEventListener("click", () => botaoProximoMes.click());
 document.getElementById("semana-anterior").addEventListener("click", () => selecionarData(somarDias(dataSelecionada, -7)));
 document.getElementById("proxima-semana").addEventListener("click", () => selecionarData(somarDias(dataSelecionada, 7)));
 document.getElementById("semana-hoje").addEventListener("click", () => selecionarData(obterDataAtual()));
@@ -554,9 +540,13 @@ function abrirAba(nome) {
         botao.setAttribute("aria-selected", ativa);
         document.getElementById(`aba-${botao.dataset.aba}`).hidden = !ativa;
     });
+    // cada aba tem o próprio fundo
+    document.body.dataset.pagina = nome;
     atualizarMini();
     avisarRolagem();
 }
+
+document.querySelectorAll("[data-abrir-pomodoro]").forEach(botao => botao.addEventListener("click", () => abrirAba("pomodoro")));
 
 document.querySelectorAll("[data-aba]").forEach(botao => {
     botao.addEventListener("click", () => abrirAba(botao.dataset.aba));
@@ -612,8 +602,9 @@ function atualizarDisplay() {
 }
 
 function atualizarMini() {
-    // em telas largas o tempo já aparece ao lado, em todas as abas
-    $("mini").hidden = !iniciado || !$("aba-pomodoro").hidden || !telaEstreita.matches;
+    // no calendário em tela larga o tempo já aparece ao lado
+    const tempoAoLado = !$("aba-calendario").hidden && !telaEstreita.matches;
+    $("mini").hidden = !iniciado || !$("aba-pomodoro").hidden || tempoAoLado;
     if (!$("mini").hidden && $("mini").style.left) moverMini($("mini").offsetLeft, $("mini").offsetTop);
 }
 
