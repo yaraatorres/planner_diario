@@ -427,11 +427,12 @@ textarea { resize: vertical; }
 .prato { width: 39%; height: 7cqw; margin-top: -0.2cqw; flex: none; border-radius: 0 0 2cqw 2cqw; background: var(--madeira); clip-path: polygon(0 0, 100% 0, 91% 100%, 9% 100%); }
 
 /* ===== Aviso de troca de etapa ===== */
-.aviso { position: fixed; top: 4.5rem; right: 1.5rem; z-index: 960; width: min(22rem, 100vw - 1.5rem); display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.5rem 0.75rem 1rem; border: 2px solid var(--moldura); border-radius: 1.125rem; background: var(--janela); box-shadow: 0 1rem 3rem var(--sombra-forte); animation: chegar 0.35s ease-out; }
+.avisos { position: fixed; top: 4.5rem; right: 1.5rem; z-index: 960; width: min(22rem, 100vw - 1.5rem); display: grid; gap: 0.5rem; pointer-events: none; }
+.aviso { pointer-events: auto; display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.5rem 0.75rem 1rem; border: 2px solid var(--moldura); border-radius: 1.125rem; background: var(--janela); box-shadow: 0 1rem 3rem var(--sombra-forte); animation: chegar 0.35s ease-out; }
 .aviso svg { width: 1.75rem; height: 1.75rem; flex: none; fill: none; stroke: var(--ameixa); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .aviso .sino { fill: var(--botao-destaque); }
 .aviso div { flex: 1; min-width: 0; }
-.aviso strong { font-family: var(--serifa); font-size: 1.25rem; font-weight: 500; line-height: 1.2; }
+.aviso strong { display: block; overflow-wrap: anywhere; font-family: var(--serifa); font-size: 1.25rem; font-weight: 500; line-height: 1.2; }
 .aviso p { overflow-wrap: anywhere; color: var(--texto-suave); }
 .aviso button { width: 2.75rem; height: 2.75rem; flex: none; border: 0; border-radius: 50%; background: transparent; font-size: 1.5rem; line-height: 1; }
 .aviso button:hover { background: var(--celula-aberta); }
@@ -491,10 +492,10 @@ label { font-weight: 500; }
 #tema-alternar:hover { transform: rotate(-8deg) scale(1.06); }
 #tema-alternar svg { width: 2rem; height: 2rem; fill: var(--acento); stroke: var(--ameixa); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 [data-tema="escuro"] .lua, :root:not([data-tema="escuro"]) .sol { display: none; }
-#paleta-alternar, #dados-abrir { width: 2.75rem; height: 2.75rem; flex: none; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; transition: transform 0.2s; }
-#paleta-alternar:hover, #dados-abrir:hover { transform: rotate(-8deg) scale(1.06); }
-#paleta-alternar svg, #dados-abrir svg { width: 2rem; height: 2rem; fill: var(--acento); stroke: var(--ameixa); stroke-width: 2.6; stroke-linejoin: round; }
-#dados-abrir .seta { fill: none; stroke-width: 3; stroke-linecap: round; }
+#paleta-alternar, #dados-abrir, #lembretes-abrir { width: 2.75rem; height: 2.75rem; flex: none; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; transition: transform 0.2s; }
+#paleta-alternar:hover, #dados-abrir:hover, #lembretes-abrir:hover { transform: rotate(-8deg) scale(1.06); }
+#paleta-alternar svg, #dados-abrir svg, #lembretes-abrir svg { width: 2rem; height: 2rem; fill: var(--acento); stroke: var(--ameixa); stroke-width: 2.6; stroke-linejoin: round; }
+#dados-abrir .seta, #lembretes-abrir .badalo { fill: none; stroke-width: 3; stroke-linecap: round; }
 #paleta-alternar circle { fill: var(--ameixa); stroke: none; }
 /* o modo escuro tem cores próprias, então não há paleta para escolher */
 [data-tema="escuro"] #paleta-alternar { display: none; }
@@ -610,11 +611,18 @@ footer { display: none; }
 @media (min-width: 961px) { .coluna-titulo .curto { display: none; } }
 /* abre espaço para o mini relógio no topo */
 @media (max-width: 860px) and (min-height: 521px) { .botao-aba .extra { display: none; } }
-@media (min-width: 701px) and (max-width: 860px) and (min-height: 521px) { .botao-aba { padding: 0 0.625rem; } }
+@media (min-width: 701px) and (max-width: 860px) and (min-height: 521px) {
+    .botao-aba { padding: 0 0.625rem; }
+    .icones { gap: 0; }
+    .icones :is(#tema-alternar, #paleta-alternar, #dados-abrir, #lembretes-abrir) { width: 2.25rem; }
+    .icones #musica-abrir { width: 2.75rem; margin: 0 0.25rem 0 0; }
+    .mini { left: 1.25rem; }
+    body:has(#mini:not([hidden])) .cabecalho h1 { visibility: hidden; }
+}
 
 /* ===== Celular ===== */
 @media (max-width: 700px) {
-    .aviso { top: 0.75rem; right: 0.75rem; }
+    .avisos { top: 0.75rem; right: 0.75rem; }
     .cabecalho { height: auto; flex-direction: column; align-items: stretch; gap: 0; padding: 0.375rem 0.75rem 0.375rem; }
     .cabecalho h1 { line-height: 2.25rem; }
     .menu { justify-content: space-between; }
@@ -650,8 +658,9 @@ footer { display: none; }
     .pomo-tempos fieldset { font-size: 0.8125rem; }
     .pomo-tempos input { width: 2.25rem; }
 
-    .mini { left: auto; right: 6rem; top: 0.5rem; }
-    #dados-abrir { position: absolute; right: 3.375rem; top: 0.25rem; width: 2.5rem; height: 2.5rem; }
+    .mini { left: auto; right: 8.875rem; top: 0.5rem; }
+    #dados-abrir, #lembretes-abrir { position: absolute; right: 3.375rem; top: 0.25rem; width: 2.5rem; height: 2.5rem; }
+    #lembretes-abrir { right: 6.125rem; }
     .mini button { min-height: 2rem; }
     #mini-play { width: 2rem; }
     #tema-alternar { position: absolute; right: 0.625rem; top: 0.25rem; height: 2.5rem; }
@@ -660,6 +669,8 @@ footer { display: none; }
     #paleta-alternar svg { width: 1.75rem; }
     .musica { top: 5.75rem; right: 0.5rem; max-height: calc(100dvh - 6.25rem); }
 }
+/* com o mini relógio no alto, não sobra espaço para o título */
+@media (max-width: 430px) and (min-height: 521px) { body:has(#mini:not([hidden])) .cabecalho h1 { visibility: hidden; } }
 @media (max-width: 430px) { .botao-aba { padding: 0 0.5rem; } .botao-aba .extra { display: none; } }
 @media (max-width: 380px) {
     .botao-aba { padding: 0 0.4375rem; font-size: 0.875rem; }
@@ -721,8 +732,8 @@ footer { display: none; }
     .pomo-tempos input { width: 2.125rem; min-height: 2.25rem; }
     .pomo-botoes .principal { min-width: 6rem; }
     .mini { top: auto; left: auto; bottom: 0.5rem; right: 0.5rem; }
-    #musica-abrir, #tema-alternar, #paleta-alternar, #dados-abrir { height: 2.5rem; }
-    #tema-alternar, #dados-abrir { position: static; }
+    #musica-abrir, #tema-alternar, #paleta-alternar, #dados-abrir, #lembretes-abrir { height: 2.5rem; }
+    #tema-alternar, #dados-abrir, #lembretes-abrir { position: static; }
     .musica { top: 3rem; right: 0.5rem; width: 33rem; max-height: calc(100dvh - 3.5rem); }
     .musica-sons { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 }
@@ -736,11 +747,17 @@ footer { display: none; }
     .botao-aba { padding: 0 0.5rem; }
     .cabecalho { gap: 0.5rem; }
     .icones { gap: 0; }
-    #tema-alternar, #paleta-alternar, #dados-abrir { width: 2rem; }
+    #tema-alternar, #paleta-alternar, #dados-abrir, #lembretes-abrir { width: 2rem; }
     #aba-pomodoro { grid-template-columns: minmax(0, 20.5rem) minmax(0, 1fr) 14rem; }
     .objetos button { padding: 0 0.5rem; }
 }
 
+@media (max-height: 520px) and (min-width: 560px) and (max-width: 639px) {
+    .cabecalho h1 { font-size: 0.9375rem; }
+    .icones :is(#tema-alternar, #paleta-alternar, #dados-abrir, #lembretes-abrir) { width: 1.75rem; }
+    .icones svg { max-width: 100%; }
+    #musica-abrir { width: 2.25rem; }
+}
 @media (prefers-reduced-motion: reduce) {
     .rodando .chama g, .tocando .fone-nota, .aviso { animation: none; }
     .anel, .cera { transition: none; }

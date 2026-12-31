@@ -1,7 +1,7 @@
 /* Faz o planner abrir sem internet.
    Com internet, os arquivos vêm sempre do site, para uma versão nova aparecer na hora;
    a cópia guardada só é usada quando a rede falha. As atividades não passam por aqui. */
-const CACHE = "planner-v1";
+const CACHE = "planner-v2";
 const ARQUIVOS = ["./", "style.css", "script.js", "sons.js", "manifest.webmanifest", "icones/icone.svg", "icones/icone-192.png"];
 const FONTES = ["https://fonts.googleapis.com", "https://fonts.gstatic.com"];
 
@@ -40,8 +40,9 @@ async function daRede(evento) {
 async function daCopia(evento) {
     const guardada = await caches.match(evento.request);
     if (guardada) return guardada;
-    const resposta = await fetch(evento.request);
-    if (resposta.ok || resposta.type === "opaque") evento.waitUntil(guardar(evento.request, resposta.clone()));
+    // no modo cors dá para saber se a resposta deu certo; uma falha não pode ficar guardada
+    const resposta = await fetch(evento.request.url, { mode: "cors", credentials: "omit" });
+    if (resposta.ok) evento.waitUntil(guardar(evento.request, resposta.clone()));
     return resposta;
 }
 

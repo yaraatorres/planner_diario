@@ -45,6 +45,9 @@
                     <g class="fone-nota"><path d="M30 40V26L41 23V37"/><circle cx="27" cy="40" r="3"/><circle cx="38" cy="37" r="3"/></g>
                 </svg>
             </button>
+            <button type="button" id="lembretes-abrir" aria-label="Lembretes" title="Lembretes">
+                <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6C14 6 10.500 10.500 10.500 16C10.500 24 7 26.500 7 29H33C33 26.500 29.500 24 29.500 16C29.500 10.500 26 6 20 6Z"/><path class="badalo" d="M16.500 33.500A3.800 3.800 0 0 0 23.500 33.500"/></svg>
+            </button>
             <button type="button" id="dados-abrir" aria-label="Seus dados: baixar ou restaurar cópia" title="Baixar ou restaurar cópia">
                 <svg viewBox="0 0 40 40" aria-hidden="true"><path class="caixa" d="M6 24H13L16 28H24L27 24H34V34H6Z"/><path class="seta" d="M20 6V20M14 15L20 21L26 15"/></svg>
             </button>
@@ -126,7 +129,7 @@
                 </form>
                 <div class="faixa-controles">
                     <label for="data-planejamento">Ir para a data</label>
-                    <input type="date" id="data-planejamento">
+                    <input type="date" id="data-planejamento" min="2000-01-01" max="2100-12-31">
                     <div class="setas">
                         <button type="button" id="semana-anterior" aria-label="Semana anterior">&#8249;</button>
                         <button type="button" id="semana-hoje">Hoje</button>
@@ -206,7 +209,7 @@
                 <div class="linha-edicao">
                     <div>
                         <label for="editar-data">Data</label>
-                        <input type="date" id="editar-data" required>
+                        <input type="date" id="editar-data" min="2000-01-01" max="2100-12-31" required>
                     </div>
                     <div>
                         <label for="editar-periodo">Período</label>
@@ -269,11 +272,33 @@
         <input type="file" id="dados-arquivo" accept=".json,application/json" hidden>
     </dialog>
 
-    <div class="aviso" id="aviso" role="status" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="sino" d="M12 3.500a5.500 5.500 0 0 0-5.500 5.500c0 5-2 6.500-2 7.500h15c0-1-2-2.500-2-7.500A5.500 5.500 0 0 0 12 3.500Z"/><path d="M10 19.500a2.200 2.200 0 0 0 4 0"/></svg>
-        <div><strong id="aviso-titulo"></strong><p id="aviso-texto"></p></div>
-        <button type="button" id="aviso-fechar" aria-label="Fechar aviso">&times;</button>
-    </div>
+    <div class="avisos" id="avisos" role="status"></div>
+    <template id="modelo-aviso">
+        <div class="aviso">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="sino" d="M12 3.500a5.500 5.500 0 0 0-5.500 5.500c0 5-2 6.500-2 7.500h15c0-1-2-2.500-2-7.500A5.500 5.500 0 0 0 12 3.500Z"/><path d="M10 19.500a2.200 2.200 0 0 0 4 0"/></svg>
+            <div><strong></strong><p></p></div>
+            <button type="button" aria-label="Fechar aviso">&times;</button>
+        </div>
+    </template>
+
+    <dialog class="confirmar dados" id="lembretes" aria-labelledby="lembretes-titulo">
+        <h2 id="lembretes-titulo">Lembretes</h2>
+        <p>O planner avisa sobre as atividades que têm horário. Ele precisa estar aberto, mas pode ficar em segundo plano.</p>
+        <div class="dados-botoes">
+            <select id="lembretes-quando" aria-label="Quando avisar">
+                <option value="0">Avisar na hora</option>
+                <option value="5">Avisar 5 minutos antes</option>
+                <option value="10">Avisar 10 minutos antes</option>
+                <option value="15">Avisar 15 minutos antes</option>
+                <option value="30">Avisar 30 minutos antes</option>
+                <option value="nao">Não avisar</option>
+            </select>
+            <button type="button" id="lembretes-permitir" class="principal">Permitir notificações</button>
+            <button type="button" id="lembretes-exemplo" class="principal nao">Ver um exemplo</button>
+            <button type="button" id="lembretes-fechar" class="principal nao">Fechar</button>
+        </div>
+        <p id="lembretes-status" aria-live="polite"></p>
+    </dialog>
 
     <div class="mini" id="mini" hidden>
         <span aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span>

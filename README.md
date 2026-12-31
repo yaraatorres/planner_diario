@@ -15,6 +15,7 @@ Planner diário que roda no navegador, com calendário do mês, visão da semana
 - **Calendário e semana:** atividades de dia e de noite, com horário opcional.
 - **Repetições:** todo dia ou só em alguns dias da semana. Dá para mudar ou excluir um único dia ou todos os próximos.
 - **Pendências:** o que ficou para trás nos últimos 7 dias pode ser trazido para hoje de uma vez.
+- **Lembretes:** aviso na hora da atividade ou até 30 minutos antes, com o planner aberto.
 - **Pomodoro:** tempos ajustáveis, em forma de relógio ou de uma vela que derrete. Escolha em qual atividade focar e veja quanto tempo dedicou a ela. Foco e descanso se alternam sozinhos, com um aviso a cada troca. Tem pausa longa a cada 4 ciclos, e a contagem continua se a página for recarregada.
 - **Música e sons:** rádio lo-fi e oito sons ambientes, com desligamento automático.
 - **Aparência:** modo claro e escuro, e duas paletas no modo claro.
