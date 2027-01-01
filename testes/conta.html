@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Conta, login e painel</title>
+</head>
+<body>
+<script src="comum.js"></script>
+<script>
+testar(async () => {
+    const abrir = async pagina => { W = await carregarQuadro("principal", `/${pagina}?${Math.random()}`); D = W.document; };
+    const ate = async condicao => { for (let i = 0; i < 60 && !condicao(); i++) await esperar(50); return condicao(); };
+    const enviar = (id, valor) => { E(id).value = valor; E(id).form.querySelector("[type=submit]").click(); };
+    const pedidos = async () => (await fetch("/rest/v1/rpc/pedidos", { method: "POST", body: "{}" })).json();
+    const entrar = async email => {
+        await abrir("entrar.html");
+        enviar("email", email);
+        await ate(() => !E("form-codigo").hidden);
+    };
+
+    localStorage.clear();
+    await abrir("admin.html");
+    await ate(() => !E("ir-entrar").hidden);
+    ok("sem conta, o painel fica fechado", E("conteudo").hidden && !E("ir-entrar").hidden);
+
+    await entrar("ana@teste.com");
+    igual("mostra para onde o código foi", E("email-enviado").textContent, "ana@teste.com");
+    enviar("codigo", "000000");
+    await ate(() => E("aviso").textContent);
+    ok("código errado avisa e não entra", E("aviso").textContent.startsWith("Código errado") && !localStorage.getItem("meiaPagina_sessao"));
+    enviar("codigo", "123 456");
+    await ate(() => !E("logado").hidden);
+    await esperar(200);
+    ok("código certo entra; quem não administra não vê o painel", !E("logado").hidden && E("abrir-painel").hidden);
+    await abrir("admin.html");
+    await ate(() => !E("ir-entrar").hidden);
+    igual("conta comum não abre o painel", [E("conteudo").hidden, E("aviso").textContent], [true, "Esta conta não tem acesso ao painel."]);
+
+    await abrir("entrar.html");
+    E("sair").click();
+    await ate(() => !E("form-email").hidden);
+    ok("sair apaga a sessão", !localStorage.getItem("meiaPagina_sessao"));
+
+    await entrar("admin@teste.com");
+    enviar("codigo", "123456");
+    ok("quem administra vê o atalho do painel", await ate(() => !E("abrir-painel").hidden));
+    await abrir("admin.html");
+    await ate(() => !E("conteudo").hidden);
+    igual("painel mostra números e uma barra por dia", [D.querySelector("#numeros dd").textContent, E("barras").children.length], ["12", 30]);
+    E("periodo").value = "7";
+    E("periodo").dispatchEvent(new W.Event("change"));
+    ok("trocar o período atualiza o gráfico", await ate(() => E("barras").children.length === 7));
+    const linhas = () => [...E("tabela-contas").rows].map(l => [l.cells[0].textContent, l.cells[3]?.textContent]);
+    igual("o e-mail aparece como texto, não como HTML", [linhas()[1][0], D.querySelectorAll("#tabela-contas b").length], ["<b>ana</b>@teste.com", 0]);
+    ok("não dá para bloquear quem administra", !E("tabela-contas").rows[0].querySelector("button"));
+    W.confirm = () => true;
+    E("tabela-contas").rows[1].querySelector("button").click();
+    ok("bloquear muda a situação", await ate(() => linhas()[1]?.[1] === "Bloqueada"));
+    E("busca").value = "admin";
+    E("busca").dispatchEvent(new W.Event("input"));
+    ok("busca filtra as contas", await ate(() => linhas().length === 1));
+
+    const sessao = JSON.parse(localStorage.getItem("meiaPagina_sessao"));
+    localStorage.setItem("meiaPagina_sessao", JSON.stringify({ ...sessao, vence: 0 }));
+    await abrir("admin.html");
+    await ate(() => !E("conteudo").hidden);
+    igual("sessão vencida renova uma vez só", (await pedidos()).filter(p => p[0] === "token").length, 1);
+
+    await recarregar();
+    ok("o planner mostra a conta em Seus dados", E("conta-link").textContent.includes("admin@teste.com"));
+    const nome = D.querySelector(".form-rapido input[type=text]");
+    nome.value = "segredo";
+    nome.form.requestSubmit();
+    await esperar(300);
+    const uso = (await pedidos()).filter(p => p[0] === "registrar_evento");
+    ok("conta a visita e a atividade", ["visita", "atividade", "entrou"].every(t => uso.some(p => p[1].p_tipo === t)), uso);
+    ok("a medição não leva o texto nem a conta", uso.every(p => !JSON.stringify(p[1]).includes("segredo") && p[2] === null));
+});
+</script>
+</body>
+</html>

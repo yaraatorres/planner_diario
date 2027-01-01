@@ -1,0 +1,79 @@
+/* Conta (login por código no e-mail) e medição de uso. O planner funciona sem nada disto. */
+const Conta = (() => {
+    const { url, chave } = window.MEIA_PAGINA || {};
+    const ligada = Boolean(url);
+    const CHAVE_SESSAO = "meiaPagina_sessao";
+    const CHAVE_VISITANTE = "meiaPagina_visitante";
+    let renovando = null;
+
+    function sessao() {
+        try { return JSON.parse(localStorage.getItem(CHAVE_SESSAO)); } catch { return null; }
+    }
+    function guardar(dados) {
+        const nova = {
+            acesso: dados.access_token, renovar: dados.refresh_token,
+            vence: Date.now() + dados.expires_in * 1000, email: dados.user?.email || ""
+        };
+        localStorage.setItem(CHAVE_SESSAO, JSON.stringify(nova));
+        return nova;
+    }
+    const esquecer = () => localStorage.removeItem(CHAVE_SESSAO);
+
+    async function pedir(caminho, corpo, acesso) {
+        const cabecalhos = { "Content-Type": "application/json" };
+        if (chave) cabecalhos.apikey = chave;
+        if (acesso) cabecalhos.Authorization = `Bearer ${acesso}`;
+        const resposta = await fetch(url + caminho, { method: "POST", headers: cabecalhos, body: JSON.stringify(corpo) });
+        const texto = await resposta.text();
+        let dados = null;
+        try { dados = JSON.parse(texto); } catch {}
+        if (!resposta.ok) throw Object.assign(new Error(dados?.msg || dados?.message || "Falhou"), { status: resposta.status, codigo: dados?.error_code || dados?.code });
+        return dados;
+    }
+
+    // devolve um acesso válido; duas abas ao mesmo tempo não podem gastar a mesma renovação
+    async function acesso() {
+        const atual = sessao();
+        if (!atual) return null;
+        if (atual.vence - Date.now() > 60000) return atual.acesso;
+        const renovar = async () => {
+            const recente = sessao();
+            if (!recente) return null;
+            if (recente.vence - Date.now() > 60000) return recente.acesso;
+            try {
+                return guardar(await pedir("/auth/v1/token?grant_type=refresh_token", { refresh_token: recente.renovar })).acesso;
+            } catch (erro) {
+                // sem internet, a sessão continua guardada
+                if (erro.status >= 400 && erro.status < 500 && erro.status !== 429) { esquecer(); return null; }
+                throw erro;
+            }
+        };
+        renovando ??= (navigator.locks ? navigator.locks.request("meiaPagina_sessao", renovar) : renovar()).finally(() => { renovando = null; });
+        return renovando;
+    }
+
+    const chamar = async (funcao, dados = {}) => pedir(`/rest/v1/rpc/${funcao}`, dados, await acesso());
+    const pedirCodigo = email => pedir("/auth/v1/otp", { email, create_user: true });
+    async function entrar(email, token) {
+        guardar(await pedir("/auth/v1/verify", { type: "email", email, token }));
+        registrar("entrou");
+    }
+    async function sair() {
+        const atual = sessao();
+        esquecer();
+        if (atual) try { await pedir("/auth/v1/logout?scope=local", {}, atual.acesso); } catch {}
+    }
+
+    // conta só o tipo do uso, com um número sorteado por navegador; quem pede para não ser medido não é
+    async function registrar(tipo) {
+        if (!ligada || navigator.doNotTrack === "1" || navigator.globalPrivacyControl) return;
+        try {
+            let visitante = localStorage.getItem(CHAVE_VISITANTE);
+            if (!visitante) localStorage.setItem(CHAVE_VISITANTE, visitante = crypto.randomUUID());
+            const aparelho = matchMedia("(pointer: coarse) and (max-width: 960px)").matches ? "celular" : "computador";
+            await pedir("/rest/v1/rpc/registrar_evento", { p_tipo: tipo, p_visitante: visitante, p_aparelho: aparelho });
+        } catch {}
+    }
+
+    return { ligada, sessao, pedirCodigo, entrar, sair, chamar, registrar };
+})();

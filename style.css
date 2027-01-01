@@ -46,6 +46,10 @@
     --cortina: rgba(47, 61, 44, 0.45);
     --sombra: rgba(47, 61, 44, 0.1);
     --sombra-forte: rgba(47, 61, 44, 0.28);
+    /* logo: fita, ponta e letras */
+    --logo-fita: #2F3D2C;
+    --logo-ponta: #F59DAF;
+    --logo-letra: #FEFAF3;
     --ponto-dia: #F08FA3;
     --ponto-noite: #7FA177;
     --anel-pausa: #7FA177;
@@ -100,6 +104,9 @@
     --cortina: rgba(38, 29, 46, 0.45);
     --sombra: rgba(38, 29, 46, 0.1);
     --sombra-forte: rgba(38, 29, 46, 0.28);
+    --logo-fita: #261D2E;
+    --logo-ponta: #E99C7E;
+    --logo-letra: #FFFFFF;
     --ponto-dia: #DB8F74;
     --ponto-noite: #9B7BC4;
     --som: #DDD0E8;
@@ -169,6 +176,9 @@
     --cortina: rgba(10, 13, 16, 0.65);
     --sombra: rgba(0, 0, 0, 0.24);
     --sombra-forte: rgba(0, 0, 0, 0.5);
+    --logo-fita: #C6D3DE;
+    --logo-ponta: #D3B09F;
+    --logo-letra: #18202A;
     --ponto-dia: #CDA798;
     --ponto-noite: #86A5C0;
     --som: #435A6E;
@@ -235,8 +245,15 @@ textarea { resize: vertical; }
 .rolavel.tem-mais { -webkit-mask-image: linear-gradient(#000 calc(100% - 2.25rem), transparent); mask-image: linear-gradient(#000 calc(100% - 2.25rem), transparent); }
 
 /* ===== Cabeçalho ===== */
-.cabecalho { flex: none; height: 4rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem 1.5rem; padding: 0 2.5rem; }
+.cabecalho { flex: none; height: 4rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem 1.5rem; --lado: 2.5rem; padding: 0 var(--lado); }
 .cabecalho h1 { font-size: 1.1875rem; font-weight: 700; white-space: nowrap; }
+/* a fita sai da borda da página; a altura acompanha o tamanho do título em cada tela */
+.logo { margin-left: calc(-1 * var(--lado)); }
+.logo svg { display: block; height: 1.7em; width: auto; }
+.logo-fita { fill: var(--logo-fita); }
+.logo-ponta { fill: var(--logo-ponta); }
+.logo-letra { fill: var(--logo-letra); }
+.logo path { transition: fill 0.2s; }
 .menu, .abas, .icones { display: flex; align-items: center; gap: 0.25rem; }
 .botao-aba { min-height: 2.5rem; padding: 0 1rem; border: 0; border-radius: 0.625rem; background: transparent; white-space: nowrap; }
 .botao-aba:hover { text-decoration: underline; text-underline-offset: 0.25em; }
@@ -465,6 +482,8 @@ label { font-weight: 500; }
 .confirmar-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; margin-top: 1.375rem; }
 .confirmar.repete .confirmar-botoes { grid-template-columns: 1fr; }
 .confirmar button { min-height: 3rem; }
+#conta-link { margin-top: 1rem; overflow-wrap: anywhere; }
+#conta-link a { color: inherit; font-weight: 600; }
 
 /* ===== Cópia dos dados ===== */
 .dados { width: min(24rem, calc(100vw - 2rem)); }
@@ -550,7 +569,7 @@ footer { display: none; }
 
 /* ===== Tablet deitado ===== */
 @media (max-width: 1160px) {
-    .cabecalho { padding: 0 1.25rem; }
+    .cabecalho { --lado: 1.25rem; }
     .mini { left: 12rem; }
     .musica { right: 1.25rem; }
     #aba-calendario::before { left: 0; right: 0; border-radius: 0; }
@@ -614,8 +633,8 @@ footer { display: none; }
 
 /* ===== Celular ===== */
 @media (max-width: 700px) {
-    .cabecalho { height: auto; flex-direction: column; align-items: stretch; gap: 0; padding: 0.375rem 0.75rem 0.375rem; }
-    .cabecalho h1 { line-height: 2.25rem; }
+    .cabecalho { height: auto; flex-direction: column; align-items: stretch; gap: 0; --lado: 0.75rem; padding: 0.375rem var(--lado); }
+    .cabecalho h1 { min-height: 2.25rem; }
     .menu { justify-content: space-between; }
     .abas { gap: 0; margin-left: -0.25rem; }
     .botao-aba { min-height: 2.625rem; padding: 0 0.6875rem; }
@@ -684,7 +703,7 @@ footer { display: none; }
 
 /* ===== Celular deitado ===== */
 @media (max-height: 520px) and (min-width: 560px) {
-    .cabecalho { height: 2.75rem; flex-direction: row; align-items: center; padding: 0 0.875rem; }
+    .cabecalho { height: 2.75rem; flex-direction: row; align-items: center; --lado: 0.875rem; padding: 0 var(--lado); }
     .cabecalho h1 { font-size: 1.0625rem; }
     .topo-mes, .lateral-topo { display: none; }
     .moldura { width: calc(100% - 1rem); grid-template: minmax(0, 1fr) / minmax(0, 1fr) 18.75rem; border-width: 0.375rem 0.375rem 0; border-radius: 1.125rem 1.125rem 0 0; }

@@ -765,6 +765,7 @@ document.querySelectorAll(".form-rapido").forEach(formulario => {
         const { nome, horario, periodo } = formulario.elements;
         if (nome.value.trim() === "") return;
         obterPlanejamento(dataSelecionada)[periodo.value].push({ nome: nome.value.trim(), horario: horario.value, concluida: false });
+        Conta.registrar("atividade");
         salvarAtividades();
         carregarAtividades();
         nome.value = horario.value = "";
@@ -1003,7 +1004,7 @@ function registrarFoco(completo = false, data = obterDataAtual()) {
     lerDeOutraAba();
     const dia = obterFocos()[data] || (obterFocos()[data] = { segundos: 0, ciclos: 0 });
     dia.segundos += segundos;
-    if (completo) dia.ciclos++;
+    if (completo) { dia.ciclos++; Conta.registrar("foco"); }
     const alvo = acharAlvo()?.atividade;
     if (alvo) {
         alvo.foco = (alvo.foco || 0) + segundos;
@@ -1341,6 +1342,13 @@ $("dados-arquivo").addEventListener("change", async event => {
 });
 
 /* ===== Modo claro ou escuro ===== */
+// o ícone da aba do navegador usa as mesmas cores da logo
+function atualizarIcone() {
+    const { tema, paleta } = document.documentElement.dataset;
+    const versao = tema === "escuro" ? "-escuro" : paleta === "original" ? "-original" : "";
+    document.querySelector('link[rel="icon"][type="image/svg+xml"]')?.setAttribute("href", `icones/icone${versao}.svg`);
+}
+
 function escolherTema(tema) {
     const escuro = tema === "escuro";
     document.documentElement.dataset.tema = tema;
@@ -1348,6 +1356,7 @@ function escolherTema(tema) {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", escuro ? "#161B20" : "#FFCED8");
     $("tema-alternar").setAttribute("aria-pressed", escuro);
     $("tema-alternar").title = escuro ? "Mudar para o modo claro" : "Mudar para o modo escuro";
+    atualizarIcone();
     try { localStorage.setItem("myDailyPlanner_tema", tema); } catch {}
 }
 $("tema-alternar").addEventListener("click", () => escolherTema(document.documentElement.dataset.tema === "escuro" ? "claro" : "escuro"));
@@ -1359,6 +1368,7 @@ function escolherPaleta(paleta) {
     const texto = paleta === "original" ? "Mudar para a paleta verde" : "Mudar para a paleta original";
     $("paleta-alternar").title = texto;
     $("paleta-alternar").setAttribute("aria-label", texto);
+    atualizarIcone();
     try { localStorage.setItem("myDailyPlanner_paleta", paleta); } catch {}
 }
 $("paleta-alternar").addEventListener("click", () => escolherPaleta(document.documentElement.dataset.paleta === "original" ? "verde" : "original"));
@@ -1375,6 +1385,13 @@ try { escolherEstilo(localStorage.getItem("myDailyPlanner_estiloRelogio") || "ve
 
 recuperarPomodoro();
 atualizarDisplay();
+
+/* ===== Conta (opcional) ===== */
+if (Conta.ligada) {
+    $("conta-link").hidden = false;
+    if (Conta.sessao()) $("conta-link").firstElementChild.textContent = `Sua conta: ${Conta.sessao().email}`;
+    Conta.registrar("visita");
+}
 
 // instalar e abrir sem internet; não existe quando o arquivo é aberto direto do computador
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {

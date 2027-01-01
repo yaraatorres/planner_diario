@@ -58,6 +58,8 @@ class Servidor(http.server.ThreadingHTTPServer):
         self.chegou = threading.Event()
         self.resultado = None
         self.desligado = False
+        self.pedidos = []
+        self.bloqueada = False
 
     def handle_error(self, *_):
         pass  # conexões cortadas de propósito no teste offline
@@ -82,11 +84,16 @@ class Pedido(http.server.SimpleHTTPRequestHandler):
             # sem as fontes da internet, o resultado não depende da conexão
             pagina = pagina.replace("<head>", "<head>" + RELOGIO, 1).replace('<link rel="stylesheet" href="https', '<link data-fonte="https')
             self.responder(pagina.encode("utf-8"))
+        elif self.path == "/config.js":
+            # a conta fala com o servidor de mentira abaixo
+            self.responder(b'window.MEIA_PAGINA = { url: location.origin, chave: "teste" };', "text/javascript")
         else:
             super().do_GET()
 
     def do_POST(self):
         corpo = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        if self.path.startswith(("/auth/", "/rest/")):
+            return self.conta(self.path.split("?")[0].rsplit("/", 1)[1], json.loads(corpo))
         self.responder(b"")
         if self.path == "/desligar":
             self.server.desligado = True
@@ -94,9 +101,38 @@ class Pedido(http.server.SimpleHTTPRequestHandler):
             self.server.resultado = json.loads(corpo)
             self.server.chegou.set()
 
-    def responder(self, corpo):
-        self.send_response(200)
-        self.send_header("Content-Type", "text/html; charset=utf-8")
+    # imita o Supabase: o código certo é 123456 e quem administra é admin@teste.com
+    def conta(self, acao, dados):
+        servidor = self.server
+        servidor.pedidos.append([acao, dados, self.headers.get("Authorization")])
+        admin = self.headers.get("Authorization") == "Bearer admin@teste.com"
+        estado, resposta = 200, None
+        if acao == "verify" and dados["token"] != "123456":
+            estado, resposta = 403, {"error_code": "otp_expired", "msg": "Token has expired or is invalid"}
+        elif acao == "verify":
+            resposta = {"access_token": dados["email"], "refresh_token": "r1", "expires_in": 3600, "user": {"email": dados["email"]}}
+        elif acao == "token":
+            resposta = {"access_token": "admin@teste.com", "refresh_token": "r2", "expires_in": 3600, "user": {"email": "admin@teste.com"}}
+        elif acao == "pedidos":
+            resposta = servidor.pedidos
+        elif acao == "sou_admin":
+            resposta = admin
+        elif acao.startswith("admin_") and not admin:
+            estado, resposta = 403, {"code": "42501", "message": "Acesso só para administradores"}
+        elif acao == "admin_resumo":
+            resposta = {"visitantes": 12, "atividades": 30, "focos": 4, "celular": 7, "computador": 5, "contas": 2, "contas_novas": 1,
+                        "por_dia": [{"dia": f"2027-01-{d:02}", "visitantes": d, "atividades": 2 * d, "focos": 0} for d in range(1, dados["p_dias"] + 1)][:31]}
+        elif acao == "admin_contas":
+            resposta = [{"id": str(i), "email": e, "criada_em": "2027-01-01T12:00:00Z", "ultimo_acesso": None,
+                         "bloqueada": servidor.bloqueada and i == 2, "admin": i == 1, "total": 2}
+                        for i, e in ((1, "admin@teste.com"), (2, "<b>ana</b>@teste.com")) if dados["p_busca"] in e]
+        elif acao == "admin_bloquear":
+            servidor.bloqueada = dados["p_bloquear"]
+        self.responder(json.dumps(resposta).encode("utf-8"), "application/json", estado)
+
+    def responder(self, corpo, tipo="text/html", estado=200):
+        self.send_response(estado)
+        self.send_header("Content-Type", f"{tipo}; charset=utf-8")
         self.send_header("Content-Length", str(len(corpo)))
         self.end_headers()
         self.wfile.write(corpo)

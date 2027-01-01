@@ -1,0 +1,96 @@
+# Versão local do Meia Página: o mesmo login e a mesma API do Supabase, só com as peças que o site usa.
+#   python banco/preparar.py
+#   docker compose up -d
+# Site: http://localhost:8080    E-mails com o código: http://localhost:8025
+name: meia-pagina
+
+services:
+  db:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?rode python banco/preparar.py}
+    volumes:
+      - dados:/var/lib/postgresql/data
+      - ./banco/papeis.sh:/docker-entrypoint-initdb.d/papeis.sh:ro
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck:
+      # por TCP: durante a criação do banco ele só responde pelo soquete
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 3s
+      retries: 30
+    mem_limit: 384m
+
+  auth:
+    image: supabase/gotrue:v2.200.0
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://localhost:8080/auth/v1
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_SITE_URL: http://localhost:8080
+      GOTRUE_JWT_SECRET: ${JWT_SECRET:?rode python banco/preparar.py}
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "false"
+      GOTRUE_MAILER_OTP_LENGTH: 6
+      GOTRUE_MAILER_OTP_EXP: 600
+      GOTRUE_SMTP_HOST: email
+      GOTRUE_SMTP_PORT: 1025
+      GOTRUE_SMTP_ADMIN_EMAIL: ola@meiapagina.com.br
+      GOTRUE_SMTP_SENDER_NAME: Meia Página
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: Seu código do Meia Página
+      GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: Seu código do Meia Página
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://web/emails/codigo.html
+      GOTRUE_MAILER_TEMPLATES_MAGIC_LINK: http://web/emails/codigo.html
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--tries=1", "--spider", "http://localhost:9999/health"]
+      interval: 3s
+      retries: 30
+    restart: unless-stopped
+    mem_limit: 128m
+
+  # cria as tabelas do painel depois que o login criou as dele
+  tabelas:
+    image: postgres:17.12-alpine
+    depends_on:
+      auth: { condition: service_healthy }
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes: ["./banco:/banco:ro"]
+    command: ["psql", "-h", "db", "-U", "postgres", "-v", "ON_ERROR_STOP=1", "-q", "-f", "/banco/001_painel.sql"]
+
+  rest:
+    image: postgrest/postgrest:v14.18
+    depends_on:
+      tabelas: { condition: service_completed_successfully }
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+    restart: unless-stopped
+    mem_limit: 128m
+
+  # recebe os e-mails do login sem mandar nada para a internet
+  email:
+    image: axllent/mailpit:v1.35.2
+    ports: ["127.0.0.1:8025:8025"]
+    mem_limit: 64m
+
+  web:
+    image: nginx:1.30.9-alpine
+    depends_on: [auth, rest]
+    volumes:
+      - ./:/site:ro
+      - ./banco/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports: ["127.0.0.1:8080:80"]
+    mem_limit: 64m
+
+volumes:
+  dados:

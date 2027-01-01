@@ -1,0 +1,58 @@
+const $ = id => document.getElementById(id);
+const avisar = texto => { $("aviso").textContent = texto; };
+let email = "";
+
+function mostrar(id) {
+    for (const parte of ["form-email", "form-codigo", "logado"]) $(parte).hidden = parte !== id;
+}
+
+function explicar(erro) {
+    if (erro.codigo === "user_banned") return "Esta conta está bloqueada.";
+    if (erro.codigo === "otp_expired" || erro.status === 403) return "Código errado ou vencido. Confira ou peça outro.";
+    if (erro.status === 429) return "Muitos pedidos seguidos. Espere um minuto e tente de novo.";
+    if (erro.status === 400 || erro.status === 422) return "Confira o e-mail digitado.";
+    return "Não consegui conectar. Tente de novo daqui a pouco.";
+}
+
+// trava o botão durante o pedido, para não enviar duas vezes
+async function tentar(botao, acao) {
+    botao.disabled = true;
+    avisar("");
+    try { await acao(); } catch (erro) { avisar(explicar(erro)); } finally { botao.disabled = false; }
+}
+
+async function mostrarLogado() {
+    mostrar("logado");
+    $("logado-email").textContent = Conta.sessao()?.email || "";
+    try { $("abrir-painel").hidden = await Conta.chamar("sou_admin") !== true; } catch {}
+}
+
+$("form-email").addEventListener("submit", evento => {
+    evento.preventDefault();
+    tentar(evento.submitter || $("form-email").querySelector("button"), async () => {
+        email = $("email").value.trim();
+        await Conta.pedirCodigo(email);
+        $("email-enviado").textContent = email;
+        $("codigo").value = "";
+        mostrar("form-codigo");
+        $("codigo").focus();
+    });
+});
+$("form-codigo").addEventListener("submit", evento => {
+    evento.preventDefault();
+    tentar($("form-codigo").querySelector("[type=submit]"), async () => {
+        await Conta.entrar(email, $("codigo").value.replace(/\D/g, ""));
+        await mostrarLogado();
+    });
+});
+$("reenviar").addEventListener("click", () => tentar($("reenviar"), async () => {
+    await Conta.pedirCodigo(email);
+    avisar("Enviamos outro código. Use o mais recente.");
+}));
+$("trocar-email").addEventListener("click", () => { avisar(""); mostrar("form-email"); $("email").focus(); });
+$("sair").addEventListener("click", async () => { await Conta.sair(); mostrar("form-email"); avisar("Você saiu da conta."); });
+
+if (!Conta.ligada) {
+    mostrar("");
+    avisar("O login ainda não está disponível.");
+} else if (Conta.sessao()) mostrarLogado();

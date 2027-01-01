@@ -1,8 +1,8 @@
 /* Faz o planner abrir sem internet.
    Com internet, os arquivos vêm sempre do site, para uma versão nova aparecer na hora;
    a cópia guardada só é usada quando a rede falha. As atividades não passam por aqui. */
-const CACHE = "planner-v5";
-const ARQUIVOS = ["./", "style.css", "script.js", "sons.js", "manifest.webmanifest", "icones/icone.svg", "icones/icone-192.png"];
+const CACHE = "planner-v6";
+const ARQUIVOS = ["./", "style.css", "config.js", "conta.js", "script.js", "sons.js", "manifest.webmanifest", "icones/icone.svg", "icones/icone-original.svg", "icones/icone-escuro.svg", "icones/icone-192.png"];
 const FONTES = ["https://fonts.googleapis.com", "https://fonts.gstatic.com"];
 
 self.addEventListener("install", evento => {
@@ -48,7 +48,9 @@ async function daCopia(evento) {
 
 self.addEventListener("fetch", evento => {
     if (evento.request.method !== "GET") return;
-    const { origin } = new URL(evento.request.url);
+    const { origin, pathname } = new URL(evento.request.url);
+    // login, dados da conta e painel nunca ficam guardados
+    if (/^\/(auth|rest)\/|^\/admin/.test(pathname)) return;
     if (origin === self.location.origin) evento.respondWith(daRede(evento));
     else if (FONTES.includes(origin)) evento.respondWith(daCopia(evento));
     // o resto (a rádio) segue direto para a internet
