@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "My Daily Planner",
-  "short_name": "Planner",
+  "name": "Meia Página",
+  "short_name": "Meia Página",
   "description": "Planner diário com calendário, semana, Pomodoro e sons para focar.",
   "lang": "pt-BR",
   "start_url": "./",

@@ -1,4 +1,4 @@
-# My Daily Planner
+# Meia Página
 
 Planner diário que roda no navegador, com calendário do mês, visão da semana, Pomodoro e sons para focar. Sem cadastro: as atividades ficam só no seu aparelho.
 
