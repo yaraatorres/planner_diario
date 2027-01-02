@@ -66,7 +66,8 @@ testar(async () => {
     localStorage.removeItem("meiaPagina_sessao");
     W.eval("Sincronia").sincronizar();
     await esperar(700);
-    W = quadro(); D = W.document;
+    // espera a página parar, em vez de um tempo fixo: o computador pode estar ocupado
+    await ate(() => { W = quadro(); D = W.document; return D.readyState === "complete" && E("form-email") && noLogin(); });
     ok("se a conta deixa de valer, vai para o login", noLogin(), W.location.href);
 
     // não quis continuar conectado, mudou algo e fechou o navegador

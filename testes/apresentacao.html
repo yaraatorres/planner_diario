@@ -78,6 +78,16 @@ testar(async () => {
         ok(`nada sai da tela em ${l} por ${a}`, !fora.length && D.documentElement.scrollWidth <= W.innerWidth, fora.map(e => e.tagName + "." + e.className + "#" + e.id));
     }
 
+    // imagem do link: o WhatsApp só mostra grande se for larga e leve
+    for (const pagina of ["/", "/planner.html", "/entrar.html"]) {
+        const doc = new DOMParser().parseFromString(await (await fetch(pagina)).text(), "text/html");
+        const og = nome => doc.querySelector(`meta[property="og:${nome}"]`)?.content;
+        const arquivo = await (await fetch(new URL(og("image")).pathname)).blob();
+        const imagem = await createImageBitmap(arquivo);
+        ok(`${pagina} tem imagem grande, título e legenda para o link`, `${imagem.width}x${imagem.height}` === `${og("image:width")}x${og("image:height")}` && arquivo.type === og("image:type") && arquivo.size < 300000 && og("title") && og("description"), arquivo.size);
+    }
+    ok("o ícone do site existe", (await fetch("/favicon.ico")).ok);
+
     // já entrou
     porSessao("ana@teste.com");
     await abrir();
