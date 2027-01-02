@@ -61,6 +61,7 @@ class Servidor(http.server.ThreadingHTTPServer):
         self.pedidos = []
         self.bloqueada = False
         self.planners = {}
+        self.pane = False
         self.trava = threading.Lock()
 
     def handle_error(self, *_):
@@ -128,6 +129,13 @@ class Pedido(http.server.SimpleHTTPRequestHandler):
                 elif dados["p_revisao"] == revisao:
                     resposta = revisao + 1
                     servidor.planners[dono] = (resposta, dados["p_dados"])
+        elif acao == "excluir_conta":
+            if admin or servidor.pane:
+                estado, resposta = 403, {"code": "42501", "message": "não pode"}
+            else:
+                servidor.planners.pop(self.headers.get("Authorization"), None)
+        elif acao == "pane":
+            servidor.pane = dados["ligada"]
         elif acao.startswith("admin_") and not admin:
             estado, resposta = 403, {"code": "42501", "message": "Acesso só para administradores"}
         elif acao == "admin_resumo":

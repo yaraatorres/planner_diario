@@ -13,9 +13,11 @@ html:has(.pagina-conta) { height: auto; }
 .cartao p { overflow-wrap: anywhere; }
 .cartao button:disabled { opacity: 0.6; cursor: default; }
 #codigo { text-align: center; font-size: 1.5rem; font-weight: 600; letter-spacing: 0.25em; }
+#excluir-confirma { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--linha); }
 .linha-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.75rem; }
 .pagina-conta .link { min-height: 2.75rem; padding: 0; border: 0; background: none; box-shadow: none; color: var(--texto); font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
 .botao { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border-radius: 0.875rem; background: var(--botao); box-shadow: inset 0 0 0 1.5px var(--botao-borda); font-weight: 600; text-decoration: none; }
+.pagina-conta button.botao { border: 0; color: var(--botao-sobre); }
 .pagina-conta a.botao { color: var(--botao-sobre); }
 .botao:hover { background: var(--botao-foco); }
 #aviso { margin-top: 0.75rem; font-weight: 600; }

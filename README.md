@@ -33,7 +33,7 @@ Sem conta, as atividades ficam só no `localStorage` do navegador: cada navegado
 
 Em `meiapagina.com.br`, o site também usa um servidor:
 
-- **Conta (opcional):** guarda o e-mail e o conteúdo do planner de quem entra. Cada pessoa só acessa o próprio planner, e o painel de administração não mostra esse conteúdo. O navegador continua com uma cópia, para funcionar sem internet; sair da conta apaga a cópia daquele aparelho.
+- **Conta (opcional):** guarda o e-mail e o conteúdo do planner de quem entra. Cada pessoa só acessa o próprio planner, e o painel de administração não mostra esse conteúdo. O navegador continua com uma cópia, para funcionar sem internet; sair da conta apaga a cópia daquele aparelho. Dá para excluir a conta e tudo o que está nela na própria página da conta.
 - **Contagem de uso:** registra visitas, atividades criadas, focos concluídos e entradas na conta, com um número sorteado por navegador e o tipo de aparelho. Não registra o e-mail nem o texto das atividades, e fica desligada para quem ativa "Não rastrear" no navegador.
 
 ## Rodar no computador

@@ -17,8 +17,11 @@ testar(async () => {
     const situacao = () => E("status-pomodoro").textContent;
     const iniciarOuPausar = () => E("btn-iniciar").click();
     const passar = async segundos => {
+        // espera o relógio do planner reagir: em um computador lento, pode demorar
+        const antes = E("tempo-display").textContent;
         avancar(segundos);
-        await esperar(800);
+        for (let i = 0; i < 50 && E("tempo-display").textContent === antes; i++) await esperar(100);
+        await esperar(400);
     };
 
     irPara(9, 0); // o teste adianta horas: começando de manhã, não passa da meia-noite

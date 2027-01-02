@@ -23,9 +23,16 @@ async function tentar(botao, acao) {
 
 async function mostrarLogado() {
     mostrar("logado");
+    $("excluir-confirma").hidden = true;
+    $("excluir").hidden = false;
     $("logado-email").textContent = Conta.sessao()?.email || "";
     Sincronia.sincronizar();
-    try { $("abrir-painel").hidden = await Conta.chamar("sou_admin") !== true; } catch {}
+    try {
+        const admin = await Conta.chamar("sou_admin") === true;
+        $("abrir-painel").hidden = !admin;
+        // o servidor também recusa: o painel não pode ficar sem ninguém
+        if (admin) $("excluir").hidden = $("excluir-confirma").hidden = true;
+    } catch {}
 }
 
 $("form-email").addEventListener("submit", evento => {
@@ -58,6 +65,30 @@ $("sair").addEventListener("click", () => tentar($("sair"), async () => {
     mostrar("form-email");
     avisar("Você saiu. Suas atividades continuam salvas na conta.");
 }));
+
+$("excluir").addEventListener("click", () => {
+    avisar("");
+    $("excluir").hidden = true;
+    $("excluir-confirma").hidden = false;
+    $("excluir-nao").focus();
+});
+$("excluir-nao").addEventListener("click", () => {
+    avisar("");
+    $("excluir-confirma").hidden = true;
+    $("excluir").hidden = false;
+    $("excluir").focus();
+});
+$("excluir-sim").addEventListener("click", async () => {
+    $("excluir-sim").disabled = true;
+    avisar("");
+    try {
+        await Sincronia.excluirConta();
+        mostrar("form-email");
+        avisar("Sua conta e seu planner foram excluídos.");
+    } catch {
+        avisar("Não consegui confirmar a exclusão. Confira a internet e tente de novo.");
+    } finally { $("excluir-sim").disabled = false; }
+});
 
 if (!Conta.ligada) {
     mostrar("");

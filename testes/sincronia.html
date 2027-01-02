@@ -125,6 +125,35 @@ testar(async () => {
     await usar("computador");
     igual("nem manda as suas", nomes(), ["Antes da conta", "Offline A", "Offline B", "Pão*"]);
 
+    // excluir a conta
+    const pane = ligada => fetch("/rest/v1/rpc/pane", { method: "POST", body: JSON.stringify({ ligada }) });
+    const abrirConta = async () => { W = await carregarQuadro("principal", `/entrar.html?${Math.random()}`); D = W.document; await esperar(600); };
+    await usar("tablet", "caio@teste.com");
+    adicionar("Do Caio");
+    await sincronizar();
+    await usar("tablet2", "caio@teste.com");
+    igual("antes de excluir, está nos dois aparelhos", nomes(), ["Do Caio"]);
+    await abrirConta();
+    E("excluir").click();
+    E("excluir-nao").click();
+    ok("cancelar não exclui", E("excluir-confirma").hidden && !E("excluir").hidden && localStorage.getItem("myDailyPlanner").includes("Do Caio"));
+    await pane(true);
+    E("excluir").click();
+    E("excluir-sim").click();
+    await ate(() => E("aviso").textContent);
+    ok("se o servidor falhar, avisa e não mexe no aparelho", E("aviso").textContent.includes("Não consegui confirmar") && localStorage.getItem("meiaPagina_sessao") && localStorage.getItem("myDailyPlanner").includes("Do Caio"));
+    await pane(false);
+    E("excluir-sim").click();
+    await ate(() => !E("form-email").hidden);
+    igual("excluir limpa o aparelho e sai da conta", [localStorage.getItem("myDailyPlanner"), localStorage.getItem("meiaPagina_sessao")], ["{}", null]);
+    await usar("tablet");
+    igual("e some do outro aparelho também", nomes(), []);
+    await usar("ana3", "ana@teste.com");
+    igual("as outras contas continuam inteiras", nomes(), ["Antes da conta", "Offline A", "Offline B", "Pão*"]);
+    await usar("adm", "admin@teste.com");
+    await abrirConta();
+    ok("quem administra não vê o botão", E("excluir").hidden && !E("abrir-painel").hidden);
+
     // formato antigo
     await usar("velho");
     await fecharPlanner();

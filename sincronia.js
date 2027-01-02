@@ -221,5 +221,12 @@ const Sincronia = (() => {
         return true;
     }
 
-    return { iniciar, agendar, sincronizar, sair, juntar: (b, a, c) => juntar(b && completo(b), completo(a), completo(c)) };
+    // apaga a conta e tudo o que está nela; só limpa o aparelho se o servidor confirmar
+    const excluirConta = () => naVez(async () => {
+        await Conta.chamar("excluir_conta");
+        await Conta.sair();
+        limparAqui();
+    });
+
+    return { iniciar, agendar, sincronizar, sair, excluirConta, juntar: (b, a, c) => juntar(b && completo(b), completo(a), completo(c)) };
 })();
