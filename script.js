@@ -608,6 +608,49 @@ document.addEventListener("visibilitychange", () => document.hidden || verificar
 
 
 /* ===================================
+   AVISO NA HORA DA ATIVIDADE
+   Aparece embaixo por alguns segundos, sem som e sem pedir permissão.
+   Com o planner fora da tela, espera a pessoa voltar.
+=================================== */
+
+const SEGUNDOS_DO_AVISO = 8;
+const MINUTOS_DE_ATRASO = 30; // ao voltar, o que passou há mais tempo não é avisado
+const avisoHora = document.getElementById("aviso-hora");
+const minutoAtual = () => Math.floor(Date.now() / 60000);
+let minutoVisto = minutoAtual();
+let sumirAviso = null;
+
+function mostrarAvisoHora(atividades, atrasado) {
+    const titulo = document.createElement("strong");
+    titulo.textContent = atrasado ? "Passou da hora" : "Está na hora";
+    const linhas = atividades.slice(0, 3).map(a => `${a.horario} ${a.nome}`);
+    if (atividades.length > 3) linhas.push(`e mais ${atividades.length - 3}`);
+    avisoHora.replaceChildren(titulo, ...linhas.map(texto => {
+        const linha = document.createElement("span");
+        linha.textContent = texto;
+        return linha;
+    }));
+    avisoHora.classList.add("visivel");
+    clearTimeout(sumirAviso);
+    sumirAviso = setTimeout(() => avisoHora.classList.remove("visivel"), SEGUNDOS_DO_AVISO * 1000);
+}
+
+function verificarHorarios() {
+    const agora = minutoAtual();
+    if (document.hidden || agora === minutoVisto) return;
+    const desde = Math.max(minutoVisto, agora - MINUTOS_DE_ATRASO);
+    minutoVisto = agora;
+    const hoje = obterDataAtual();
+    const minutoDe = a => Math.floor(new Date(`${hoje}T${a.horario}`).getTime() / 60000);
+    const naHora = ["dia", "noite"].flatMap(periodo => atividadesDe(hoje, periodo))
+        .filter(a => a.horario && !a.concluida && minutoDe(a) > desde && minutoDe(a) <= agora).sort(porHorario);
+    if (naHora.length) mostrarAvisoHora(naHora, naHora.every(a => minutoDe(a) < agora));
+}
+setInterval(verificarHorarios, 1000);
+document.addEventListener("visibilitychange", verificarHorarios);
+
+
+/* ===================================
    GERENCIAMENTO DE ATIVIDADES
 =================================== */
 

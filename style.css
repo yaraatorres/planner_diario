@@ -479,6 +479,12 @@ textarea { resize: vertical; }
 #erro-salvar { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 960; width: max-content; max-width: calc(100vw - 2rem); padding: 0.875rem 1.25rem; border-radius: 0.875rem; background: var(--ameixa); color: var(--sobre-ameixa); }
 #erro-salvar[hidden] { display: none; }
 
+/* ===== Aviso na hora da atividade: some sozinho e deixa clicar no que está atrás ===== */
+#aviso-hora { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 1010; width: max-content; max-width: min(24rem, 100vw - var(--barra) - 2rem); padding: 0.75rem 1.25rem; display: grid; gap: 0.125rem; border: 2px solid var(--moldura); border-radius: 1.125rem; background: var(--janela); color: var(--texto); box-shadow: 0 0.5rem 2rem var(--sombra-forte); pointer-events: none; opacity: 0; transform: translateY(1rem); transition: opacity 0.3s, transform 0.3s; }
+#aviso-hora.visivel { opacity: 1; transform: none; }
+#aviso-hora span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#erro-salvar:not([hidden]) ~ #aviso-hora { bottom: 7rem; }
+
 /* ===== Janela de edição ===== */
 .modal-edicao { position: fixed; inset: 0; z-index: 1000; display: flex; justify-content: center; align-items: center; padding: 0.75rem; }
 .modal-edicao, .confirmar::backdrop { background: var(--cortina); }
@@ -660,6 +666,8 @@ footer { display: none; }
     #conta-abrir::after, [data-menu="recolhido"] #conta-abrir::after { left: calc(50% + 0.3125rem); }
     .container { margin: 0 0 3.75rem; padding-top: 0; }
     #erro-salvar { bottom: 4.5rem; }
+    #aviso-hora { right: 0.75rem; bottom: 4.5rem; max-width: calc(100vw - 2rem); }
+    #erro-salvar:not([hidden]) ~ #aviso-hora { bottom: 10rem; }
     #aba-calendario::before { display: block; left: 0; right: 0; border-radius: 0; }
     .topo-mes { padding: 0.125rem 0 0.5rem; }
     .titulo-grande { font-size: min(2.25rem, 8.8vw); }
@@ -732,6 +740,7 @@ footer { display: none; }
     #conta-abrir::after { left: calc(50% + 0.3125rem); }
     .container { margin: 0; padding-top: 0.375rem; }
     #erro-salvar { bottom: 1rem; }
+    #aviso-hora { right: 0.75rem; bottom: 1rem; }
     .topo-mes, .lateral-topo { display: none; }
     .moldura { width: calc(100% - 1rem); grid-template: minmax(0, 1fr) / minmax(0, 1fr) 18.75rem; border-width: 0.375rem 0.375rem 0; border-radius: 1.125rem 1.125rem 0 0; }
     .painel-calendario { padding: 0.125rem 0.5rem 0.375rem; gap: 2px; }
@@ -795,5 +804,5 @@ footer { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
     .rodando .chama g, .tocando .nota { animation: none; }
-    .anel, .cera, #menu-alternar { transition: none; }
+    .anel, .cera, #menu-alternar, #aviso-hora { transition: none; }
 }

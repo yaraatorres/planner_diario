@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Aviso na hora da atividade</title>
+</head>
+<body>
+<script src="comum.js"></script>
+<script>
+testar(async () => {
+    const aviso = () => E("aviso-hora").classList.contains("visivel") ? [...E("aviso-hora").children].map(l => l.textContent) : null;
+    const tique = () => esperar(1300);
+    const esconder = escondida => {
+        Object.defineProperty(D, "hidden", { value: escondida, configurable: true });
+        D.dispatchEvent(new Event("visibilitychange"));
+    };
+    const comecar = async (horas, minutos) => { irPara(horas, minutos); await abrirLimpo(); };
+
+    await comecar(13, 58);
+    const sons = [];
+    W.AudioContext.prototype.createOscillator = W.AudioContext.prototype.createBufferSource = () => sons.push("som");
+    W.HTMLMediaElement.prototype.play = async () => sons.push("som");
+    adicionar("Estudar", "14:00");
+    adicionar("Ler", "14:00", "noite");
+    adicionar("Feita", "14:00");
+    adicionar("Sem horário");
+    concluir("Feita");
+    W.selecionarData(W.somarDias(W.obterDataAtual(), 1));
+    adicionar("Amanhã", "14:00");
+    avancar(60);
+    await tique();
+    igual("antes da hora não aparece nada", aviso(), null);
+    avancar(60);
+    await tique();
+    igual("na hora avisa só o que falta fazer hoje, mesmo vendo outro dia", aviso(), ["Está na hora", "14:00 Estudar", "14:00 Ler"]);
+    const caixa = E("aviso-hora").getBoundingClientRect();
+    ok("fica inteiro na parte de baixo da tela", caixa.top > W.innerHeight / 2 && caixa.bottom <= W.innerHeight && caixa.left >= 0 && caixa.right <= W.innerWidth, caixa.toJSON());
+    ok("fica no canto direito", W.innerWidth - caixa.right < 24, caixa.right);
+    E("musica-abrir").click();
+    await esperar(400);
+    ok("não cobre a janela de sons", E("aviso-hora").getBoundingClientRect().left >= E("musica").getBoundingClientRect().right);
+    E("musica-fechar").click();
+    ok("não atrapalha o clique no que está atrás", !D.elementFromPoint(caixa.left + 20, caixa.top + 20)?.closest("#aviso-hora"));
+    await esperar(8000);
+    igual("some sozinho", aviso(), null);
+    avancar(60);
+    await tique();
+    igual("não repete", aviso(), null);
+    igual("não faz barulho", sons, []);
+
+    await comecar(9, 0);
+    adicionar("Reunião", "09:10");
+    adicionar("Café", "09:25");
+    esconder(true);
+    avancar(15 * 60);
+    await tique();
+    igual("com o planner fora da tela, espera", aviso(), null);
+    esconder(false);
+    igual("ao voltar, conta o que passou", aviso(), ["Passou da hora", "09:10 Reunião"]);
+    esconder(true);
+    avancar(3 * 3600);
+    esconder(false);
+    ok("o que passou há muito tempo não é avisado", !E("aviso-hora").textContent.includes("Café"));
+
+    await comecar(10, 0);
+    for (const nome of ["A", "B", "C", "D", "E"]) adicionar(nome, "10:01");
+    W.trocarRepeticao({ nome: "Todo dia", horario: "10:02" }, undefined, W.obterDataAtual(), W.obterDataAtual(), "dia", [0, 1, 2, 3, 4, 5, 6]);
+    W.obterRepeticoes()[0].excecoes = [];
+    avancar(60);
+    await tique();
+    igual("muitas de uma vez ficam resumidas", aviso().slice(-2), ["10:01 C", "e mais 2"]);
+    avancar(60);
+    await tique();
+    igual("as que se repetem também avisam", aviso(), ["Está na hora", "10:02 Todo dia"]);
+
+    await comecar(11, 0);
+    adicionar("<b>Nome</b> " + "muito comprido ".repeat(12), "11:01");
+    E("modal-edicao").hidden = false;
+    avancar(60);
+    await tique();
+    const longo = E("aviso-hora").getBoundingClientRect();
+    ok("nome comprido cabe e não vira código", longo.right <= W.innerWidth && !E("aviso-hora").querySelector("b"), longo.toJSON());
+});
+</script>
+</body>
+</html>
