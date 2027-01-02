@@ -107,8 +107,7 @@ class Pedido(http.server.SimpleHTTPRequestHandler):
             self.connection.close()
         elif self.path.split("?")[0] == "/app.html":
             pagina = (PROJETO / "index.html").read_text(encoding="utf-8")
-            # sem as fontes da internet, o resultado não depende da conexão
-            pagina = pagina.replace("<head>", "<head>" + RELOGIO, 1).replace('<link rel="stylesheet" href="https', '<link data-fonte="https')
+            pagina = pagina.replace("<head>", "<head>" + RELOGIO, 1)
             self.responder(pagina.encode("utf-8"))
         elif self.path == "/config.js":
             # a conta fala com o servidor de mentira abaixo

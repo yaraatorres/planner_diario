@@ -1,5 +1,5 @@
 /* Proteções extras. Rodar depois do 003_excluir_conta.sql, no Docker ou no Supabase (SQL Editor).
-   Pode rodar mais de uma vez: não apaga nada.
+   Pode rodar mais de uma vez: não apaga contas nem planners.
    Se rodar de novo algum dos arquivos anteriores, rode este outra vez no fim. */
 
 -- quem foi bloqueado no painel perde o acesso na hora, sem esperar o login vencer
@@ -73,6 +73,8 @@ begin
         return;
     end if;
     insert into public.eventos (tipo, visitante, aparelho) values (p_tipo, p_visitante, p_aparelho);
+    -- o painel mostra até um ano; o que é mais antigo não precisa ficar guardado
+    delete from public.eventos where criado_em < now() - interval '366 days';
 end $$;
 
 -- as funções trocadas acima mantêm as permissões que já tinham; a nova só é usada por elas

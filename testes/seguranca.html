@@ -13,7 +13,7 @@ testar(async () => {
     ok("nenhum outro site pode mostrar este dentro dele", csp.includes("frame-ancestors 'none'") && regras["X-Frame-Options"] === "DENY");
     ok("só roda código em arquivos do próprio site", csp.includes("script-src 'self';"));
 
-    for (const pagina of ["index.html", "entrar.html", "admin.html"]) {
+    for (const pagina of ["index.html", "entrar.html", "admin.html", "privacidade.html"]) {
         const html = await (await fetch(`/${pagina}`)).text();
         igual(`${pagina} não tem código solto`, html.match(/<script(?![^>]*src=)|<[^>]+ on[a-z]+=/g), null);
         localStorage.setItem("myDailyPlanner_tema", "escuro");
@@ -27,6 +27,15 @@ testar(async () => {
         await esperar(200);
         igual(`${pagina} barra código de fora`, janela.invadiu, undefined);
     }
+    // abrir o site não pode avisar nenhuma outra empresa
+    const visita = await carregarQuadro("principal", "/");
+    await visita.document.fonts.ready;
+    await esperar(300);
+    igual("abrir o planner não busca nada em outros sites",
+        visita.performance.getEntriesByType("resource").map(r => r.name).filter(n => !n.startsWith(location.origin) && !/^(data|blob):/.test(n)), []);
+    igual("as letras do site carregam", ["16px Fraunces", "700 16px 'Nunito Sans'"].map(f => visita.document.fonts.check(f)), [true, true]);
+    igual("e são as guardadas aqui", visita.performance.getEntriesByType("resource").map(r => r.name.split("/").pop()).filter(n => n.endsWith(".woff2")).sort(), ["fraunces.woff2", "nunito-sans.woff2"]);
+
     // a conta só funciona se o endereço dela estiver liberado
     const config = await (await fetch("/config.js?original")).text();
     const conta = config.match(/https:\/\/[a-z]+\.supabase\.co/)[0];

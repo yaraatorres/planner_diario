@@ -1,9 +1,8 @@
 /* Faz o planner abrir sem internet.
    Com internet, os arquivos vêm sempre do site, para uma versão nova aparecer na hora;
    a cópia guardada só é usada quando a rede falha. As atividades não passam por aqui. */
-const CACHE = "planner-v11";
-const ARQUIVOS = ["./", "style.css", "inicio.js", "config.js", "conta.js", "sincronia.js", "script.js", "sons.js", "manifest.webmanifest", "icones/icone.svg", "icones/icone-original.svg", "icones/icone-escuro.svg", "icones/icone-192.png"];
-const FONTES = ["https://fonts.googleapis.com", "https://fonts.gstatic.com"];
+const CACHE = "planner-v12";
+const ARQUIVOS = ["./", "style.css", "inicio.js", "config.js", "conta.js", "sincronia.js", "script.js", "sons.js", "manifest.webmanifest", "icones/icone.svg", "icones/icone-original.svg", "icones/icone-escuro.svg", "icones/icone-192.png", "letras/fraunces.woff2", "letras/nunito-sans.woff2"];
 
 self.addEventListener("install", evento => {
     evento.waitUntil(caches.open(CACHE)
@@ -36,22 +35,11 @@ async function daRede(evento) {
     }
 }
 
-// as fontes não mudam: a cópia guardada serve sempre
-async function daCopia(evento) {
-    const guardada = await caches.match(evento.request);
-    if (guardada) return guardada;
-    // no modo cors dá para saber se a resposta deu certo; uma falha não pode ficar guardada
-    const resposta = await fetch(evento.request.url, { mode: "cors", credentials: "omit" });
-    if (resposta.ok) evento.waitUntil(guardar(evento.request, resposta.clone()));
-    return resposta;
-}
-
 self.addEventListener("fetch", evento => {
     if (evento.request.method !== "GET") return;
     const { origin, pathname } = new URL(evento.request.url);
     // login, dados da conta e painel nunca ficam guardados
     if (/^\/(auth|rest)\/|^\/admin/.test(pathname)) return;
     if (origin === self.location.origin) evento.respondWith(daRede(evento));
-    else if (FONTES.includes(origin)) evento.respondWith(daCopia(evento));
     // o resto (a rádio) segue direto para a internet
 });
