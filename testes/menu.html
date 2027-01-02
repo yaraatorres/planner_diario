@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Menu lateral aberto, recolhido e no celular</title>
+</head>
+<body>
+<script src="comum.js"></script>
+<script>
+testar(async () => {
+    const menu = () => D.documentElement.dataset.menu;
+    const aparece = seletor => D.querySelector(seletor).getClientRects().length > 0;
+    const caixa = seletor => D.querySelector(seletor).getBoundingClientRect();
+    const botoes = () => [...D.querySelectorAll(".item")].filter(b => b.getClientRects().length);
+    async function tela(largura, altura) {
+        Object.assign(document.getElementById("principal"), { width: largura, height: altura });
+        await esperar(150);
+    }
+    const cabeTudo = () => botoes().every(b => {
+        const r = b.getBoundingClientRect();
+        return r.left >= 0 && r.top >= 0 && r.right <= W.innerWidth + 0.5 && r.bottom <= W.innerHeight + 0.5 && r.width >= 32 && r.height >= 32;
+    });
+
+    await abrirLimpo();
+    await tela(1366, 768);
+    igual("em tela larga começa aberto", menu(), "aberto");
+    ok("aberto mostra os nomes e a logo inteira", aparece(".logo-inteira") && !aparece(".logo-curta") && caixa("[data-aba=dia] .nome").width > 60);
+    igual("o botão diz o que faz", E("menu-alternar").textContent.trim(), "Recolher menu");
+    const alturas = new Set(botoes().map(b => b.offsetHeight));
+    igual("todos os botões têm a mesma altura", alturas.size, 1);
+    igual("todos os ícones têm o mesmo tamanho", new Set(botoes().map(b => b.querySelector("svg").getBoundingClientRect().width)).size, 1);
+
+    const antes = caixa(".container").width;
+    E("menu-alternar").click();
+    igual("recolhe", menu(), "recolhido");
+    ok("recolhido mostra só os ícones e o MP", !aparece(".logo-inteira") && aparece(".logo-curta") && caixa("[data-aba=dia] .nome").width <= 1);
+    ok("o planner ganha o espaço", caixa(".container").width > antes + 100, { antes, depois: caixa(".container").width });
+    igual("o botão muda de nome", E("menu-alternar").title, "Abrir menu");
+    D.querySelector("[data-aba=pomodoro]").click();
+    ok("as abas funcionam recolhido", !E("aba-pomodoro").hidden && menu() === "recolhido");
+    await recarregar();
+    igual("lembra que ficou recolhido", menu(), "recolhido");
+    E("menu-alternar").click();
+    await recarregar();
+    igual("lembra que ficou aberto", menu(), "aberto");
+    ok("a escolha não vai para os dados do planner", !JSON.stringify(Object.entries(localStorage).filter(([k]) => k.startsWith("myDailyPlanner"))).includes("recolhido"));
+
+    await tela(1024, 768);
+    igual("em tela média recolhe sozinho", menu(), "recolhido");
+    const largura = caixa(".container").width;
+    E("menu-alternar").click();
+    ok("abre por cima, sem apertar o planner", menu() === "aberto" && caixa(".container").width === largura);
+    E("musica-abrir").click();
+    ok("os sons abrem ao lado do menu", !E("musica").hidden && caixa("#musica").left >= caixa(".barra").right && menu() === "aberto");
+    E("musica-fechar").click();
+    D.querySelector("[data-aba=dia]").click();
+    igual("escolher uma aba fecha", menu(), "recolhido");
+    E("menu-alternar").click();
+    D.querySelector(".container").dispatchEvent(new W.PointerEvent("pointerdown", { bubbles: true }));
+    igual("tocar fora fecha", menu(), "recolhido");
+    E("menu-alternar").click();
+    D.dispatchEvent(new W.KeyboardEvent("keydown", { key: "Escape" }));
+    igual("Esc fecha", menu(), "recolhido");
+    await tela(1366, 768);
+    igual("de volta à tela larga, vale a escolha guardada", menu(), "aberto");
+
+    for (const [l, a] of [[390, 844], [320, 568], [760, 1024], [844, 390], [568, 320], [768, 1024], [1280, 540], [1920, 1080]]) {
+        await tela(l, a);
+        ok(`todos os botões cabem em ${l} por ${a}`, botoes().length >= 6 && cabeTudo(), botoes().map(b => [b.id || b.dataset.aba, b.getBoundingClientRect().toJSON()]));
+    }
+    await tela(390, 844);
+    ok("no celular o menu fica embaixo e não cobre o planner", caixa(".abas").top > 700 && caixa(".container").bottom <= caixa(".abas").top + 1, [caixa(".abas").top, caixa(".container").bottom]);
+    ok("no celular as abas têm nome", caixa("[data-aba=pomodoro] .nome").width > 30);
+
+    await tela(1366, 768);
+    E("tema-alternar").click();
+    ok("o nome do botão acompanha o tema", D.documentElement.dataset.tema === "escuro" && aparece("#tema-alternar .nome .sol") && !aparece("#tema-alternar .nome .lua"));
+});
+</script>
+</body>
+</html>

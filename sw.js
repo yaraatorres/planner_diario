@@ -1,7 +1,7 @@
 /* Faz o planner abrir sem internet.
    Com internet, os arquivos vêm sempre do site, para uma versão nova aparecer na hora;
    a cópia guardada só é usada quando a rede falha. As atividades não passam por aqui. */
-const CACHE = "planner-v9";
+const CACHE = "planner-v10";
 const ARQUIVOS = ["./", "style.css", "config.js", "conta.js", "sincronia.js", "script.js", "sons.js", "manifest.webmanifest", "icones/icone.svg", "icones/icone-original.svg", "icones/icone-escuro.svg", "icones/icone-192.png"];
 const FONTES = ["https://fonts.googleapis.com", "https://fonts.gstatic.com"];
 

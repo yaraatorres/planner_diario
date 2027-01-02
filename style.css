@@ -21,7 +21,7 @@
     --texto-suave: #3D3D3D;
     --linha: #C99AA4;
     --moldura: #2F3D2C;
-    --aba-ativa: #FEFAF3;
+    --aba-ativa: #FFCED8;
     --aberto: #FFF3EF;
 
     /* o que muda entre o modo claro e o escuro */
@@ -46,10 +46,11 @@
     --cortina: rgba(47, 61, 44, 0.45);
     --sombra: rgba(47, 61, 44, 0.1);
     --sombra-forte: rgba(47, 61, 44, 0.28);
-    /* logo: fita, ponta e letras */
+    /* logo: fita, ponta, letras e o MP da versão curta */
     --logo-fita: #2F3D2C;
     --logo-ponta: #F59DAF;
     --logo-letra: #FEFAF3;
+    --logo-mp: #2F3D2C;
     --ponto-dia: #F08FA3;
     --ponto-noite: #7FA177;
     --anel-pausa: #7FA177;
@@ -77,7 +78,7 @@
     --borda: 1.5px solid var(--moldura);
 }
 
-/* Paleta original (a primeira versão do planner): escolhida no botão de paleta do cabeçalho.
+/* Paleta original (a primeira versão do planner): escolhida no botão de paleta do menu.
    Vem antes do modo escuro, que tem as próprias cores e vale sobre as duas. */
 [data-paleta="original"] {
     --fundo: #F0DDE6;
@@ -94,7 +95,7 @@
     --texto-suave: #5D5165;
     --linha: #A797B4;
     --moldura: #261D2E;
-    --aba-ativa: #FFFFFF;
+    --aba-ativa: #F3C4B2;
     --aberto: #F6F0F9;
 
     color-scheme: light;
@@ -107,6 +108,7 @@
     --logo-fita: #261D2E;
     --logo-ponta: #E99C7E;
     --logo-letra: #FFFFFF;
+    --logo-mp: #261D2E;
     --ponto-dia: #DB8F74;
     --ponto-noite: #9B7BC4;
     --som: #DDD0E8;
@@ -157,7 +159,7 @@
     --texto-suave: #AEBAC4;
     --linha: #5C6B79;
     --moldura: #56646F;
-    --aba-ativa: #33404B;
+    --aba-ativa: #435A6E;
     --aberto: #303B45;
 
     color-scheme: dark;
@@ -179,6 +181,7 @@
     --logo-fita: #C6D3DE;
     --logo-ponta: #D3B09F;
     --logo-letra: #18202A;
+    --logo-mp: #18202A;
     --ponto-dia: #CDA798;
     --ponto-noite: #86A5C0;
     --som: #435A6E;
@@ -208,7 +211,6 @@ body {
     overflow: hidden;
     position: relative;
     display: flex;
-    flex-direction: column;
     background: var(--fundo);
     color: var(--texto);
     font-family: "Nunito Sans", "Segoe UI", sans-serif;
@@ -244,27 +246,43 @@ textarea { resize: vertical; }
 .rolavel::-webkit-scrollbar { display: none; }
 .rolavel.tem-mais { -webkit-mask-image: linear-gradient(#000 calc(100% - 2.25rem), transparent); mask-image: linear-gradient(#000 calc(100% - 2.25rem), transparent); }
 
-/* ===== Cabeçalho ===== */
-.cabecalho { flex: none; height: 4rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem 1.5rem; --lado: 2.5rem; padding: 0 var(--lado); }
-.cabecalho h1 { font-size: 1.1875rem; font-weight: 700; white-space: nowrap; }
-/* a fita sai da borda da página; a altura acompanha o tamanho do título em cada tela */
-.logo { margin-left: calc(-1 * var(--lado)); }
-.logo svg { display: block; height: 1.7em; width: auto; }
+/* ===== Menu: barra na lateral esquerda; no celular, embaixo ===== */
+:root { --barra: 15.25rem; }
+[data-menu="recolhido"] { --barra: 5rem; }
+.barra { flex: none; width: var(--barra); padding: 1.75rem 1rem 1.25rem; display: flex; flex-direction: column; background: var(--papel); }
+/* a fita sai da borda da página */
+.logo { flex: none; margin: 0 0 2.25rem -1rem; }
+.logo svg { display: block; height: 2.125rem; width: auto; }
 .logo-fita { fill: var(--logo-fita); }
 .logo-ponta { fill: var(--logo-ponta); }
 .logo-letra { fill: var(--logo-letra); }
+.logo-mp { fill: var(--logo-mp); }
 .logo path { transition: fill 0.2s; }
-.menu, .abas, .icones { display: flex; align-items: center; gap: 0.25rem; }
-.botao-aba { min-height: 2.5rem; padding: 0 1rem; border: 0; border-radius: 0.625rem; background: transparent; white-space: nowrap; }
-.botao-aba:hover { text-decoration: underline; text-underline-offset: 0.25em; }
-.botao-aba.ativo { background: var(--aba-ativa); font-weight: 600; text-decoration: none; }
-@media (min-width: 1161px) and (min-height: 521px) {
-    .cabecalho { display: grid; grid-template-columns: 1fr auto 1fr; }
-    .menu { display: contents; }
-    .icones { justify-self: end; margin-right: -0.5rem; }
+.abas, .ajustes { display: flex; flex-direction: column; gap: 0.25rem; }
+.ajustes { margin-top: auto; }
+/* todos os botões do menu são iguais: mesmo tamanho, mesmo traço */
+.item { position: relative; min-height: 3rem; padding: 0 0.875rem; display: flex; align-items: center; gap: 0.75rem; border: 0; border-radius: 0.875rem; background: transparent; color: var(--texto); text-decoration: none; white-space: nowrap; }
+.item:hover { background: var(--celula); }
+.item.ativo { background: var(--aba-ativa); font-weight: 700; }
+.item svg { width: 1.5rem; height: 1.5rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.item .tintas { stroke-width: 2.6; }
+#menu-alternar { margin-top: 1.0625rem; }
+#menu-alternar::before { content: ""; position: absolute; inset: -0.5625rem 0 auto; border-top: 1px solid var(--linha); }
+/* recolhido: só os ícones; os nomes continuam para quem usa leitor de tela */
+[data-menu="recolhido"] .item { justify-content: center; padding: 0; }
+[data-menu="recolhido"] .nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-menu="recolhido"] #menu-alternar svg { transform: scaleX(-1); }
+.logo .logo-curta, [data-menu="recolhido"] .logo .logo-inteira { display: none; }
+[data-menu="recolhido"] .logo .logo-curta { display: block; }
+/* em tela média, o menu aberto passa por cima do planner em vez de apertar */
+@media (min-width: 761px) and (max-width: 1200px) and (min-height: 521px) {
+    .barra { position: absolute; inset: 0 auto 0 0; z-index: 940; }
+    .container { margin-left: 5rem; }
+    [data-menu="aberto"] .barra { box-shadow: 0 0 3rem var(--sombra-forte); }
 }
 
-.container { flex: 1; min-height: 0; }
+/* o tamanho do planner é medido aqui, já sem o menu */
+.container { flex: 1; min-width: 0; min-height: 0; padding-top: 1.25rem; container: pagina / inline-size; }
 .aba { height: 100%; }
 
 /* ===== Partes comuns ===== */
@@ -483,39 +501,27 @@ label { font-weight: 500; }
 .confirmar.repete .confirmar-botoes { grid-template-columns: 1fr; }
 .confirmar button { min-height: 3rem; }
 /* ===== Mini relógio arrastável ===== */
-.mini { position: fixed; left: 13.75rem; top: 0.8125rem; z-index: 900; display: flex; align-items: center; gap: 0.25rem; padding: 0 2px 0 0.75rem; border-radius: 0.875rem; background: var(--botao); color: var(--botao-sobre); box-shadow: inset 0 0 0 1.5px var(--botao-borda); cursor: grab; touch-action: none; user-select: none; }
+.mini { position: fixed; right: 2.5rem; top: 1.25rem; z-index: 900; display: flex; align-items: center; gap: 0.25rem; padding: 0 2px 0 0.75rem; border-radius: 0.875rem; background: var(--botao); color: var(--botao-sobre); box-shadow: inset 0 0 0 1.5px var(--botao-borda); cursor: grab; touch-action: none; user-select: none; }
 .mini button { min-height: 2.375rem; border: 0; background: transparent; font-weight: 600; }
 #mini-tempo { padding: 0 0.25rem; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
 #mini-play { width: 2.375rem; padding: 0; border-radius: 50%; }
 
 /* ===== Claro ou escuro ===== */
-#tema-alternar { width: 2.75rem; height: 2.75rem; flex: none; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; transition: transform 0.2s; }
-#tema-alternar:hover { transform: rotate(-8deg) scale(1.06); }
-#tema-alternar svg { width: 2rem; height: 2rem; fill: var(--acento); stroke: var(--ameixa); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 [data-tema="escuro"] .lua, :root:not([data-tema="escuro"]) .sol { display: none; }
-#paleta-alternar, #conta-abrir { width: 2.75rem; height: 2.75rem; flex: none; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; transition: transform 0.2s; }
-#paleta-alternar:hover, #conta-abrir:hover { transform: rotate(-8deg) scale(1.06); }
-#paleta-alternar svg, #conta-abrir svg { width: 2rem; height: 2rem; fill: var(--acento); stroke: var(--ameixa); stroke-width: 2.6; stroke-linejoin: round; }
-#conta-abrir { position: relative; }
 /* ponto na conta: cheio quando está tudo salvo, vazado quando falta enviar */
-#conta-abrir[data-estado]::after { content: ""; position: absolute; left: calc(50% + 0.5rem); top: calc(50% + 0.375rem); width: 0.5rem; height: 0.5rem; border: 1.5px solid var(--ameixa); border-radius: 50%; background: var(--ameixa); box-shadow: 0 0 0 2px var(--papel); }
+#conta-abrir[data-estado]::after { content: ""; position: absolute; left: 1.9375rem; top: calc(50% + 0.25rem); width: 0.5rem; height: 0.5rem; border: 1.5px solid var(--ameixa); border-radius: 50%; background: var(--ameixa); box-shadow: 0 0 0 2px var(--papel); }
 #conta-abrir[data-estado="pendente"]::after { background: var(--papel); }
-#paleta-alternar circle { fill: var(--ameixa); stroke: none; }
+[data-menu="recolhido"] #conta-abrir::after { left: calc(50% + 0.3125rem); }
 /* o modo escuro tem cores próprias, então não há paleta para escolher */
 [data-tema="escuro"] #paleta-alternar { display: none; }
 
 /* ===== Música e sons ===== */
-#musica-abrir { position: relative; width: 3.125rem; height: 2.625rem; margin-left: 0.375rem; padding: 0; border: 0; border-radius: 1rem; background: transparent; transition: transform 0.2s; }
-#musica-abrir:hover { transform: rotate(-4deg) scale(1.06); }
-#musica-abrir svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.fone-traco { fill: none; stroke: var(--ameixa); stroke-width: 5; stroke-linecap: round; }
-.fone-lado { fill: var(--acento); stroke: var(--ameixa); stroke-width: 2.5; }
-.fone-nota { fill: none; stroke: var(--ameixa); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
-.fone-nota circle { fill: var(--ameixa); stroke: none; }
-.tocando .fone-nota { opacity: 1; animation: nota 1.8s ease-in-out infinite; }
-@keyframes nota { 50% { transform: translateY(-4px); } }
+/* a notinha no fone aparece com algum som ligado */
+.nota { opacity: 0; }
+.tocando .nota { opacity: 1; animation: nota 1.8s ease-in-out infinite; }
+@keyframes nota { 50% { transform: translateY(-1.5px); } }
 
-.musica { position: fixed; right: 2.5rem; top: 4.25rem; z-index: 950; width: 17.75rem; max-width: calc(100vw - 1rem); max-height: calc(100dvh - 4.75rem); overflow-y: auto; scrollbar-width: none; padding: 0.875rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.musica { position: fixed; left: calc(var(--barra) + 0.75rem); bottom: 1.25rem; z-index: 950; width: 17.75rem; max-width: calc(100vw - 1rem); max-height: calc(100dvh - 2.5rem); overflow-y: auto; scrollbar-width: none; padding: 0.875rem; display: flex; flex-direction: column; gap: 0.75rem; }
 .musica-topo { display: flex; align-items: center; gap: 0.625rem; }
 .musica-topo div { flex: 1; min-width: 0; }
 .musica h2 { font-size: 1.25rem; }
@@ -543,9 +549,11 @@ footer { display: none; }
 
 /* ===== Notebook com pouca altura ===== */
 @media (max-height: 760px) {
-    .cabecalho { height: 3.375rem; }
-    .mini { top: 0.5rem; }
-    .musica { top: 3.5rem; max-height: calc(100dvh - 4rem); }
+    .barra { padding-top: 1.125rem; padding-bottom: 0.75rem; }
+    .logo { margin-bottom: 1.25rem; }
+    .item { min-height: 2.75rem; }
+    .container { padding-top: 0.75rem; }
+    .mini { top: 0.75rem; }
     .titulo-grande { font-size: 3.375rem; }
     .topo-mes { padding-bottom: 0.625rem; display: flex; align-items: baseline; gap: 1.25rem; }
     .painel-calendario { padding: 0.5rem 1.125rem 0.75rem; }
@@ -561,11 +569,8 @@ footer { display: none; }
 }
 
 /* ===== Tablet deitado ===== */
-@media (max-width: 1160px) {
-    .cabecalho { --lado: 1.25rem; }
-    .mini { left: 12rem; }
-    .musica { right: 1.25rem; }
-    #aba-calendario::before { left: 0; right: 0; border-radius: 0; }
+@container pagina (max-width: 76.5rem) {
+    #aba-calendario::before { display: none; }
     .moldura { width: calc(100% - 2.5rem); grid-template-columns: minmax(0, 1fr) 19.5rem; }
     .painel-calendario, .painel-lateral { padding-left: 0.875rem; padding-right: 0.875rem; }
     #aba-dia { padding-left: 1.25rem; padding-right: 1.25rem; }
@@ -582,8 +587,11 @@ footer { display: none; }
     .objetos button { flex: 1; }
 }
 
+@container pagina (max-width: 68rem) { .etiqueta-semana { padding-inline: 0.25rem; font-size: 0.875rem; } }
+
 /* ===== Telas estreitas: calendário em cima, dia embaixo ===== */
-@media (max-width: 960px) {
+@media (max-width: 1040px), (max-height: 520px) {
+    .mini { right: 1.25rem; }
     .titulo-grande { font-size: min(3.75rem, 8.5vw); }
     .topo-mes { display: block; padding-bottom: 0.75rem; }
     .topo-mes .texto-resumo { font-size: 1rem; }
@@ -612,25 +620,32 @@ footer { display: none; }
     #aba-pomodoro { grid-template: minmax(0, 1fr) minmax(0, 0.85fr) / minmax(0, 1fr) minmax(0, 0.8fr); padding-bottom: 1.25rem; }
     .pomo-lateral { grid-column: 1 / -1; }
 }
-@media (min-width: 961px) { .coluna-titulo .curto { display: none; } }
-/* abre espaço para o mini relógio no topo */
-@media (max-width: 860px) and (min-height: 521px) { .botao-aba .extra { display: none; } }
-@media (min-width: 701px) and (max-width: 860px) and (min-height: 521px) {
-    .botao-aba { padding: 0 0.625rem; }
-    .icones { gap: 0; }
-    .icones :is(#tema-alternar, #paleta-alternar, #conta-abrir) { width: 2.25rem; }
-    .icones #musica-abrir { width: 2.75rem; margin: 0 0.25rem 0 0; }
-    .mini { left: 1.25rem; }
-    body:has(#mini:not([hidden])) .cabecalho h1 { visibility: hidden; }
-}
+@media (min-width: 1041px) and (min-height: 521px) { .coluna-titulo .curto { display: none; } }
+/* título mais curto, para o mini relógio caber ao lado */
+@media (max-width: 880px) { .so-largo { display: none; } }
 
 /* ===== Celular ===== */
-@media (max-width: 700px) {
-    .cabecalho { height: auto; flex-direction: column; align-items: stretch; gap: 0; --lado: 0.75rem; padding: 0.375rem var(--lado); }
-    .cabecalho h1 { min-height: 2.25rem; }
-    .menu { justify-content: space-between; }
-    .abas { gap: 0; margin-left: -0.25rem; }
-    .botao-aba { min-height: 2.625rem; padding: 0 0.6875rem; }
+@media (max-width: 760px) {
+    /* a logo fica em cima e os botões descem para perto do polegar */
+    body { flex-direction: column; }
+    .barra { display: contents; }
+    .logo { margin: 0.5rem 0 0.25rem; }
+    .logo svg { height: 1.875rem; }
+    :root .logo .logo-inteira { display: block; }
+    :root .logo .logo-curta, #menu-alternar { display: none; }
+    .abas, .ajustes { position: fixed; bottom: 0; z-index: 800; height: 3.75rem; margin: 0; flex-direction: row; align-items: center; gap: 0; background: var(--papel); border-top: 1px solid var(--linha); }
+    .abas { left: 0; width: 56%; padding-left: 0.25rem; }
+    .ajustes { right: 0; width: 44%; padding-right: 0.25rem; }
+    .item, [data-menu="recolhido"] .item { flex: 1 1 0; min-width: 0; min-height: 3.25rem; padding: 0; flex-direction: column; justify-content: center; gap: 0.125rem; }
+    .item:hover { background: transparent; }
+    .item.ativo { background: var(--aba-ativa); }
+    .abas .nome, [data-menu="recolhido"] .abas .nome { position: static; width: auto; height: auto; clip-path: none; font-size: 0.75rem; line-height: 1.1; }
+    .abas .extra { display: none; }
+    .ajustes .nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    #conta-abrir::after, [data-menu="recolhido"] #conta-abrir::after { left: calc(50% + 0.3125rem); }
+    .container { margin: 0 0 3.75rem; padding-top: 0; }
+    #erro-salvar { bottom: 4.5rem; }
+    #aba-calendario::before { display: block; left: 0; right: 0; border-radius: 0; }
     .topo-mes { padding: 0.125rem 0 0.5rem; }
     .titulo-grande { font-size: min(2.25rem, 8.8vw); }
     .topo-mes .texto-resumo { margin-top: 2px; font-size: 0.9375rem; }
@@ -661,29 +676,20 @@ footer { display: none; }
     .pomo-tempos fieldset { font-size: 0.8125rem; }
     .pomo-tempos input { width: 2.25rem; }
 
-    .mini { left: auto; right: 6rem; top: 0.5rem; }
-    #conta-abrir { position: absolute; right: 3.375rem; top: 0.25rem; width: 2.5rem; height: 2.5rem; }
+    .mini { right: 0.75rem; top: 0.375rem; }
     .mini button { min-height: 2rem; }
     #mini-play { width: 2rem; }
-    #tema-alternar { position: absolute; right: 0.625rem; top: 0.25rem; height: 2.5rem; }
-    #musica-abrir { width: 2.75rem; margin: 0; }
-    #paleta-alternar { width: 1.875rem; height: 2.5rem; }
-    #paleta-alternar svg { width: 1.75rem; }
-    .musica { top: 5.75rem; right: 0.5rem; max-height: calc(100dvh - 6.25rem); }
+    .musica { left: auto; right: 0.5rem; bottom: 4.25rem; max-height: calc(100dvh - 4.75rem); }
 }
-/* com o mini relógio no alto, não sobra espaço para o título */
-@media (max-width: 430px) and (min-height: 521px) { body:has(#mini:not([hidden])) .cabecalho h1 { visibility: hidden; } }
-@media (max-width: 430px) { .botao-aba { padding: 0 0.5rem; } .botao-aba .extra { display: none; } }
 @media (max-width: 380px) {
-    .botao-aba { padding: 0 0.4375rem; font-size: 0.875rem; }
+    .abas .nome, [data-menu="recolhido"] .abas .nome { font-size: 0.6875rem; }
     #mes-calendario { font-size: 1.125rem; }
     #semana-titulo { font-size: 1.375rem; }
-    .cabecalho h1 { font-size: 1rem; }
     .mini { padding-left: 0.5rem; gap: 0; }
     .mini > span { display: none; }
     #mini-tempo { font-size: 1rem; }
 }
-@media (max-width: 700px) and (max-height: 660px) {
+@media (max-width: 760px) and (max-height: 660px) {
     .moldura { grid-template-rows: minmax(0, 0.9fr) minmax(0, 1fr); }
     .topo-mes { padding-bottom: 0.25rem; }
     .topo-mes .texto-resumo, .faixa .texto-resumo { display: none; }
@@ -696,8 +702,22 @@ footer { display: none; }
 
 /* ===== Celular deitado ===== */
 @media (max-height: 520px) and (min-width: 560px) {
-    .cabecalho { height: 2.75rem; flex-direction: row; align-items: center; --lado: 0.875rem; padding: 0 var(--lado); }
-    .cabecalho h1 { font-size: 1.0625rem; }
+    /* pouca altura: uma coluna fina só com os ícones */
+    :root { --barra: 3.5rem; }
+    body { flex-direction: row; }
+    .barra { display: flex; width: var(--barra); padding: 0.375rem; }
+    .logo { margin: 0 0 0.25rem -0.375rem; }
+    .logo svg { height: 1.5rem; }
+    :root .logo .logo-inteira { display: none; }
+    :root .logo .logo-curta { display: block; }
+    .abas, .ajustes { position: static; width: auto; height: auto; padding: 0; flex: 3 1 0; min-height: 0; flex-direction: column; align-items: stretch; gap: 0; background: none; border: 0; }
+    .ajustes { flex-grow: 4; }
+    .item, [data-menu="recolhido"] .item, [data-menu="aberto"] .item { flex: 1 1 0; min-height: 0; max-height: 2.75rem; padding: 0; justify-content: center; }
+    .item .nome, [data-menu="recolhido"] .abas .nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    #menu-alternar { display: none; }
+    #conta-abrir::after { left: calc(50% + 0.3125rem); }
+    .container { margin: 0; padding-top: 0.375rem; }
+    #erro-salvar { bottom: 1rem; }
     .topo-mes, .lateral-topo { display: none; }
     .moldura { width: calc(100% - 1rem); grid-template: minmax(0, 1fr) / minmax(0, 1fr) 18.75rem; border-width: 0.375rem 0.375rem 0; border-radius: 1.125rem 1.125rem 0 0; }
     .painel-calendario { padding: 0.125rem 0.5rem 0.375rem; gap: 2px; }
@@ -733,35 +753,33 @@ footer { display: none; }
     .pomo-tempos { margin-top: 0; justify-content: flex-start; gap: 0.25rem 0.5rem; }
     .pomo-tempos input { width: 2.125rem; min-height: 2.25rem; }
     .pomo-botoes .principal { min-width: 6rem; }
-    .mini { top: auto; left: auto; bottom: 0.5rem; right: 0.5rem; }
-    #musica-abrir, #tema-alternar, #paleta-alternar, #conta-abrir { height: 2.5rem; }
-    #tema-alternar { position: static; }
-    #conta-abrir { position: relative; right: auto; top: auto; }
-    .musica { top: 3rem; right: 0.5rem; width: 33rem; max-height: calc(100dvh - 3.5rem); }
+    .mini { top: auto; left: auto; bottom: 7.5rem; right: 0.875rem; }
+    .musica { left: calc(var(--barra) + 0.5rem); right: auto; bottom: 0.5rem; width: 33rem; max-width: calc(100vw - var(--barra) - 1rem); max-height: calc(100dvh - 1rem); }
     .musica-sons { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 }
-@media (max-height: 520px) and (min-width: 560px) and (max-width: 960px) {
+@media (max-height: 520px) and (min-width: 560px) {
     .coluna-titulo { min-height: 2.5rem; display: flex; justify-content: center; align-items: center; gap: 0.25rem; }
     .coluna-titulo strong, .hoje .coluna-titulo strong { margin: 0; }
 }
 
 @media (max-height: 520px) and (min-width: 560px) and (max-width: 760px) {
-    .botao-aba .extra { display: none; }
-    .botao-aba { padding: 0 0.5rem; }
-    .cabecalho { gap: 0.5rem; }
-    .icones { gap: 0; }
-    #tema-alternar, #paleta-alternar, #conta-abrir { width: 2rem; }
+    .moldura { grid-template-columns: minmax(0, 1fr) 16.5rem; }
+    #mes-calendario { font-size: 1.0625rem; white-space: nowrap; }
+    .nomes-semana span { font-size: 0; }
+    .painel-calendario .setas { gap: 0.25rem; }
+    #aba-dia { grid-template-columns: minmax(0, 1fr) 14.5rem; }
+    #semana-titulo { font-size: 1.125rem; white-space: nowrap; }
+    .coluna-titulo { flex-direction: column; gap: 0; font-size: 0.6875rem; line-height: 1.1; }
+    .coluna-titulo strong, .hoje .coluna-titulo strong { width: 1.375rem; height: 1.375rem; font-size: 1rem; }
+    .aberta .coluna-conteudo { padding: 0.5rem 0.625rem; }
+    .faixa .form-rapido :is(select, input[type="time"]) { padding-inline: 0.375rem 0.125rem; }
+    .painel-calendario .setas button { min-width: 2.375rem; }
+    .painel-lateral .form-rapido :is(select, input[type="time"]) { padding-inline: 0.375rem 0.125rem; }
     #aba-pomodoro { grid-template-columns: minmax(0, 20.5rem) minmax(0, 1fr) 14rem; }
     .objetos button { padding: 0 0.5rem; }
 }
 
-@media (max-height: 520px) and (min-width: 560px) and (max-width: 639px) {
-    .cabecalho h1 { font-size: 0.9375rem; }
-    .icones :is(#tema-alternar, #paleta-alternar, #conta-abrir) { width: 1.75rem; }
-    .icones svg { max-width: 100%; }
-    #musica-abrir { width: 2.25rem; }
-}
 @media (prefers-reduced-motion: reduce) {
-    .rodando .chama g, .tocando .fone-nota { animation: none; }
+    .rodando .chama g, .tocando .nota { animation: none; }
     .anel, .cera { transition: none; }
 }

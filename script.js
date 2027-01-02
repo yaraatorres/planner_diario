@@ -510,7 +510,7 @@ function porHorario(a, b) {
 }
 
 const MAXIMO_POR_DIA = 2;
-const telaEstreita = window.matchMedia("(max-width: 960px), (max-height: 520px)");
+const telaEstreita = window.matchMedia("(max-width: 1040px), (max-height: 520px)");
 
 function atualizarCalendario() {
     calendarioMes.innerHTML = "";
@@ -1244,7 +1244,6 @@ function escolherTema(tema) {
     document.documentElement.dataset.tema = tema;
     // cor da barra do navegador ou da janela do aplicativo
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", escuro ? "#161B20" : "#FFCED8");
-    $("tema-alternar").setAttribute("aria-pressed", escuro);
     $("tema-alternar").title = escuro ? "Mudar para o modo claro" : "Mudar para o modo escuro";
     atualizarIcone();
     try { localStorage.setItem("myDailyPlanner_tema", tema); } catch {}
@@ -1258,13 +1257,40 @@ function escolherPaleta(paleta) {
     document.documentElement.dataset.paleta = paleta;
     const texto = paleta === "original" ? "Mudar para a paleta verde" : "Mudar para a paleta original";
     $("paleta-alternar").title = texto;
-    $("paleta-alternar").setAttribute("aria-label", texto);
     atualizarIcone();
     try { localStorage.setItem("myDailyPlanner_paleta", paleta); } catch {}
     Sincronia.agendar();
 }
 $("paleta-alternar").addEventListener("click", () => escolherPaleta(document.documentElement.dataset.paleta === "original" ? "verde" : "original"));
 escolherPaleta(document.documentElement.dataset.paleta || "verde");
+
+/* ===== Menu aberto ou só com os ícones ===== */
+// em tela larga a escolha fica guardada neste aparelho; em tela média o menu abre por cima e fecha sozinho
+const telaLarga = window.matchMedia("(min-width: 1201px)");
+function mostrarMenu(aberto) {
+    document.documentElement.dataset.menu = aberto ? "aberto" : "recolhido";
+    const botao = $("menu-alternar");
+    botao.title = botao.querySelector(".nome").textContent = aberto ? "Recolher menu" : "Abrir menu";
+    botao.setAttribute("aria-expanded", aberto);
+    avisarRolagem();
+    atualizarMini();
+}
+function menuDaTela() {
+    let escolha = null;
+    try { escolha = localStorage.getItem("meiaPagina_menu"); } catch {}
+    mostrarMenu(telaLarga.matches && escolha !== "recolhido");
+}
+const menuPorCima = () => !telaLarga.matches && document.documentElement.dataset.menu === "aberto";
+$("menu-alternar").addEventListener("click", () => {
+    const aberto = document.documentElement.dataset.menu === "recolhido";
+    mostrarMenu(aberto);
+    if (telaLarga.matches) try { localStorage.setItem("meiaPagina_menu", aberto ? "aberto" : "recolhido"); } catch {}
+});
+document.querySelectorAll("[data-aba]").forEach(botao => botao.addEventListener("click", () => { if (menuPorCima()) mostrarMenu(false); }));
+document.addEventListener("pointerdown", e => { if (menuPorCima() && !e.target.closest(".barra, .musica")) mostrarMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && menuPorCima()) mostrarMenu(false); });
+telaLarga.addEventListener("change", menuDaTela);
+menuDaTela();
 
 /* ===== Estilo do relógio: fofo ou vela ===== */
 function escolherEstilo(estilo) {

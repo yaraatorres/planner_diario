@@ -2,7 +2,12 @@
 html:has(.pagina-conta) { height: auto; }
 .pagina-conta { height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible; }
 .pagina-conta::before { position: fixed; }
-.pagina-conta .cabecalho { display: flex; flex-direction: row; align-items: center; justify-content: space-between; height: 4rem; }
+.pagina-conta { flex-direction: column; }
+.cabecalho { --lado: 2.5rem; flex: none; height: 4rem; padding: 0 var(--lado); display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+.cabecalho .logo { margin: 0 0 0 calc(-1 * var(--lado)); }
+.cabecalho .logo svg { display: block; height: 2rem; }
+@media (max-width: 1160px) { .cabecalho { --lado: 1.25rem; } }
+@media (max-width: 760px) { .cabecalho { --lado: 0.75rem; } }
 .pagina-conta a { color: inherit; }
 .voltar { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
 .centro { flex: 1; display: grid; place-items: center; padding: 1rem 1rem 3rem; }
