@@ -12,6 +12,9 @@ html:has(.pagina-conta) { height: auto; }
 .cartao h2 { margin-bottom: 0.25rem; }
 .cartao p { overflow-wrap: anywhere; }
 .cartao button:disabled { opacity: 0.6; cursor: default; }
+.caixinha { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; cursor: pointer; }
+.caixinha input { flex: none; width: 1.25rem; height: 1.25rem; min-height: 0; margin: 0; padding: 0; accent-color: var(--ameixa); }
+.dica-caixinha { color: var(--texto-suave); font-size: 0.875rem; }
 #codigo { text-align: center; font-size: 1.5rem; font-weight: 600; letter-spacing: 0.25em; }
 #excluir-confirma { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--linha); }
 .linha-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.75rem; }

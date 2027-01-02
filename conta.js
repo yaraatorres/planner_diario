@@ -9,14 +9,18 @@ const Conta = (() => {
     function sessao() {
         try { return JSON.parse(localStorage.getItem(CHAVE_SESSAO)); } catch { return null; }
     }
-    function guardar(dados) {
+    function guardar(dados, temporaria = Boolean(sessao()?.temporaria)) {
         const nova = {
+            temporaria,
             acesso: dados.access_token, renovar: dados.refresh_token,
             vence: Date.now() + dados.expires_in * 1000, email: dados.user?.email || ""
         };
         localStorage.setItem(CHAVE_SESSAO, JSON.stringify(nova));
         return nova;
     }
+    // sem "continuar conectado", a conta vale enquanto este cookie existir: o navegador o apaga ao fechar
+    const abrirNavegador = () => { document.cookie = "meiaPagina_aberto=1; path=/; SameSite=Lax"; };
+    const fechouNavegador = () => Boolean(sessao()?.temporaria) && !/(^|; )meiaPagina_aberto=1/.test(document.cookie);
     const esquecer = () => localStorage.removeItem(CHAVE_SESSAO);
 
     async function pedir(caminho, corpo, acesso) {
@@ -54,8 +58,10 @@ const Conta = (() => {
 
     const chamar = async (funcao, dados = {}) => pedir(`/rest/v1/rpc/${funcao}`, dados, await acesso());
     const pedirCodigo = email => pedir("/auth/v1/otp", { email, create_user: true });
-    async function entrar(email, token) {
-        guardar(await pedir("/auth/v1/verify", { type: "email", email, token }));
+    async function entrar(email, token, continuar = true) {
+        const dados = await pedir("/auth/v1/verify", { type: "email", email, token });
+        if (!continuar) abrirNavegador();
+        guardar(dados, !continuar);
         registrar("entrou");
     }
     async function sair() {
@@ -75,5 +81,5 @@ const Conta = (() => {
         } catch {}
     }
 
-    return { ligada, sessao, pedirCodigo, entrar, sair, chamar, registrar };
+    return { ligada, sessao, pedir, esquecer, fechouNavegador, pedirCodigo, entrar, sair, chamar, registrar };
 })();

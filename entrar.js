@@ -49,10 +49,11 @@ $("form-email").addEventListener("submit", evento => {
 $("form-codigo").addEventListener("submit", evento => {
     evento.preventDefault();
     tentar($("form-codigo").querySelector("[type=submit]"), async () => {
-        await Conta.entrar(email, $("codigo").value.replace(/\D/g, ""));
+        await Conta.entrar(email, $("codigo").value.replace(/\D/g, ""), $("continuar").checked);
         await mostrarLogado();
     });
 });
+$("continuar").addEventListener("change", () => { $("continuar-dica").hidden = $("continuar").checked; });
 $("reenviar").addEventListener("click", () => tentar($("reenviar"), async () => {
     await Conta.pedirCodigo(email);
     avisar("Enviamos outro código. Use o mais recente.");

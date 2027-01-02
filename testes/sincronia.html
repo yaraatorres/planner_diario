@@ -154,6 +154,48 @@ testar(async () => {
     await abrirConta();
     ok("quem administra não vê o botão", E("excluir").hidden && !E("abrir-painel").hidden);
 
+    // continuar conectado
+    const fecharNavegador = async () => { await fecharPlanner(); document.cookie = "meiaPagina_aberto=; path=/; max-age=0"; };
+    const entrarPela = async (email, continuar) => {
+        W = await carregarQuadro("principal", `/entrar.html?${Math.random()}`);
+        D = W.document;
+        if (!continuar) E("continuar").click();
+        E("email").value = email;
+        E("email").form.querySelector("[type=submit]").click();
+        await ate(() => !E("form-codigo").hidden);
+        E("codigo").value = "123456";
+        E("codigo").form.querySelector("[type=submit]").click();
+        await ate(() => !E("logado").hidden);
+        await esperar(300);
+        await recarregar();
+        await sincronizar();
+    };
+    await usar("casa");
+    await entrarPela("duda@teste.com", true);
+    adicionar("De casa");
+    await sincronizar();
+    await fecharNavegador();
+    await recarregar();
+    igual("marcada: continua conectado ao fechar o navegador", [nomes(), Boolean(W.eval("Conta").sessao())], [["De casa"], true]);
+
+    await usar("escola");
+    await entrarPela("duda@teste.com", false);
+    await recarregar();
+    igual("desmarcada: continua enquanto o navegador está aberto", nomes(), ["De casa"]);
+    adicionar("Última hora"); // fecha antes de dar tempo de enviar
+    await fecharNavegador();
+    await recarregar();
+    igual("ao fechar, sai e limpa o aparelho", [nomes(), localStorage.getItem("meiaPagina_sessao"), localStorage.getItem("meiaPagina_sincronia")], [[], null, null]);
+    await esperar(800);
+    await usar("casa");
+    igual("o que faltava enviar foi para a conta", nomes(), ["De casa", "Última hora"]);
+
+    await usar("escola");
+    await entrarPela("duda@teste.com", false);
+    await fecharNavegador();
+    W = await carregarQuadro("principal", `/admin.html?${Math.random()}`);
+    igual("vale também ao abrir outra página do site", [localStorage.getItem("myDailyPlanner"), localStorage.getItem("meiaPagina_sessao")], ["{}", null]);
+
     // formato antigo
     await usar("velho");
     await fecharPlanner();

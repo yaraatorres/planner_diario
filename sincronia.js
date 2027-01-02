@@ -228,5 +228,29 @@ const Sincronia = (() => {
         limparAqui();
     });
 
+    // não quis continuar conectado e o navegador foi fechado: limpa antes de o planner aparecer
+    async function enviarResto(sessao, guardada, aqui) {
+        let { acesso } = sessao;
+        if (sessao.vence - Date.now() < 60000) {
+            acesso = (await Conta.pedir("/auth/v1/token?grant_type=refresh_token", { refresh_token: sessao.renovar })).access_token;
+        }
+        // o que foi mudado logo antes de fechar pode não ter chegado à conta
+        if (guardada && aqui && !igual(aqui, guardada.base)) {
+            const resposta = await Conta.pedir("/rest/v1/rpc/planner_ler", { p_revisao: -1 }, acesso);
+            const junto = juntar(guardada.base, aqui, completo(resposta.dados));
+            if (resposta.dono === guardada.dono) await Conta.pedir("/rest/v1/rpc/planner_salvar", { p_dados: junto, p_revisao: resposta.revisao }, acesso);
+        }
+        await Conta.pedir("/auth/v1/logout?scope=local", {}, acesso);
+    }
+    if (Conta.ligada && Conta.fechouNavegador()) {
+        const sessao = Conta.sessao();
+        const guardada = lerBase();
+        let aqui = null;
+        try { aqui = lerAqui(); } catch {}
+        Conta.esquecer();
+        limparAqui();
+        enviarResto(sessao, guardada, aqui).catch(() => {});
+    }
+
     return { iniciar, agendar, sincronizar, sair, excluirConta, juntar: (b, a, c) => juntar(b && completo(b), completo(a), completo(c)) };
 })();
