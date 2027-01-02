@@ -247,37 +247,39 @@ textarea { resize: vertical; }
 .rolavel.tem-mais { -webkit-mask-image: linear-gradient(#000 calc(100% - 2.25rem), transparent); mask-image: linear-gradient(#000 calc(100% - 2.25rem), transparent); }
 
 /* ===== Menu: barra na lateral esquerda; no celular, embaixo ===== */
-:root { --barra: 15.25rem; }
-[data-menu="recolhido"] { --barra: 5rem; }
-.barra { flex: none; width: var(--barra); padding: 1.75rem 1rem 1.25rem; display: flex; flex-direction: column; background: var(--papel); }
+:root { --barra: 12.5rem; }
+[data-menu="recolhido"] { --barra: 3.75rem; }
+.barra { flex: none; width: var(--barra); padding: 1.5rem 0.5rem 1rem; display: flex; flex-direction: column; background: var(--papel); }
 /* a fita sai da borda da página */
-.logo { flex: none; margin: 0 0 2.25rem -1rem; }
-.logo svg { display: block; height: 2.125rem; width: auto; }
+.logo { flex: none; margin: 0 0 1.75rem -0.5rem; }
+.logo svg { display: block; height: 1.875rem; width: auto; }
+[data-menu="recolhido"] .logo svg { height: 1.625rem; }
+/* a logo é o botão que recolhe e abre o menu; a folga em volta facilita o toque */
+#menu-alternar { display: block; margin: -0.5625rem 0; padding: 0.5625rem 0; border: 0; border-radius: 0 0.5rem 0.5rem 0; background: transparent; transform-origin: left; transition: transform 0.2s; }
+#menu-alternar:not(:disabled):hover { transform: scale(1.06); }
+#menu-alternar:disabled { cursor: default; }
 .logo-fita { fill: var(--logo-fita); }
 .logo-ponta { fill: var(--logo-ponta); }
 .logo-letra { fill: var(--logo-letra); }
 .logo-mp { fill: var(--logo-mp); }
 .logo path { transition: fill 0.2s; }
-.abas, .ajustes { display: flex; flex-direction: column; gap: 0.25rem; }
+.abas, .ajustes { display: flex; flex-direction: column; gap: 0.125rem; }
 .ajustes { margin-top: auto; }
 /* todos os botões do menu são iguais: mesmo tamanho, mesmo traço */
-.item { position: relative; min-height: 3rem; padding: 0 0.875rem; display: flex; align-items: center; gap: 0.75rem; border: 0; border-radius: 0.875rem; background: transparent; color: var(--texto); text-decoration: none; white-space: nowrap; }
+.item { position: relative; min-height: 2.75rem; padding: 0 0.625rem; display: flex; align-items: center; gap: 0.625rem; border: 0; border-radius: 0.75rem; background: transparent; color: var(--texto); font-size: 0.9375rem; text-decoration: none; white-space: nowrap; }
 .item:hover { background: var(--celula); }
 .item.ativo { background: var(--aba-ativa); font-weight: 700; }
-.item svg { width: 1.5rem; height: 1.5rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.item svg { width: 1.375rem; height: 1.375rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .item .tintas { stroke-width: 2.6; }
-#menu-alternar { margin-top: 1.0625rem; }
-#menu-alternar::before { content: ""; position: absolute; inset: -0.5625rem 0 auto; border-top: 1px solid var(--linha); }
 /* recolhido: só os ícones; os nomes continuam para quem usa leitor de tela */
 [data-menu="recolhido"] .item { justify-content: center; padding: 0; }
 [data-menu="recolhido"] .nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-[data-menu="recolhido"] #menu-alternar svg { transform: scaleX(-1); }
 .logo .logo-curta, [data-menu="recolhido"] .logo .logo-inteira { display: none; }
 [data-menu="recolhido"] .logo .logo-curta { display: block; }
 /* em tela média, o menu aberto passa por cima do planner em vez de apertar */
 @media (min-width: 761px) and (max-width: 1200px) and (min-height: 521px) {
     .barra { position: absolute; inset: 0 auto 0 0; z-index: 940; }
-    .container { margin-left: 5rem; }
+    .container { margin-left: 3.75rem; }
     [data-menu="aberto"] .barra { box-shadow: 0 0 3rem var(--sombra-forte); }
 }
 
@@ -509,7 +511,7 @@ label { font-weight: 500; }
 /* ===== Claro ou escuro ===== */
 [data-tema="escuro"] .lua, :root:not([data-tema="escuro"]) .sol { display: none; }
 /* ponto na conta: cheio quando está tudo salvo, vazado quando falta enviar */
-#conta-abrir[data-estado]::after { content: ""; position: absolute; left: 1.9375rem; top: calc(50% + 0.25rem); width: 0.5rem; height: 0.5rem; border: 1.5px solid var(--ameixa); border-radius: 50%; background: var(--ameixa); box-shadow: 0 0 0 2px var(--papel); }
+#conta-abrir[data-estado]::after { content: ""; position: absolute; left: 1.5rem; top: calc(50% + 0.1875rem); width: 0.5rem; height: 0.5rem; border: 1.5px solid var(--ameixa); border-radius: 50%; background: var(--ameixa); box-shadow: 0 0 0 2px var(--papel); }
 #conta-abrir[data-estado="pendente"]::after { background: var(--papel); }
 [data-menu="recolhido"] #conta-abrir::after { left: calc(50% + 0.3125rem); }
 /* o modo escuro tem cores próprias, então não há paleta para escolher */
@@ -551,7 +553,6 @@ footer { display: none; }
 @media (max-height: 760px) {
     .barra { padding-top: 1.125rem; padding-bottom: 0.75rem; }
     .logo { margin-bottom: 1.25rem; }
-    .item { min-height: 2.75rem; }
     .container { padding-top: 0.75rem; }
     .mini { top: 0.75rem; }
     .titulo-grande { font-size: 3.375rem; }
@@ -630,9 +631,9 @@ footer { display: none; }
     body { flex-direction: column; }
     .barra { display: contents; }
     .logo { margin: 0.5rem 0 0.25rem; }
-    .logo svg { height: 1.875rem; }
+    :root .logo svg { height: 1.875rem; }
     :root .logo .logo-inteira { display: block; }
-    :root .logo .logo-curta, #menu-alternar { display: none; }
+    :root .logo .logo-curta { display: none; }
     .abas, .ajustes { position: fixed; bottom: 0; z-index: 800; height: 3.75rem; margin: 0; flex-direction: row; align-items: center; gap: 0; background: var(--papel); border-top: 1px solid var(--linha); }
     .abas { left: 0; width: 56%; padding-left: 0.25rem; }
     .ajustes { right: 0; width: 44%; padding-right: 0.25rem; }
@@ -707,14 +708,13 @@ footer { display: none; }
     body { flex-direction: row; }
     .barra { display: flex; width: var(--barra); padding: 0.375rem; }
     .logo { margin: 0 0 0.25rem -0.375rem; }
-    .logo svg { height: 1.5rem; }
+    :root .logo svg { height: 1.5rem; }
     :root .logo .logo-inteira { display: none; }
     :root .logo .logo-curta { display: block; }
     .abas, .ajustes { position: static; width: auto; height: auto; padding: 0; flex: 3 1 0; min-height: 0; flex-direction: column; align-items: stretch; gap: 0; background: none; border: 0; }
     .ajustes { flex-grow: 4; }
     .item, [data-menu="recolhido"] .item, [data-menu="aberto"] .item { flex: 1 1 0; min-height: 0; max-height: 2.75rem; padding: 0; justify-content: center; }
     .item .nome, [data-menu="recolhido"] .abas .nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    #menu-alternar { display: none; }
     #conta-abrir::after { left: calc(50% + 0.3125rem); }
     .container { margin: 0; padding-top: 0.375rem; }
     #erro-salvar { bottom: 1rem; }
@@ -781,5 +781,5 @@ footer { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
     .rodando .chama g, .tocando .nota { animation: none; }
-    .anel, .cera { transition: none; }
+    .anel, .cera, #menu-alternar { transition: none; }
 }

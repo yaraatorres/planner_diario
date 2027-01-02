@@ -17,7 +17,7 @@ Planner diário que roda no navegador, com calendário do mês, visão da semana
 - **Pendências:** o que ficou para trás nos últimos 7 dias pode ser trazido para hoje de uma vez.
 - **Pomodoro:** tempos ajustáveis, em forma de relógio ou de uma vela que derrete. Escolha em qual atividade focar e veja quanto tempo dedicou a ela. Foco e descanso se alternam sozinhos. Tem pausa longa a cada 4 ciclos, e a contagem continua se a página for recarregada.
 - **Música e sons:** rádio lo-fi e oito sons ambientes, com desligamento automático.
-- **Aparência:** modo claro e escuro, e duas paletas no modo claro. O menu lateral pode ficar aberto ou só com os ícones; no celular, ele fica embaixo.
+- **Aparência:** modo claro e escuro, e duas paletas no modo claro. O menu lateral pode ficar aberto ou só com os ícones, clicando na logo; no celular, ele fica embaixo.
 - **Conta (opcional):** atividades, repetições, tempo de foco e preferências salvos e iguais em todos os aparelhos. O login é por um código enviado ao e-mail, sem senha, e cada aparelho continua conectado, a não ser que a pessoa desmarque a opção ao entrar.
 - **Funciona sem internet:** depois da primeira visita, só a rádio precisa de conexão. O que mudar sem internet vai para a conta quando ela voltar.
 

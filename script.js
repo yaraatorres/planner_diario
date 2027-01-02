@@ -1267,10 +1267,14 @@ escolherPaleta(document.documentElement.dataset.paleta || "verde");
 /* ===== Menu aberto ou só com os ícones ===== */
 // em tela larga a escolha fica guardada neste aparelho; em tela média o menu abre por cima e fecha sozinho
 const telaLarga = window.matchMedia("(min-width: 1201px)");
+const telaComBarra = window.matchMedia("(min-width: 761px) and (min-height: 521px)");
 function mostrarMenu(aberto) {
     document.documentElement.dataset.menu = aberto ? "aberto" : "recolhido";
     const botao = $("menu-alternar");
-    botao.title = botao.querySelector(".nome").textContent = aberto ? "Recolher menu" : "Abrir menu";
+    botao.title = aberto ? "Recolher menu" : "Abrir menu";
+    botao.setAttribute("aria-label", `Meia Página: ${aberto ? "recolher" : "abrir"} menu`);
+    // no celular o menu é fixo, então a logo não é botão
+    botao.disabled = !telaComBarra.matches;
     botao.setAttribute("aria-expanded", aberto);
     avisarRolagem();
     atualizarMini();
@@ -1290,6 +1294,7 @@ document.querySelectorAll("[data-aba]").forEach(botao => botao.addEventListener(
 document.addEventListener("pointerdown", e => { if (menuPorCima() && !e.target.closest(".barra, .musica")) mostrarMenu(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && menuPorCima()) mostrarMenu(false); });
 telaLarga.addEventListener("change", menuDaTela);
+telaComBarra.addEventListener("change", menuDaTela);
 menuDaTela();
 
 /* ===== Estilo do relógio: fofo ou vela ===== */
