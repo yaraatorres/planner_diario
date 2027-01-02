@@ -258,9 +258,14 @@ textarea { resize: vertical; }
 [data-menu="recolhido"] { --barra: 3.75rem; }
 .barra { flex: none; width: var(--barra); padding: 1.5rem 0.5rem 1rem; display: flex; flex-direction: column; background: var(--papel); }
 /* a fita sai da borda da página */
-.logo { flex: none; margin: 0 0 1.75rem -0.5rem; }
+.logo { flex: none; display: flex; align-items: center; gap: 0.25rem; margin: 0 0 2.25rem -0.5rem; }
 .logo svg { display: block; height: 1.875rem; width: auto; }
 [data-menu="recolhido"] .logo svg { height: 1.625rem; }
+.beta { flex: none; padding: 0.125rem 0.3125rem; border: 1px solid; border-radius: 0.375rem; color: var(--texto); font: 700 0.625rem/1.2 var(--tabela); letter-spacing: 0.04em; text-transform: uppercase; cursor: default; }
+/* recolhido, a etiqueta vai para baixo da logo e o menu não sai do lugar */
+.barra .logo { position: relative; }
+[data-menu="recolhido"] .barra .beta { position: absolute; top: calc(100% + 0.5rem); left: 1.875rem; transform: translateX(-50%); }
+[data-menu="recolhido"] .barra .logo { margin-bottom: 2.5rem; }
 /* a logo é o botão que recolhe e abre o menu; a folga em volta facilita o toque */
 #menu-alternar { display: block; margin: -0.5625rem 0; padding: 0.5625rem 0; border: 0; border-radius: 0 0.5rem 0.5rem 0; background: transparent; transform-origin: left; transition: transform 0.2s; }
 #menu-alternar:not(:disabled):hover { transform: scale(1.06); }
@@ -560,6 +565,7 @@ footer { display: none; }
 @media (max-height: 760px) {
     .barra { padding-top: 1.125rem; padding-bottom: 0.75rem; }
     .logo { margin-bottom: 1.25rem; }
+    [data-menu="recolhido"] .barra .logo { margin-bottom: 2.25rem; }
     .container { padding-top: 0.75rem; }
     .mini { top: 0.75rem; }
     .titulo-grande { font-size: 3.375rem; }
@@ -637,9 +643,10 @@ footer { display: none; }
     /* a logo fica em cima e os botões descem para perto do polegar */
     body { flex-direction: column; }
     .barra { display: contents; }
-    .logo { margin: 0.5rem 0 0.25rem; }
+    .logo, [data-menu="recolhido"] .barra .logo { margin: 0.5rem 0 0.25rem; }
     :root .logo svg { height: 1.875rem; }
     :root .logo .logo-inteira { display: block; }
+    :root .barra .beta { position: static; transform: none; }
     :root .logo .logo-curta { display: none; }
     .abas, .ajustes { position: fixed; bottom: 0; z-index: 800; height: 3.75rem; margin: 0; flex-direction: row; align-items: center; gap: 0; background: var(--papel); border-top: 1px solid var(--linha); }
     .abas { left: 0; width: 56%; padding-left: 0.25rem; }
@@ -714,9 +721,9 @@ footer { display: none; }
     :root { --barra: 3.5rem; }
     body { flex-direction: row; }
     .barra { display: flex; width: var(--barra); padding: 0.375rem; }
-    .logo { margin: 0 0 0.25rem -0.375rem; }
+    .logo, [data-menu="recolhido"] .barra .logo { margin: 0 0 0.25rem -0.375rem; }
     :root .logo svg { height: 1.5rem; }
-    :root .logo .logo-inteira { display: none; }
+    :root .logo .logo-inteira, :root .barra .beta { display: none; }
     :root .logo .logo-curta { display: block; }
     .abas, .ajustes { position: static; width: auto; height: auto; padding: 0; flex: 3 1 0; min-height: 0; flex-direction: column; align-items: stretch; gap: 0; background: none; border: 0; }
     .ajustes { flex-grow: 4; }

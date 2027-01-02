@@ -6,6 +6,7 @@ html:has(.pagina-conta) { height: auto; }
 .cabecalho { --lado: 2.5rem; flex: none; height: 4rem; padding: 0 var(--lado); display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
 .cabecalho .logo { margin: 0 0 0 calc(-1 * var(--lado)); }
 .cabecalho .logo svg { display: block; height: 2rem; }
+@media (max-width: 359px) { .cabecalho .beta { display: none; } }
 @media (max-width: 1160px) { .cabecalho { --lado: 1.25rem; } }
 @media (max-width: 760px) { .cabecalho { --lado: 0.75rem; } }
 .pagina-conta a { color: inherit; }

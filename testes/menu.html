@@ -29,6 +29,7 @@ testar(async () => {
     ok("não sobrou texto de recolher no menu", !E("barra").textContent.includes("Recolher"));
     const logo = caixa("#menu-alternar");
     ok("clicar no desenho da logo acerta o botão", D.elementFromPoint(logo.left + 60, logo.top + logo.height / 2).closest("#menu-alternar") && logo.height >= 44, logo.toJSON());
+    ok("a etiqueta beta cabe ao lado da logo", aparece(".beta") && caixa(".beta").right <= caixa(".barra").right && caixa(".beta").left >= caixa("#menu-alternar").right, [caixa(".beta").toJSON(), caixa(".barra").toJSON()]);
     const alturas = new Set(botoes().map(b => b.offsetHeight));
     igual("todos os botões têm a mesma altura", alturas.size, 1);
     igual("todos os ícones têm o mesmo tamanho", new Set(botoes().map(b => b.querySelector("svg").getBoundingClientRect().width)).size, 1);
@@ -37,6 +38,7 @@ testar(async () => {
     E("menu-alternar").click();
     igual("recolhe", menu(), "recolhido");
     ok("recolhido mostra só os ícones e o MP", !aparece(".logo-inteira") && aparece(".logo-curta") && caixa("[data-aba=dia] .nome").width <= 1);
+    ok("recolhido, a etiqueta beta cabe entre a logo e o primeiro botão", aparece(".beta") && caixa(".beta").right <= caixa(".barra").right && caixa("[data-aba=calendario]").top - caixa(".beta").bottom >= 8 && caixa(".beta").top - caixa(".logo-curta").bottom >= 8, [caixa(".beta").toJSON(), caixa(".barra").toJSON()]);
     ok("o planner ganha o espaço", caixa(".container").width > antes + 100, { antes, depois: caixa(".container").width });
     igual("o botão muda de nome", E("menu-alternar").title, "Abrir menu");
     D.querySelector("[data-aba=pomodoro]").click();
