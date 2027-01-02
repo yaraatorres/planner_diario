@@ -1,6 +1,6 @@
 # Meia Página
 
-Planner diário que roda no navegador, com calendário do mês, visão da semana, Pomodoro e sons para focar. Sem cadastro: as atividades ficam só no seu aparelho.
+Planner diário que roda no navegador, com calendário do mês, visão da semana, Pomodoro e sons para focar. Não precisa de cadastro, e as atividades ficam só no seu aparelho.
 
 **[Abrir o planner](https://plannerdiario-xi.vercel.app)**
 
@@ -29,7 +29,12 @@ Planner diário que roda no navegador, com calendário do mês, visão da semana
 
 ## Seus dados
 
-As atividades são guardadas no `localStorage` do navegador e não são enviadas a nenhum servidor. Por isso, cada navegador tem as suas, e limpar os dados do site apaga tudo. Use o botão de cópia, no alto da página, para guardar ou levar as atividades para outro lugar.
+As atividades são guardadas no `localStorage` do navegador e não são enviadas a nenhum servidor, nem por quem entra com uma conta. Por isso, cada navegador tem as suas, e limpar os dados do site apaga tudo. Use o botão de cópia, no alto da página, para guardar ou levar as atividades para outro lugar.
+
+Em `meiapagina.com.br`, o site também usa um servidor para duas coisas:
+
+- **Conta (opcional):** guarda o e-mail de quem entra, que recebe um código em vez de usar senha.
+- **Contagem de uso:** registra visitas, atividades criadas, focos concluídos e entradas na conta, com um número sorteado por navegador e o tipo de aparelho. Não registra o e-mail nem o texto das atividades, e fica desligada para quem ativa "Não rastrear" no navegador.
 
 ## Rodar no computador
 
@@ -40,6 +45,15 @@ python -m http.server 8000
 ```
 
 Depois acesse `http://localhost:8000`.
+
+Para testar também a conta e o painel, com o Docker ligado:
+
+```bash
+python banco/preparar.py
+docker compose up -d
+```
+
+O site abre em `http://localhost:8080`, e os e-mails com o código chegam em `http://localhost:8025`.
 
 ## Testes
 
@@ -62,4 +76,8 @@ HTML, CSS e JavaScript puros, sem bibliotecas.
 | `script.js` | Atividades, repetições, calendário, semana, Pomodoro e cópia de segurança |
 | `sons.js` | Rádio e sons ambientes criados com a Web Audio API |
 | `sw.js` e `manifest.webmanifest` | Instalação e uso sem internet |
+| `entrar.html` e `conta.js` | Login por código e contagem de uso |
+| `admin.html` | Painel de quem administra o site |
+| `config.js` | Endereço do servidor da conta |
+| `banco/` e `docker-compose.yml` | Banco de dados e versão local no Docker |
 | `testes/` | Testes automáticos |

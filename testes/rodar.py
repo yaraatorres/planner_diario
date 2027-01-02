@@ -171,7 +171,7 @@ def main():
             falharam += len(falhas)
             print(f"{'FALHOU' if falhas else 'ok    '} {nome}: {len(resultados) - len(falhas)} de {len(resultados)}")
             for falha in falhas:
-                print(f"       - {falha['nome']}\n         {falha['detalhe'][:600]}")
+                print(f"       - {falha['nome']}\n         {falha.get('detalhe', '')[:600]}")
     print(f"\n{passaram} passaram, {falharam} falharam.")
     sys.exit(1 if falharam else 0)
 

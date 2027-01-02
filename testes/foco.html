@@ -21,6 +21,7 @@ testar(async () => {
         await esperar(800);
     };
 
+    irPara(9, 0); // o teste adianta horas: começando de manhã, não passa da meia-noite
     await abrirLimpo(() => localStorage.setItem("myDailyPlanner_tempos", "[25,0,5,0]"));
     igual("tempos salvos antes da pausa longa existir", E("longa-min").value, "15");
 
