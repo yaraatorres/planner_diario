@@ -126,13 +126,14 @@ const Sincronia = (() => {
         // "{}" em vez de remover: outra aba aberta lê e também se esvazia
         localStorage.setItem(CHAVE, "{}");
         localStorage.removeItem(CHAVE_SINC);
+        localStorage.removeItem(`${CHAVE}_backup`);
     }
 
     /* ===== Conversar com a conta ===== */
     let pagina = { podeMudar: () => true, aoReceber() {}, aoMudarEstado() {} };
     let espera = null;
     let pendente = false;
-    let estado = "";
+    let estado = null;
 
     function mudarEstado(novo) {
         if (novo === estado) return;

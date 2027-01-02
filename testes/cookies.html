@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Cookies e privacidade</title>
+</head>
+<body>
+<script src="comum.js"></script>
+<script>
+testar(async () => {
+    const abrir = async endereco => { W = await carregarQuadro("principal", endereco); D = W.document; await esperar(300); };
+    const pedidos = async () => (await (await fetch("/rest/v1/rpc/pedidos", { method: "POST", body: "{}" })).json()).filter(p => p[0] === "registrar_evento");
+    const aviso = () => D.querySelector(".cookies");
+    const aberto = () => Boolean(aviso()) && !aviso().hidden;
+    const botao = valor => aviso().querySelector(`[value=${valor}]`);
+    const numero = () => localStorage.getItem("meiaPagina_visitante");
+
+    localStorage.clear();
+    localStorage.setItem("meiaPagina_visitante", "de-antes");
+    for (const pagina of ["/", "/entrar.html", "/privacidade.html"]) {
+        await abrir(pagina);
+        ok(`${pagina} pergunta antes de contar`, aberto());
+        const rodape = D.querySelector("footer");
+        ok(`${pagina} tem as informações no rodapé`, rodape.getClientRects().length && ["Política de privacidade", "Política de cookies", "Excluir meus dados", "Preferências de cookies", "privacidade@meiapagina.com.br", "Yara Torres", "Todos os direitos reservados"].every(t => rodape.textContent.includes(t)));
+        for (const link of rodape.querySelectorAll("a[href*='.html']")) {
+            const destino = new DOMParser().parseFromString(await (await fetch(link.href)).text(), "text/html");
+            ok(`${pagina}: "${link.textContent}" leva ao lugar certo`, !link.hash || destino.getElementById(link.hash.slice(1)));
+        }
+    }
+    igual("sem escolha, nada é contado", (await pedidos()).length, 0);
+    igual("o número de quem nunca aceitou é apagado", numero(), null);
+    const [nao, sim] = ["nao", "sim"].map(v => botao(v).getBoundingClientRect());
+    ok("recusar e aceitar têm o mesmo tamanho e a mesma cor", Math.abs(nao.width - sim.width) < 1 && nao.height === sim.height
+        && W.getComputedStyle(botao("nao")).backgroundColor === W.getComputedStyle(botao("sim")).backgroundColor);
+
+    await abrir("/");
+    ok("o aviso é baixo e não esconde a apresentação", aviso().offsetHeight < 230, aviso().offsetHeight);
+    botao("nao").click();
+    ok("recusar fecha o aviso", !aberto());
+    await abrir("/entrar.html");
+    ok("e não pergunta de novo nem conta", !aberto() && !(await pedidos()).length && !numero());
+
+    D.querySelector("footer [data-cookies]").click();
+    ok("dá para mudar de ideia pelo rodapé", aberto() && aviso().textContent.includes("Sua escolha atual: recusar"));
+    botao("sim").click();
+    await esperar(300);
+    ok("aceitar começa a contar", (await pedidos()).length === 1 && numero());
+    igual("o foco volta para onde estava", D.activeElement, D.querySelector("footer [data-cookies]"));
+    await abrir("/privacidade.html");
+    D.querySelector("article [data-cookies]").click();
+    botao("nao").click();
+    igual("retirar a permissão apaga o número", numero(), null);
+    const antes = (await pedidos()).length;
+    await abrir("/");
+    igual("e para de contar", (await pedidos()).length, antes);
+
+    localStorage.setItem("meiaPagina_cookies", JSON.stringify({ escolha: "sim", quando: Date.now() - 366 * 864e5 }));
+    localStorage.setItem("meiaPagina_visitante", "velho");
+    await abrir("/");
+    ok("depois de um ano, pergunta de novo", aberto() && !numero());
+    localStorage.removeItem("meiaPagina_cookies");
+    porSessao("ana@teste.com");
+    await abrir("/planner.html");
+    ok("quem já está no planner também escolhe", aberto());
+
+    const quadro = document.getElementById("principal");
+    for (const pagina of ["/", "/entrar.html", "/privacidade.html", "/planner.html"]) for (const [l, a] of [[320, 568], [768, 1024], [1366, 768]]) {
+        quadro.width = l; quadro.height = a;
+        await abrir(pagina);
+        const r = aviso().getBoundingClientRect();
+        ok(`${pagina} cabe em ${l} por ${a}`, D.documentElement.scrollWidth <= l && r.left >= 0 && r.right <= l && r.top >= 0 && r.bottom <= a && aviso().scrollHeight <= aviso().clientHeight + 1, { largura: D.documentElement.scrollWidth, fora: [...D.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > l && !e.closest('.trilho, .guias, svg, td, th')).map(e => e.tagName + '.' + e.className + ' ' + e.textContent.trim().slice(0, 30)).slice(0, 12), r });
+    }
+    localStorage.setItem("myDailyPlanner_backup", "texto");
+    await abrir("/entrar.html");
+    E("sair").click();
+    await esperar(800);
+    igual("sair da conta apaga também a cópia de emergência", localStorage.getItem("myDailyPlanner_backup"), null);
+});
+</script>
+</body>
+</html>

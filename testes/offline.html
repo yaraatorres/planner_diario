@@ -17,17 +17,18 @@ testar(async () => {
         }
     };
 
-    W = await carregarQuadro("principal", "/");
+    porSessao("ana@teste.com");
+    W = await carregarQuadro("principal", "/planner.html");
     const { serviceWorker } = W.navigator;
     await serviceWorker.ready;
     for (let i = 0; i < 50 && !serviceWorker.controller; i++) await esperar(100);
     ok("o service worker assume a página", serviceWorker.controller);
-    await carregarQuadro("principal", "/");
+    await carregarQuadro("principal", "/planner.html");
     await esperar(500);
 
     await fetch("/desligar", { method: "POST" });
     ok("o servidor de teste caiu", await semInternet());
-    for (const endereco of ["/", "/?x=1", "/index.html"]) {
+    for (const endereco of ["/planner.html", "/planner.html?x=1", "/nao-existe"]) {
         W = await carregarQuadro("principal", endereco);
         D = W.document;
         igual(`${endereco} abre inteiro`, [
@@ -35,6 +36,12 @@ testar(async () => {
             W.getComputedStyle(D.body).overflow, D.querySelectorAll(".dia-calendario").length >= 28
         ], ["function", "function", "hidden", true]);
     }
+
+    localStorage.removeItem("meiaPagina_sessao");
+    await carregarQuadro("principal", "/planner.html");
+    await esperar(1000);
+    W = document.getElementById("principal").contentWindow;
+    ok("sem internet e sem conta, abre o login", W.location.pathname === "/entrar.html" && W.document.getElementById("form-email"), W.location.pathname);
 });
 </script>
 </body>

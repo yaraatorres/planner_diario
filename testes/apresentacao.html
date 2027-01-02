@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Página de apresentação</title>
+</head>
+<body>
+<script src="comum.js"></script>
+<script>
+testar(async () => {
+    const abrir = async (endereco = "/") => { W = await carregarQuadro("principal", endereco); D = W.document; await esperar(200); };
+    const ate = async condicao => { for (let i = 0; i < 160 && !condicao(); i++) await esperar(50); return Boolean(condicao()); };
+    const visiveis = seletor => [...D.querySelectorAll(seletor)].filter(e => e.getClientRects().length);
+    const tela = async (l, a) => { const q = document.getElementById("principal"); q.width = l; q.height = a; await esperar(250); };
+
+    localStorage.clear();
+    await abrir();
+    ok("o endereço principal é a apresentação, não o planner", W.location.pathname === "/" && E("recursos") && !D.querySelector(".container"));
+    const botoes = visiveis("a.acao, .link-entrar");
+    ok("sem conta, todos os botões levam ao login", botoes.length >= 6 && botoes.every(b => b.pathname === "/entrar.html"), botoes.map(b => b.href));
+    botoes.find(b => b.textContent === "Criar conta grátis").click();
+    // "complete" só vem depois de o entrar.js rodar
+    await ate(() => W.location.pathname === "/entrar.html" && W.document.readyState === "complete");
+    igual("criar conta abre o cadastro", W.document.getElementById("titulo-entrar").textContent, "Criar conta");
+    await abrir();
+    visiveis("a.vazada")[0].click();
+    // "complete" só vem depois de o entrar.js rodar
+    await ate(() => W.location.pathname === "/entrar.html" && W.document.readyState === "complete");
+    igual("já tenho conta abre o login", W.document.getElementById("titulo-entrar").textContent, "Entrar");
+
+    await abrir();
+    // carrossel
+    const trilho = E("trilho");
+    const escolhido = () => D.querySelector("[data-ir][aria-current]").textContent;
+    const naVista = () => [...trilho.children].findIndex(s => Math.abs(s.getBoundingClientRect().left - trilho.getBoundingClientRect().left - parseFloat(W.getComputedStyle(trilho).paddingLeft)) < 4);
+    ok("começa no primeiro recurso", escolhido() === "Calendário" && E("anterior").disabled);
+    E("proximo").click();
+    ok("a seta avança", await ate(() => naVista() === 1) && escolhido() === "Semana" && !E("anterior").disabled);
+    D.querySelector("[data-ir='3']").click();
+    ok("escolher pelo nome vai direto", await ate(() => naVista() === 3) && escolhido() === "Sons");
+    trilho.dispatchEvent(new W.KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true }));
+    ok("as setas do teclado também funcionam", await ate(() => naVista() === 2) && escolhido() === "Pomodoro");
+    await esperar(300);
+    trilho.scrollTo({ left: 99999, behavior: "instant" });
+    ok("arrastar até o fim marca o último", await ate(() => escolhido() === "No celular") && E("proximo").disabled);
+    D.querySelectorAll(".foto img").forEach(i => { i.loading = "eager"; });
+    ok("todas as fotos abrem e têm descrição", await ate(() => [...D.querySelectorAll(".foto img")].every(i => i.naturalWidth > 300 && i.alt)));
+
+    // demonstração
+    const feitas = () => E("demo-conta").textContent;
+    igual("a demonstração começa com uma feita", feitas(), "1 de 4 feitas");
+    D.querySelectorAll("#demo-lista button").forEach(b => b.getAttribute("aria-pressed") === "true" || b.click());
+    igual("concluir tudo comemora", feitas(), "Tudo feito. Bom descanso!");
+    E("demo-nome").value = "<b>Nova</b>";
+    E("demo-form").requestSubmit();
+    ok("adicionar entra como texto", feitas() === "4 de 5 feitas" && D.querySelector("#demo-lista li:last-child span").textContent === "<b>Nova</b>");
+    for (let i = 0; i < 9; i++) { E("demo-nome").value = `Item ${i}`; E("demo-form").requestSubmit(); }
+    igual("a lista de teste não cresce sem fim", E("demo-lista").children.length, 7);
+    ok("nada da demonstração é guardado", !Object.keys(localStorage).some(c => c.startsWith("myDailyPlanner")), Object.keys(localStorage));
+
+    // vela
+    E("vela-controle").value = 25;
+    E("vela-controle").dispatchEvent(new W.Event("input"));
+    ok("a vela derrete até a pausa", E("vela-tempo").textContent === "00:00" && !E("vela").classList.contains("acesa") && E("vela-aviso").textContent.startsWith("Hora da pausa"));
+
+    // voltar ao topo
+    W.scrollTo({ top: 99999, behavior: "instant" });
+    await esperar(200);
+    const volta = E("voltar-topo").getBoundingClientRect();
+    ok("no fim da página, o botão aparece à direita do rodapé", volta.bottom <= W.innerHeight && volta.left > W.innerWidth * 0.7, volta.toJSON());
+    E("voltar-topo").click();
+    ok("clicar volta ao topo", await ate(() => W.scrollY === 0));
+
+    // telas
+    for (const [l, a] of [[320, 568], [375, 812], [768, 1024], [1024, 768], [1920, 1080]]) {
+        await tela(l, a);
+        const fora = [...D.querySelectorAll("body *")].filter(e => !e.closest(".trilho, .guias, svg") && e.getClientRects().length && (e.getBoundingClientRect().right > W.innerWidth + 1 || e.scrollWidth > e.clientWidth + 1 && W.getComputedStyle(e).display === "inline-flex"));
+        ok(`nada sai da tela em ${l} por ${a}`, !fora.length && D.documentElement.scrollWidth <= W.innerWidth, fora.map(e => e.tagName + "." + e.className + "#" + e.id));
+    }
+
+    // já entrou
+    porSessao("ana@teste.com");
+    await abrir();
+    const comConta = visiveis("a.acao, .link-entrar");
+    ok("com conta, os botões abrem o planner", comConta.length === 3 && comConta.every(b => b.pathname === "/planner.html"), comConta.map(b => b.href));
+});
+</script>
+</body>
+</html>

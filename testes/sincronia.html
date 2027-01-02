@@ -165,8 +165,7 @@ testar(async () => {
         await ate(() => !E("form-codigo").hidden);
         E("codigo").value = "123456";
         E("codigo").form.querySelector("[type=submit]").click();
-        await ate(() => !E("logado").hidden);
-        await esperar(300);
+        await esperarPlanner();
         await recarregar();
         await sincronizar();
     };

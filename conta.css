@@ -10,8 +10,9 @@ html:has(.pagina-conta) { height: auto; }
 @media (max-width: 1160px) { .cabecalho { --lado: 1.25rem; } }
 @media (max-width: 760px) { .cabecalho { --lado: 0.75rem; } }
 .pagina-conta a { color: inherit; }
-.voltar { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
-.centro { flex: 1; display: grid; place-items: center; padding: 1rem 1rem 3rem; }
+.voltar[hidden] { display: none; }
+.voltar:not([hidden]) { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
+.centro { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 1rem 1rem 3rem; }
 .cartao { border: 2px solid var(--moldura); border-radius: 1.125rem; background: var(--janela); }
 .centro .cartao { width: min(26rem, 100%); padding: 1.75rem 1.5rem; }
 .cartao form { display: flex; flex-direction: column; gap: 0.625rem; }
@@ -39,6 +40,11 @@ html:has(.pagina-conta) { height: auto; }
 .texto p + p, .texto p + ul, .texto ul + p { margin-top: 0.625rem; }
 .texto ul { margin: 0; padding-left: 1.25rem; list-style: disc; }
 .texto li + li { margin-top: 0.5rem; }
+
+.texto h3 { scroll-margin-top: 1rem; }
+.texto table { margin-top: 0.625rem; font-size: 0.9375rem; }
+.texto td { vertical-align: top; }
+.texto td:first-child { min-width: 9rem; font-weight: 600; }
 
 /* ===== Painel ===== */
 .painel { width: min(70rem, 100%); margin: 0 auto; padding: 0.5rem 1rem 3rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }

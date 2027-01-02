@@ -1,8 +1,8 @@
 /* Faz o planner abrir sem internet.
    Com internet, os arquivos vêm sempre do site, para uma versão nova aparecer na hora;
    a cópia guardada só é usada quando a rede falha. As atividades não passam por aqui. */
-const CACHE = "planner-v12";
-const ARQUIVOS = ["./", "style.css", "inicio.js", "config.js", "conta.js", "sincronia.js", "script.js", "sons.js", "manifest.webmanifest", "icones/icone.svg", "icones/icone-original.svg", "icones/icone-escuro.svg", "icones/icone-192.png", "letras/fraunces.woff2", "letras/nunito-sans.woff2"];
+const CACHE = "planner-v13";
+const ARQUIVOS = ["./", "apresentacao.css", "apresentacao.js", "planner.html", "style.css", "porta.js", "inicio.js", "entrar.html", "entrar.js", "conta.css", "config.js", "conta.js", "cookies.js", "privacidade.html", "sincronia.js", "script.js", "sons.js", "manifest.webmanifest", "icones/icone.svg", "icones/icone-original.svg", "icones/icone-escuro.svg", "icones/icone-192.png", "letras/fraunces.woff2", "letras/nunito-sans.woff2"];
 
 self.addEventListener("install", evento => {
     evento.waitUntil(caches.open(CACHE)
@@ -29,7 +29,7 @@ async function daRede(evento) {
         return resposta;
     } catch (erro) {
         const guardada = await caches.match(pedido, { ignoreSearch: true })
-            || (pedido.mode === "navigate" && await caches.match("./"));
+            || (pedido.mode === "navigate" && await caches.match("planner.html"));
         if (guardada) return guardada;
         throw erro;
     }

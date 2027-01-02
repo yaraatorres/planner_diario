@@ -106,8 +106,10 @@ class Pedido(http.server.SimpleHTTPRequestHandler):
             self.close_connection = True
             self.connection.close()
         elif self.path.split("?")[0] == "/app.html":
-            pagina = (PROJETO / "index.html").read_text(encoding="utf-8")
+            pagina = (PROJETO / "planner.html").read_text(encoding="utf-8")
             pagina = pagina.replace("<head>", "<head>" + RELOGIO, 1)
+            # os testes do planner abrem direto; o login obrigatório tem o próprio teste (porta.html)
+            pagina = pagina.replace('<script src="porta.js"></script>', "")
             self.responder(pagina.encode("utf-8"))
         elif self.path == "/config.js":
             # a conta fala com o servidor de mentira abaixo

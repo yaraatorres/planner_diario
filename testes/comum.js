@@ -60,6 +60,22 @@ async function abrirLimpo(antes) {
     await recarregar();
 }
 
+// como se a pessoa já tivesse entrado na conta
+const porSessao = (email, mais) => localStorage.setItem("meiaPagina_sessao",
+    JSON.stringify({ acesso: email, renovar: "r", vence: Date.now() + 3e6, email, ...mais }));
+
+// como se a pessoa já tivesse aceitado a contagem de uso
+const aceitarContagem = () => localStorage.setItem("meiaPagina_cookies", JSON.stringify({ escolha: "sim", quando: Date.now() }));
+
+// depois do código certo, a página vira o planner
+async function esperarPlanner() {
+    for (let i = 0; i < 100; i++) {
+        if (W.location.pathname === "/planner.html" && W.document.readyState === "complete") break;
+        await esperar(50);
+    }
+    D = W.document;
+}
+
 /* ===== Relógio ===== */
 const avancar = segundos => desvio += segundos * 1000;
 

@@ -4,7 +4,7 @@
   "short_name": "Meia Página",
   "description": "Planner diário com calendário, semana, Pomodoro e sons para focar.",
   "lang": "pt-BR",
-  "start_url": "./",
+  "start_url": "planner.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#FFCED8",

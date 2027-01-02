@@ -3,324 +3,220 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meia Página</title>
-    <meta name="description" content="Planner diário com calendário, semana, Pomodoro e sons para focar. Grátis, sem cadastro, e funciona sem internet.">
+    <title>Meia Página | Planner diário para organizar o dia e focar</title>
+    <meta name="description" content="Planner diário com calendário, semana, Pomodoro e sons para focar. Grátis, e igual no computador e no celular.">
     <meta name="theme-color" content="#FFCED8">
+    <link rel="canonical" href="https://meiapagina.com.br/">
     <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
     <link rel="icon" href="icones/icone-192.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="icones/icone-180.png">
     <link rel="manifest" href="manifest.webmanifest">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="pt_BR">
-    <meta property="og:title" content="Meia Página">
-    <meta property="og:description" content="Planner diário com calendário, semana, Pomodoro e sons para focar. Grátis, sem cadastro, e funciona sem internet.">
+    <meta property="og:title" content="Meia Página: seu dia cabe em meia página">
+    <meta property="og:description" content="Planner diário com calendário, semana, Pomodoro e sons para focar. Grátis, e igual no computador e no celular.">
     <meta property="og:url" content="https://meiapagina.com.br/">
     <meta property="og:image" content="https://meiapagina.com.br/docs/calendario.png">
-    <!-- tema, paleta e menu guardados, antes de desenhar a página -->
     <script src="inicio.js"></script>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="apresentacao.css">
 </head>
-<body data-pagina="calendario">
-    <header class="barra" id="barra">
-        <h1 class="logo">
-            <!-- clicar na logo recolhe ou abre o menu -->
-            <button type="button" id="menu-alternar" aria-expanded="true" aria-controls="barra">
-            <!-- as letras são desenho (fonte Instrument Serif itálica), para a logo aparecer igual sem internet; as cores vêm do style.css -->
-            <svg class="logo-inteira" viewBox="-16 0 642 130" role="img" aria-label="Meia Página">
-                <path class="logo-ponta" d="M500 0H626L578 65L626 130H500Z"/>
-                <path class="logo-fita" d="M-16 0H501V130H-16Z"/>
-                <path class="logo-letra" transform="translate(35 92)" d="M25.9 -1Q25.4 -1 25 -1.3Q24.6 -1.6 24.6 -2.6L23.6 -63.6Q23.6 -64.3 23.2 -64.3Q22.7 -64.3 22.5 -63.7L7.8 -8.6Q7.1 -5.8 7.8 -4.4Q8.4 -2.9 10.8 -2.5L12 -2.3Q13.2 -2.2 13.2 -1.2Q13.2 0 11.3 0H-2.8Q-4.3 0 -4.3 -1Q-4.3 -2.1 -2.7 -2.3L-1.3 -2.5Q1.4 -2.9 2.7 -4.4Q4 -5.8 4.7 -8.6L19.8 -65.4Q20.3 -67.5 19.8 -68.2Q19.3 -68.9 17.1 -69.3L15.4 -69.6Q13.8 -69.9 13.8 -70.9Q13.8 -72 15.6 -72H27.6Q30.5 -72 30.5 -69L31.1 -19.3Q31.1 -18.6 31.6 -18.6Q32 -18.5 32.3 -19.1L56.5 -69.5Q57.7 -72 60.3 -72H72.4Q73.6 -72 73.6 -71Q73.6 -70 71.9 -69.7L69.5 -69.3Q67.3 -68.9 66.5 -68.2Q65.7 -67.5 65.2 -65.4L53.6 -6.6Q53.2 -4.5 53.7 -3.8Q54.1 -3.1 56.1 -2.7L57.8 -2.4Q58.8 -2.3 59.1 -2Q59.4 -1.6 59.4 -1.2Q59.4 0 57.6 0H39.8Q38.4 0 38.4 -1Q38.4 -2 40 -2.3L42.4 -2.7Q44.6 -3.1 45.5 -3.8Q46.3 -4.5 46.7 -6.6L58 -63.3Q58.2 -64 57.7 -64.2Q57.2 -64.3 56.9 -63.7L27.7 -2.6Q27.3 -1.6 26.9 -1.3Q26.4 -1 25.9 -1ZM77.4 0.9Q72.1 0.9 68.9 -3.2Q65.7 -7.4 65.7 -15Q65.7 -21.6 68.1 -28.1Q70.4 -34.6 74.2 -39.9Q78 -45.2 82.5 -48.4Q87.1 -51.6 91.4 -51.6Q96.1 -51.6 98.2 -49.4Q100.2 -47.1 100.2 -43.3Q100.2 -38.8 97.1 -34.4Q93.9 -29.9 88.2 -26.4Q82.6 -22.9 75 -21.2Q72.8 -20.7 72.7 -18.7Q72.6 -18 72.6 -17.2Q72.6 -16.5 72.6 -15.8Q72.6 -10.1 74.5 -7.2Q76.5 -4.3 79.9 -4.3Q83.7 -4.3 87.2 -7.8Q90.8 -11.3 93.2 -17.7Q93.5 -18.6 94.4 -18.6Q95 -18.6 95.2 -18.1Q95.3 -17.6 95.1 -16.9Q91.9 -8.1 87.3 -3.6Q82.8 0.9 77.4 0.9ZM73.7 -25Q73.5 -24.3 74 -23.9Q74.4 -23.4 75.1 -23.6Q81.3 -25.3 85.5 -28.8Q89.7 -32.2 91.8 -36.5Q94 -40.8 94 -44.9Q94 -49.1 90.7 -49.1Q87.8 -49.1 84.4 -45.7Q81 -42.3 78.1 -36.8Q75.2 -31.3 73.7 -25ZM117.7 -60.5Q115.8 -60.5 114.6 -61.9Q113.3 -63.2 113.3 -65.1Q113.3 -67.8 115 -69.4Q116.6 -71 118.7 -71Q120.7 -71 122.1 -69.8Q123.4 -68.5 123.4 -66.5Q123.4 -63.7 121.7 -62.1Q120 -60.5 117.7 -60.5ZM109.5 1Q106.2 1 104.8 -1.5Q103.4 -3.9 104.7 -9.5L112.1 -41.2Q112.6 -43.4 112.2 -44.7Q111.9 -45.9 110.4 -45.9Q108.6 -45.9 106.5 -43.2Q104.3 -40.6 101.6 -33.2Q101.2 -31.9 100.2 -31.9Q98.7 -31.9 99.4 -33.7Q101.6 -40.6 104.1 -44.5Q106.5 -48.4 109 -50Q111.5 -51.6 113.6 -51.6Q117.1 -51.6 118.5 -49.2Q119.9 -46.7 118.6 -41.1L111.2 -9.4Q110.7 -7.2 111.1 -6Q111.4 -4.7 112.9 -4.7Q114.7 -4.7 116.9 -7.3Q119 -10 121.7 -17.4Q122.1 -18.7 123.1 -18.7Q124.6 -18.7 123.9 -16.9Q121.8 -10.1 119.3 -6.2Q116.7 -2.2 114.2 -0.6Q111.7 1 109.5 1ZM133 0.9Q129.4 0.9 127.4 -2.2Q125.4 -5.3 125.4 -11.3Q125.4 -17 127 -22.8Q128.6 -28.5 131.4 -33.7Q134.2 -38.9 137.8 -42.9Q141.3 -46.9 145.2 -49.2Q149.2 -51.6 153.1 -51.6Q155 -51.6 156.7 -50.9Q158.4 -50.1 159.5 -48.5Q160.1 -47.6 160.7 -47.6Q161.3 -47.6 161.9 -48.5Q163 -50.1 163.7 -50.5Q164.4 -51 165 -51Q166.3 -51 166 -49.6L157.1 -11.3Q155.6 -4.8 159.1 -4.8Q161.4 -4.8 163.2 -7.9Q165.1 -11 167 -17.5Q167.3 -18.6 168.3 -18.6Q169 -18.6 169.2 -18Q169.4 -17.4 169.2 -16.6Q167.3 -7.2 164.1 -3.1Q160.9 0.9 156.4 0.9Q152.5 0.9 150.9 -2.4Q149.2 -5.7 150.5 -11.4L151.8 -16.9Q152 -17.6 151.6 -17.7Q151.1 -17.8 150.8 -17.2Q145.3 -7.1 141.1 -3.1Q136.8 0.9 133 0.9ZM135.5 -4.2Q137.9 -4.2 140.8 -7.1Q143.7 -10 146.6 -14.6Q149.4 -19.2 151.8 -24.5Q154.2 -29.8 155.7 -34.7Q157.1 -39.6 157.1 -43Q157.1 -49.1 152.8 -49.1Q150.2 -49.1 147.3 -46.8Q144.4 -44.4 141.8 -40.4Q139.1 -36.4 137 -31.4Q134.8 -26.3 133.5 -20.9Q132.2 -15.4 132.2 -10.2Q132.2 -6.7 133.1 -5.5Q133.9 -4.2 135.5 -4.2ZM182.3 0Q180.9 0 180.9 -1Q180.9 -2.1 182.9 -2.4L184.9 -2.7Q187.1 -3 187.9 -3.8Q188.8 -4.5 189.2 -6.6L202.8 -65.4Q203.2 -67.1 202.9 -68Q202.6 -68.9 200.3 -69.3L198.3 -69.7Q197 -70 197 -70.8Q197 -72 198.8 -72H218.3Q226.6 -72 231 -67.5Q235.4 -63 235.4 -56.2Q235.4 -49.9 232.2 -44.6Q228.9 -39.2 223.2 -35.9Q217.4 -32.6 209.7 -32.6H203.8Q202.2 -32.6 201.7 -30.9L196.1 -7Q195.6 -4.8 196.3 -4Q197.1 -3.2 199.6 -2.9L204.4 -2.3Q205.3 -2.2 205.3 -1.3Q205.3 0 203.5 0ZM204 -40.6Q203.4 -38 204.6 -36.5Q205.7 -35.1 209.4 -35.1Q214.4 -35.1 217.9 -37.2Q221.5 -39.3 223.8 -42.7Q226 -46 227.1 -49.9Q228.1 -53.7 228.1 -57.2Q228.1 -62.7 225.2 -66.1Q222.3 -69.5 216.7 -69.5Q210.6 -69.5 209.7 -65.5ZM238.3 0.9Q234.7 0.9 232.7 -2.2Q230.7 -5.3 230.7 -11.3Q230.7 -17 232.3 -22.8Q233.9 -28.5 236.7 -33.7Q239.5 -38.9 243.1 -42.9Q246.6 -46.9 250.6 -49.2Q254.5 -51.6 258.4 -51.6Q260.3 -51.6 262 -50.9Q263.7 -50.1 264.8 -48.5Q265.4 -47.6 266 -47.6Q266.6 -47.6 267.2 -48.5Q268.3 -50.1 269 -50.5Q269.7 -51 270.3 -51Q271.6 -51 271.3 -49.6L262.4 -11.3Q260.9 -4.8 264.4 -4.8Q266.7 -4.8 268.5 -7.9Q270.4 -11 272.3 -17.5Q272.6 -18.6 273.6 -18.6Q274.3 -18.6 274.5 -18Q274.7 -17.4 274.5 -16.6Q272.6 -7.2 269.4 -3.1Q266.2 0.9 261.7 0.9Q257.8 0.9 256.1 -2.4Q254.5 -5.7 255.8 -11.4L257.1 -16.9Q257.3 -17.6 256.9 -17.7Q256.4 -17.8 256.1 -17.2Q250.6 -7.1 246.4 -3.1Q242.1 0.9 238.3 0.9ZM240.8 -4.2Q243.2 -4.2 246.1 -7.1Q249 -10 251.9 -14.6Q254.7 -19.2 257.1 -24.5Q259.5 -29.8 260.9 -34.7Q262.4 -39.6 262.4 -43Q262.4 -49.1 258.1 -49.1Q255.5 -49.1 252.6 -46.8Q249.7 -44.4 247.1 -40.4Q244.4 -36.4 242.2 -31.4Q240.1 -26.3 238.8 -20.9Q237.5 -15.4 237.5 -10.2Q237.5 -6.7 238.4 -5.5Q239.2 -4.2 240.8 -4.2ZM253.3 -58.5Q251.5 -57.8 251 -59.1Q250.6 -60.1 252.3 -61.3L268 -72Q270.8 -74 272.8 -74Q274.8 -74 275.8 -73Q276.7 -72 276.7 -70.6Q276.7 -69.1 275.6 -68Q274.6 -66.9 271.6 -65.7ZM284.1 21.6Q276.2 21.6 272.1 18.7Q268 15.8 268 11.8Q268 8.3 270.8 5Q273.5 1.6 280.9 -2.7Q282 -3.3 282.1 -4.1Q282.3 -4.8 281.2 -5.5Q278.4 -7.3 277.9 -9.7Q277.3 -12.1 279.1 -13.1L286.7 -17.5Q287.7 -18 287.8 -18.8Q287.8 -19.5 286.7 -20.1Q284 -21.7 282.6 -24.7Q281.3 -27.6 281.3 -31.1Q281.3 -36.5 284 -41.2Q286.6 -45.8 291.1 -48.7Q295.5 -51.6 301 -51.6Q303.3 -51.6 304.9 -51Q306.1 -50.6 306.7 -51.8Q308.4 -55.5 311.1 -57.7Q313.7 -59.8 316.6 -59.8Q318.7 -59.8 319.9 -58.7Q321 -57.6 321 -55.7Q321 -53.8 319.9 -52.6Q318.8 -51.4 317.1 -51.4Q315.8 -51.4 315.1 -51.9Q314.5 -52.4 314 -52.9Q313.5 -53.4 312.4 -53.4Q310.2 -53.4 308.9 -50.9Q308.5 -50 308.7 -49.2Q308.9 -48.5 309.5 -47.7Q312.1 -44.3 312.1 -39.1Q312.1 -34.4 310.1 -30.1Q308 -25.9 304.5 -23Q300.9 -20 296.3 -19Q294.5 -18.6 293.1 -18.1Q291.6 -17.5 289.4 -16.1L285.4 -13.7Q283.9 -12.8 284.6 -11.5Q285.3 -10.1 288.5 -8.9L297.1 -5.7Q302.7 -3.7 304.9 -0.8Q307 2.1 307 6Q307 10.8 303.9 14.3Q300.7 17.8 295.5 19.7Q290.3 21.6 284.1 21.6ZM288 -29.3Q288 -24.7 289.4 -22.7Q290.7 -20.6 293.2 -20.6Q296.4 -20.6 299.2 -23.6Q301.9 -26.5 303.6 -31.2Q305.3 -35.8 305.3 -40.8Q305.3 -45.8 304 -47.7Q302.7 -49.5 300.1 -49.5Q297 -49.5 294.2 -46.5Q291.4 -43.6 289.7 -39Q288 -34.4 288 -29.3ZM285.2 19.1Q289.1 19.1 292.5 17.8Q295.9 16.5 298.1 14.1Q300.2 11.7 300.2 8.4Q300.2 5.1 298.6 3Q296.9 0.8 292.1 -1L290.2 -1.7Q288.4 -2.4 286.6 -2.2Q284.8 -2 283.2 -1.2Q277.8 1.8 275.9 4.4Q274 7 274 10.1Q274 13.8 276.7 16.5Q279.4 19.1 285.2 19.1ZM333.3 -60.5Q331.4 -60.5 330.2 -61.9Q328.9 -63.2 328.9 -65.1Q328.9 -67.8 330.6 -69.4Q332.2 -71 334.3 -71Q336.3 -71 337.7 -69.8Q339 -68.5 339 -66.5Q339 -63.7 337.3 -62.1Q335.6 -60.5 333.3 -60.5ZM325.1 1Q321.8 1 320.4 -1.5Q319 -3.9 320.3 -9.5L327.7 -41.2Q328.2 -43.4 327.9 -44.7Q327.5 -45.9 326 -45.9Q324.2 -45.9 322.1 -43.2Q319.9 -40.6 317.2 -33.2Q316.8 -31.9 315.8 -31.9Q314.3 -31.9 315 -33.7Q317.2 -40.6 319.7 -44.5Q322.1 -48.4 324.6 -50Q327.1 -51.6 329.2 -51.6Q332.7 -51.6 334.1 -49.2Q335.5 -46.7 334.2 -41.1L326.8 -9.4Q326.3 -7.2 326.7 -6Q327 -4.7 328.5 -4.7Q330.3 -4.7 332.5 -7.3Q334.6 -10 337.3 -17.4Q337.7 -18.7 338.7 -18.7Q340.2 -18.7 339.5 -16.9Q337.4 -10.1 334.9 -6.2Q332.3 -2.2 329.8 -0.6Q327.3 1 325.1 1ZM345 -1.3 354.5 -41.2Q355 -43.4 354.7 -44.7Q354.3 -45.9 352.8 -45.9Q351 -45.9 348.9 -43.2Q346.7 -40.6 344 -33.2Q343.6 -31.9 342.6 -31.9Q341.1 -31.9 341.8 -33.7Q344 -40.6 346.5 -44.5Q348.9 -48.4 351.4 -50Q353.9 -51.6 356 -51.6Q359.3 -51.6 360.7 -49.2Q362.1 -46.7 360.8 -41.1L358.3 -30.3Q358.2 -29.6 358.6 -29.5Q359 -29.4 359.3 -30Q363.2 -38.1 366.8 -42.9Q370.4 -47.6 373.6 -49.6Q376.8 -51.6 379.4 -51.6Q383.1 -51.6 384.8 -48.6Q386.5 -45.6 384.8 -39.4L377.2 -10.4Q376.5 -7.6 377.1 -6.2Q377.7 -4.8 379.3 -4.8Q381.3 -4.8 383.3 -7.5Q385.2 -10.1 387.3 -17.5Q387.6 -18.6 388.6 -18.6Q389.4 -18.6 389.6 -18Q389.7 -17.4 389.5 -16.6Q387.6 -9.8 385.4 -6Q383.2 -2.1 381 -0.6Q378.7 0.9 376.4 0.9Q372.8 0.9 371 -2.1Q369.2 -5.1 370.8 -11.4L378.5 -40.4Q379.6 -44.3 378.9 -45.8Q378.1 -47.3 376.7 -47.3Q374.5 -47.3 371.7 -44.6Q368.9 -41.8 366 -37.1Q363.1 -32.3 360.3 -26.3Q357.5 -20.3 355.3 -13.8Q353 -7.3 351.6 -1.1Q351.3 0 350.2 0H346.1Q344.7 0 345 -1.3ZM398.7 0.9Q395.1 0.9 393.1 -2.2Q391.1 -5.3 391.1 -11.3Q391.1 -17 392.7 -22.8Q394.3 -28.5 397.1 -33.7Q399.9 -38.9 403.5 -42.9Q407 -46.9 411 -49.2Q414.9 -51.6 418.8 -51.6Q420.7 -51.6 422.4 -50.9Q424.1 -50.1 425.2 -48.5Q425.8 -47.6 426.4 -47.6Q427 -47.6 427.6 -48.5Q428.7 -50.1 429.4 -50.5Q430.1 -51 430.7 -51Q432 -51 431.7 -49.6L422.8 -11.3Q421.3 -4.8 424.8 -4.8Q427.1 -4.8 429 -7.9Q430.8 -11 432.7 -17.5Q433 -18.6 434 -18.6Q434.7 -18.6 434.9 -18Q435.1 -17.4 434.9 -16.6Q433 -7.2 429.8 -3.1Q426.6 0.9 422.1 0.9Q418.2 0.9 416.6 -2.4Q414.9 -5.7 416.2 -11.4L417.5 -16.9Q417.7 -17.6 417.3 -17.7Q416.8 -17.8 416.5 -17.2Q411 -7.1 406.8 -3.1Q402.5 0.9 398.7 0.9ZM401.2 -4.2Q403.6 -4.2 406.5 -7.1Q409.4 -10 412.3 -14.6Q415.1 -19.2 417.5 -24.5Q419.9 -29.8 421.4 -34.7Q422.8 -39.6 422.8 -43Q422.8 -49.1 418.5 -49.1Q415.9 -49.1 413 -46.8Q410.1 -44.4 407.5 -40.4Q404.8 -36.4 402.7 -31.4Q400.5 -26.3 399.2 -20.9Q397.9 -15.4 397.9 -10.2Q397.9 -6.7 398.8 -5.5Q399.6 -4.2 401.2 -4.2Z"/>
-            </svg>
-            <!-- com o menu recolhido, fica só a ponta da fita -->
-            <svg class="logo-curta" viewBox="0 0 250 130" role="img" aria-label="Meia Página">
-                <path class="logo-ponta" d="M0 0H250L202 65L250 130H0Z"/>
-                <path class="logo-mp" transform="translate(30 92)" d="M25.9 -1Q25.4 -1 25 -1.3Q24.6 -1.6 24.6 -2.6L23.6 -63.6Q23.6 -64.3 23.2 -64.3Q22.7 -64.3 22.5 -63.7L7.8 -8.6Q7.1 -5.8 7.8 -4.4Q8.4 -2.9 10.8 -2.5L12 -2.3Q13.2 -2.2 13.2 -1.2Q13.2 0 11.3 0H-2.8Q-4.3 0 -4.3 -1Q-4.3 -2.1 -2.7 -2.3L-1.3 -2.5Q1.4 -2.9 2.7 -4.4Q4 -5.8 4.7 -8.6L19.8 -65.4Q20.3 -67.5 19.8 -68.2Q19.3 -68.9 17.1 -69.3L15.4 -69.6Q13.8 -69.9 13.8 -70.9Q13.8 -72 15.6 -72H27.6Q30.5 -72 30.5 -69L31.1 -19.3Q31.1 -18.6 31.6 -18.6Q32 -18.5 32.3 -19.1L56.5 -69.5Q57.7 -72 60.3 -72H72.4Q73.6 -72 73.6 -71Q73.6 -70 71.9 -69.7L69.5 -69.3Q67.3 -68.9 66.5 -68.2Q65.7 -67.5 65.2 -65.4L53.6 -6.6Q53.2 -4.5 53.7 -3.8Q54.1 -3.1 56.1 -2.7L57.8 -2.4Q58.8 -2.3 59.1 -2Q59.4 -1.6 59.4 -1.2Q59.4 0 57.6 0H39.8Q38.4 0 38.4 -1Q38.4 -2 40 -2.3L42.4 -2.7Q44.6 -3.1 45.5 -3.8Q46.3 -4.5 46.7 -6.6L58 -63.3Q58.2 -64 57.7 -64.2Q57.2 -64.3 56.9 -63.7L27.7 -2.6Q27.3 -1.6 26.9 -1.3Q26.4 -1 25.9 -1Z"/>
-                <path class="logo-mp" transform="translate(-73.9 92)" d="M182.3 0Q180.9 0 180.9 -1Q180.9 -2.1 182.9 -2.4L184.9 -2.7Q187.1 -3 187.9 -3.8Q188.8 -4.5 189.2 -6.6L202.8 -65.4Q203.2 -67.1 202.9 -68Q202.6 -68.9 200.3 -69.3L198.3 -69.7Q197 -70 197 -70.8Q197 -72 198.8 -72H218.3Q226.6 -72 231 -67.5Q235.4 -63 235.4 -56.2Q235.4 -49.9 232.2 -44.6Q228.9 -39.2 223.2 -35.9Q217.4 -32.6 209.7 -32.6H203.8Q202.2 -32.6 201.7 -30.9L196.1 -7Q195.6 -4.8 196.3 -4Q197.1 -3.2 199.6 -2.9L204.4 -2.3Q205.3 -2.2 205.3 -1.3Q205.3 0 203.5 0ZM204 -40.6Q203.4 -38 204.6 -36.5Q205.7 -35.1 209.4 -35.1Q214.4 -35.1 217.9 -37.2Q221.5 -39.3 223.8 -42.7Q226 -46 227.1 -49.9Q228.1 -53.7 228.1 -57.2Q228.1 -62.7 225.2 -66.1Q222.3 -69.5 216.7 -69.5Q210.6 -69.5 209.7 -65.5Z"/>
-            </svg>
-            </button>
+<body class="apresentacao">
+    <header class="topo" id="topo" tabindex="-1">
+        <a class="logo" href="./" aria-label="Meia Página, início">
+        <svg viewBox="-16 0 642 130" role="img" aria-label="Meia Página">
+            <path class="logo-ponta" d="M500 0H626L578 65L626 130H500Z"/>
+            <path class="logo-fita" d="M-16 0H501V130H-16Z"/>
+            <path class="logo-letra" transform="translate(35 92)" d="M25.9 -1Q25.4 -1 25 -1.3Q24.6 -1.6 24.6 -2.6L23.6 -63.6Q23.6 -64.3 23.2 -64.3Q22.7 -64.3 22.5 -63.7L7.8 -8.6Q7.1 -5.8 7.8 -4.4Q8.4 -2.9 10.8 -2.5L12 -2.3Q13.2 -2.2 13.2 -1.2Q13.2 0 11.3 0H-2.8Q-4.3 0 -4.3 -1Q-4.3 -2.1 -2.7 -2.3L-1.3 -2.5Q1.4 -2.9 2.7 -4.4Q4 -5.8 4.7 -8.6L19.8 -65.4Q20.3 -67.5 19.8 -68.2Q19.3 -68.9 17.1 -69.3L15.4 -69.6Q13.8 -69.9 13.8 -70.9Q13.8 -72 15.6 -72H27.6Q30.5 -72 30.5 -69L31.1 -19.3Q31.1 -18.6 31.6 -18.6Q32 -18.5 32.3 -19.1L56.5 -69.5Q57.7 -72 60.3 -72H72.4Q73.6 -72 73.6 -71Q73.6 -70 71.9 -69.7L69.5 -69.3Q67.3 -68.9 66.5 -68.2Q65.7 -67.5 65.2 -65.4L53.6 -6.6Q53.2 -4.5 53.7 -3.8Q54.1 -3.1 56.1 -2.7L57.8 -2.4Q58.8 -2.3 59.1 -2Q59.4 -1.6 59.4 -1.2Q59.4 0 57.6 0H39.8Q38.4 0 38.4 -1Q38.4 -2 40 -2.3L42.4 -2.7Q44.6 -3.1 45.5 -3.8Q46.3 -4.5 46.7 -6.6L58 -63.3Q58.2 -64 57.7 -64.2Q57.2 -64.3 56.9 -63.7L27.7 -2.6Q27.3 -1.6 26.9 -1.3Q26.4 -1 25.9 -1ZM77.4 0.9Q72.1 0.9 68.9 -3.2Q65.7 -7.4 65.7 -15Q65.7 -21.6 68.1 -28.1Q70.4 -34.6 74.2 -39.9Q78 -45.2 82.5 -48.4Q87.1 -51.6 91.4 -51.6Q96.1 -51.6 98.2 -49.4Q100.2 -47.1 100.2 -43.3Q100.2 -38.8 97.1 -34.4Q93.9 -29.9 88.2 -26.4Q82.6 -22.9 75 -21.2Q72.8 -20.7 72.7 -18.7Q72.6 -18 72.6 -17.2Q72.6 -16.5 72.6 -15.8Q72.6 -10.1 74.5 -7.2Q76.5 -4.3 79.9 -4.3Q83.7 -4.3 87.2 -7.8Q90.8 -11.3 93.2 -17.7Q93.5 -18.6 94.4 -18.6Q95 -18.6 95.2 -18.1Q95.3 -17.6 95.1 -16.9Q91.9 -8.1 87.3 -3.6Q82.8 0.9 77.4 0.9ZM73.7 -25Q73.5 -24.3 74 -23.9Q74.4 -23.4 75.1 -23.6Q81.3 -25.3 85.5 -28.8Q89.7 -32.2 91.8 -36.5Q94 -40.8 94 -44.9Q94 -49.1 90.7 -49.1Q87.8 -49.1 84.4 -45.7Q81 -42.3 78.1 -36.8Q75.2 -31.3 73.7 -25ZM117.7 -60.5Q115.8 -60.5 114.6 -61.9Q113.3 -63.2 113.3 -65.1Q113.3 -67.8 115 -69.4Q116.6 -71 118.7 -71Q120.7 -71 122.1 -69.8Q123.4 -68.5 123.4 -66.5Q123.4 -63.7 121.7 -62.1Q120 -60.5 117.7 -60.5ZM109.5 1Q106.2 1 104.8 -1.5Q103.4 -3.9 104.7 -9.5L112.1 -41.2Q112.6 -43.4 112.2 -44.7Q111.9 -45.9 110.4 -45.9Q108.6 -45.9 106.5 -43.2Q104.3 -40.6 101.6 -33.2Q101.2 -31.9 100.2 -31.9Q98.7 -31.9 99.4 -33.7Q101.6 -40.6 104.1 -44.5Q106.5 -48.4 109 -50Q111.5 -51.6 113.6 -51.6Q117.1 -51.6 118.5 -49.2Q119.9 -46.7 118.6 -41.1L111.2 -9.4Q110.7 -7.2 111.1 -6Q111.4 -4.7 112.9 -4.7Q114.7 -4.7 116.9 -7.3Q119 -10 121.7 -17.4Q122.1 -18.7 123.1 -18.7Q124.6 -18.7 123.9 -16.9Q121.8 -10.1 119.3 -6.2Q116.7 -2.2 114.2 -0.6Q111.7 1 109.5 1ZM133 0.9Q129.4 0.9 127.4 -2.2Q125.4 -5.3 125.4 -11.3Q125.4 -17 127 -22.8Q128.6 -28.5 131.4 -33.7Q134.2 -38.9 137.8 -42.9Q141.3 -46.9 145.2 -49.2Q149.2 -51.6 153.1 -51.6Q155 -51.6 156.7 -50.9Q158.4 -50.1 159.5 -48.5Q160.1 -47.6 160.7 -47.6Q161.3 -47.6 161.9 -48.5Q163 -50.1 163.7 -50.5Q164.4 -51 165 -51Q166.3 -51 166 -49.6L157.1 -11.3Q155.6 -4.8 159.1 -4.8Q161.4 -4.8 163.2 -7.9Q165.1 -11 167 -17.5Q167.3 -18.6 168.3 -18.6Q169 -18.6 169.2 -18Q169.4 -17.4 169.2 -16.6Q167.3 -7.2 164.1 -3.1Q160.9 0.9 156.4 0.9Q152.5 0.9 150.9 -2.4Q149.2 -5.7 150.5 -11.4L151.8 -16.9Q152 -17.6 151.6 -17.7Q151.1 -17.8 150.8 -17.2Q145.3 -7.1 141.1 -3.1Q136.8 0.9 133 0.9ZM135.5 -4.2Q137.9 -4.2 140.8 -7.1Q143.7 -10 146.6 -14.6Q149.4 -19.2 151.8 -24.5Q154.2 -29.8 155.7 -34.7Q157.1 -39.6 157.1 -43Q157.1 -49.1 152.8 -49.1Q150.2 -49.1 147.3 -46.8Q144.4 -44.4 141.8 -40.4Q139.1 -36.4 137 -31.4Q134.8 -26.3 133.5 -20.9Q132.2 -15.4 132.2 -10.2Q132.2 -6.7 133.1 -5.5Q133.9 -4.2 135.5 -4.2ZM182.3 0Q180.9 0 180.9 -1Q180.9 -2.1 182.9 -2.4L184.9 -2.7Q187.1 -3 187.9 -3.8Q188.8 -4.5 189.2 -6.6L202.8 -65.4Q203.2 -67.1 202.9 -68Q202.6 -68.9 200.3 -69.3L198.3 -69.7Q197 -70 197 -70.8Q197 -72 198.8 -72H218.3Q226.6 -72 231 -67.5Q235.4 -63 235.4 -56.2Q235.4 -49.9 232.2 -44.6Q228.9 -39.2 223.2 -35.9Q217.4 -32.6 209.7 -32.6H203.8Q202.2 -32.6 201.7 -30.9L196.1 -7Q195.6 -4.8 196.3 -4Q197.1 -3.2 199.6 -2.9L204.4 -2.3Q205.3 -2.2 205.3 -1.3Q205.3 0 203.5 0ZM204 -40.6Q203.4 -38 204.6 -36.5Q205.7 -35.1 209.4 -35.1Q214.4 -35.1 217.9 -37.2Q221.5 -39.3 223.8 -42.7Q226 -46 227.1 -49.9Q228.1 -53.7 228.1 -57.2Q228.1 -62.7 225.2 -66.1Q222.3 -69.5 216.7 -69.5Q210.6 -69.5 209.7 -65.5ZM238.3 0.9Q234.7 0.9 232.7 -2.2Q230.7 -5.3 230.7 -11.3Q230.7 -17 232.3 -22.8Q233.9 -28.5 236.7 -33.7Q239.5 -38.9 243.1 -42.9Q246.6 -46.9 250.6 -49.2Q254.5 -51.6 258.4 -51.6Q260.3 -51.6 262 -50.9Q263.7 -50.1 264.8 -48.5Q265.4 -47.6 266 -47.6Q266.6 -47.6 267.2 -48.5Q268.3 -50.1 269 -50.5Q269.7 -51 270.3 -51Q271.6 -51 271.3 -49.6L262.4 -11.3Q260.9 -4.8 264.4 -4.8Q266.7 -4.8 268.5 -7.9Q270.4 -11 272.3 -17.5Q272.6 -18.6 273.6 -18.6Q274.3 -18.6 274.5 -18Q274.7 -17.4 274.5 -16.6Q272.6 -7.2 269.4 -3.1Q266.2 0.9 261.7 0.9Q257.8 0.9 256.1 -2.4Q254.5 -5.7 255.8 -11.4L257.1 -16.9Q257.3 -17.6 256.9 -17.7Q256.4 -17.8 256.1 -17.2Q250.6 -7.1 246.4 -3.1Q242.1 0.9 238.3 0.9ZM240.8 -4.2Q243.2 -4.2 246.1 -7.1Q249 -10 251.9 -14.6Q254.7 -19.2 257.1 -24.5Q259.5 -29.8 260.9 -34.7Q262.4 -39.6 262.4 -43Q262.4 -49.1 258.1 -49.1Q255.5 -49.1 252.6 -46.8Q249.7 -44.4 247.1 -40.4Q244.4 -36.4 242.2 -31.4Q240.1 -26.3 238.8 -20.9Q237.5 -15.4 237.5 -10.2Q237.5 -6.7 238.4 -5.5Q239.2 -4.2 240.8 -4.2ZM253.3 -58.5Q251.5 -57.8 251 -59.1Q250.6 -60.1 252.3 -61.3L268 -72Q270.8 -74 272.8 -74Q274.8 -74 275.8 -73Q276.7 -72 276.7 -70.6Q276.7 -69.1 275.6 -68Q274.6 -66.9 271.6 -65.7ZM284.1 21.6Q276.2 21.6 272.1 18.7Q268 15.8 268 11.8Q268 8.3 270.8 5Q273.5 1.6 280.9 -2.7Q282 -3.3 282.1 -4.1Q282.3 -4.8 281.2 -5.5Q278.4 -7.3 277.9 -9.7Q277.3 -12.1 279.1 -13.1L286.7 -17.5Q287.7 -18 287.8 -18.8Q287.8 -19.5 286.7 -20.1Q284 -21.7 282.6 -24.7Q281.3 -27.6 281.3 -31.1Q281.3 -36.5 284 -41.2Q286.6 -45.8 291.1 -48.7Q295.5 -51.6 301 -51.6Q303.3 -51.6 304.9 -51Q306.1 -50.6 306.7 -51.8Q308.4 -55.5 311.1 -57.7Q313.7 -59.8 316.6 -59.8Q318.7 -59.8 319.9 -58.7Q321 -57.6 321 -55.7Q321 -53.8 319.9 -52.6Q318.8 -51.4 317.1 -51.4Q315.8 -51.4 315.1 -51.9Q314.5 -52.4 314 -52.9Q313.5 -53.4 312.4 -53.4Q310.2 -53.4 308.9 -50.9Q308.5 -50 308.7 -49.2Q308.9 -48.5 309.5 -47.7Q312.1 -44.3 312.1 -39.1Q312.1 -34.4 310.1 -30.1Q308 -25.9 304.5 -23Q300.9 -20 296.3 -19Q294.5 -18.6 293.1 -18.1Q291.6 -17.5 289.4 -16.1L285.4 -13.7Q283.9 -12.8 284.6 -11.5Q285.3 -10.1 288.5 -8.9L297.1 -5.7Q302.7 -3.7 304.9 -0.8Q307 2.1 307 6Q307 10.8 303.9 14.3Q300.7 17.8 295.5 19.7Q290.3 21.6 284.1 21.6ZM288 -29.3Q288 -24.7 289.4 -22.7Q290.7 -20.6 293.2 -20.6Q296.4 -20.6 299.2 -23.6Q301.9 -26.5 303.6 -31.2Q305.3 -35.8 305.3 -40.8Q305.3 -45.8 304 -47.7Q302.7 -49.5 300.1 -49.5Q297 -49.5 294.2 -46.5Q291.4 -43.6 289.7 -39Q288 -34.4 288 -29.3ZM285.2 19.1Q289.1 19.1 292.5 17.8Q295.9 16.5 298.1 14.1Q300.2 11.7 300.2 8.4Q300.2 5.1 298.6 3Q296.9 0.8 292.1 -1L290.2 -1.7Q288.4 -2.4 286.6 -2.2Q284.8 -2 283.2 -1.2Q277.8 1.8 275.9 4.4Q274 7 274 10.1Q274 13.8 276.7 16.5Q279.4 19.1 285.2 19.1ZM333.3 -60.5Q331.4 -60.5 330.2 -61.9Q328.9 -63.2 328.9 -65.1Q328.9 -67.8 330.6 -69.4Q332.2 -71 334.3 -71Q336.3 -71 337.7 -69.8Q339 -68.5 339 -66.5Q339 -63.7 337.3 -62.1Q335.6 -60.5 333.3 -60.5ZM325.1 1Q321.8 1 320.4 -1.5Q319 -3.9 320.3 -9.5L327.7 -41.2Q328.2 -43.4 327.9 -44.7Q327.5 -45.9 326 -45.9Q324.2 -45.9 322.1 -43.2Q319.9 -40.6 317.2 -33.2Q316.8 -31.9 315.8 -31.9Q314.3 -31.9 315 -33.7Q317.2 -40.6 319.7 -44.5Q322.1 -48.4 324.6 -50Q327.1 -51.6 329.2 -51.6Q332.7 -51.6 334.1 -49.2Q335.5 -46.7 334.2 -41.1L326.8 -9.4Q326.3 -7.2 326.7 -6Q327 -4.7 328.5 -4.7Q330.3 -4.7 332.5 -7.3Q334.6 -10 337.3 -17.4Q337.7 -18.7 338.7 -18.7Q340.2 -18.7 339.5 -16.9Q337.4 -10.1 334.9 -6.2Q332.3 -2.2 329.8 -0.6Q327.3 1 325.1 1ZM345 -1.3 354.5 -41.2Q355 -43.4 354.7 -44.7Q354.3 -45.9 352.8 -45.9Q351 -45.9 348.9 -43.2Q346.7 -40.6 344 -33.2Q343.6 -31.9 342.6 -31.9Q341.1 -31.9 341.8 -33.7Q344 -40.6 346.5 -44.5Q348.9 -48.4 351.4 -50Q353.9 -51.6 356 -51.6Q359.3 -51.6 360.7 -49.2Q362.1 -46.7 360.8 -41.1L358.3 -30.3Q358.2 -29.6 358.6 -29.5Q359 -29.4 359.3 -30Q363.2 -38.1 366.8 -42.9Q370.4 -47.6 373.6 -49.6Q376.8 -51.6 379.4 -51.6Q383.1 -51.6 384.8 -48.6Q386.5 -45.6 384.8 -39.4L377.2 -10.4Q376.5 -7.6 377.1 -6.2Q377.7 -4.8 379.3 -4.8Q381.3 -4.8 383.3 -7.5Q385.2 -10.1 387.3 -17.5Q387.6 -18.6 388.6 -18.6Q389.4 -18.6 389.6 -18Q389.7 -17.4 389.5 -16.6Q387.6 -9.8 385.4 -6Q383.2 -2.1 381 -0.6Q378.7 0.9 376.4 0.9Q372.8 0.9 371 -2.1Q369.2 -5.1 370.8 -11.4L378.5 -40.4Q379.6 -44.3 378.9 -45.8Q378.1 -47.3 376.7 -47.3Q374.5 -47.3 371.7 -44.6Q368.9 -41.8 366 -37.1Q363.1 -32.3 360.3 -26.3Q357.5 -20.3 355.3 -13.8Q353 -7.3 351.6 -1.1Q351.3 0 350.2 0H346.1Q344.7 0 345 -1.3ZM398.7 0.9Q395.1 0.9 393.1 -2.2Q391.1 -5.3 391.1 -11.3Q391.1 -17 392.7 -22.8Q394.3 -28.5 397.1 -33.7Q399.9 -38.9 403.5 -42.9Q407 -46.9 411 -49.2Q414.9 -51.6 418.8 -51.6Q420.7 -51.6 422.4 -50.9Q424.1 -50.1 425.2 -48.5Q425.8 -47.6 426.4 -47.6Q427 -47.6 427.6 -48.5Q428.7 -50.1 429.4 -50.5Q430.1 -51 430.7 -51Q432 -51 431.7 -49.6L422.8 -11.3Q421.3 -4.8 424.8 -4.8Q427.1 -4.8 429 -7.9Q430.8 -11 432.7 -17.5Q433 -18.6 434 -18.6Q434.7 -18.6 434.9 -18Q435.1 -17.4 434.9 -16.6Q433 -7.2 429.8 -3.1Q426.6 0.9 422.1 0.9Q418.2 0.9 416.6 -2.4Q414.9 -5.7 416.2 -11.4L417.5 -16.9Q417.7 -17.6 417.3 -17.7Q416.8 -17.8 416.5 -17.2Q411 -7.1 406.8 -3.1Q402.5 0.9 398.7 0.9ZM401.2 -4.2Q403.6 -4.2 406.5 -7.1Q409.4 -10 412.3 -14.6Q415.1 -19.2 417.5 -24.5Q419.9 -29.8 421.4 -34.7Q422.8 -39.6 422.8 -43Q422.8 -49.1 418.5 -49.1Q415.9 -49.1 413 -46.8Q410.1 -44.4 407.5 -40.4Q404.8 -36.4 402.7 -31.4Q400.5 -26.3 399.2 -20.9Q397.9 -15.4 397.9 -10.2Q397.9 -6.7 398.8 -5.5Q399.6 -4.2 401.2 -4.2Z"/>
+        </svg>
             <span class="beta" title="Site em fase de testes">Beta</span>
-        </h1>
-        <nav class="abas" role="tablist" aria-label="Seções do planner">
-            <button type="button" role="tab" class="item ativo" data-aba="calendario" aria-controls="aba-calendario" aria-selected="true" title="Calendário">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.500" rx="3"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/></svg>
-                <span class="nome">Calendário</span>
-            </button>
-            <button type="button" role="tab" class="item" data-aba="dia" aria-controls="aba-dia" aria-selected="false" title="Meu dia e semana">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.500" width="14" height="17" rx="3"/><path d="M8.500 9l1.300 1.300 2.200-2.500M14.500 9h1M8.500 15l1.300 1.300 2.200-2.500M14.500 15h1"/></svg>
-                <span class="nome">Meu dia<span class="extra"> e semana</span></span>
-            </button>
-            <button type="button" role="tab" class="item" data-aba="pomodoro" aria-controls="aba-pomodoro" aria-selected="false" title="Pomodoro">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.500" r="7"/><path d="M12 9.500v4l2.500 1.500M9.500 3.500h5"/></svg>
-                <span class="nome">Pomodoro</span>
-            </button>
+        </a>
+        <nav aria-label="Nesta página">
+            <a href="#recursos">Recursos</a>
+            <a href="#foco">Foco</a>
+            <a href="#duvidas">Dúvidas</a>
         </nav>
-        <div class="ajustes">
-            <button type="button" class="item" id="musica-abrir" title="Música e sons" aria-expanded="false" aria-controls="musica">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 15v-3a7.500 7.500 0 0 1 15 0v3"/><rect x="3.500" y="13.500" width="4.500" height="6.500" rx="2"/><rect x="16" y="13.500" width="4.500" height="6.500" rx="2"/><path class="nota" d="M11 17.500V12l3 1"/><circle class="nota" cx="10.200" cy="17.500" r="1"/></svg>
-                <span class="nome">Sons</span>
-            </button>
-            <a class="item" id="conta-abrir" href="entrar.html" hidden>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20c.5-4 3.500-6 7.500-6s7 2 7.500 6"/></svg>
-                <span class="nome">Conta</span>
-            </a>
-            <button type="button" class="item" id="paleta-alternar">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16c1.800 0 2-1.300 1.500-2.300-.6-1.300.2-2.700 1.700-2.700H17c2 0 3-1.400 3-3.200C20 7.200 16.500 4 12 4Z"/><path class="tintas" d="M8 12.500h.01M10 8.500h.01M14.500 8.500h.01"/></svg>
-                <span class="nome">Cores</span>
-            </button>
-            <button type="button" class="item" id="tema-alternar">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path class="lua" d="M19.500 14.200A8 8 0 1 1 9.800 4.500a6.500 6.500 0 0 0 9.700 9.700Z"/><path class="sol" d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M5.600 18.400l1.100-1.100M17.300 6.700l1.100-1.100"/><circle class="sol" cx="12" cy="12" r="4"/></svg>
-                <span class="nome"><span class="lua">Modo escuro</span><span class="sol">Modo claro</span></span>
-            </button>
+        <div class="acesso">
+            <a class="link-entrar" href="entrar.html" data-sem-conta>Entrar</a>
+            <a class="acao" href="entrar.html#cadastro" data-sem-conta>Criar conta</a>
+            <a class="acao" href="planner.html" data-com-conta hidden>Abrir meu planner</a>
         </div>
     </header>
 
-    <main class="container">
-        <div class="aba" id="aba-calendario" role="tabpanel">
-            <div class="topo-mes">
-                <p class="titulo-grande" data-titulo-extenso></p>
-                <p class="texto-resumo" data-resumo></p>
+    <main>
+        <section class="abertura">
+            <div class="abertura-texto">
+                <h1>Seu dia cabe em meia página</h1>
+                <p>Anote o que importa, foque em uma coisa de cada vez e termine o dia sabendo o que fez. Calendário, Pomodoro e sons em um planner só, de graça.</p>
+                <div class="botoes">
+                    <a class="acao grande" href="entrar.html#cadastro" data-sem-conta>Criar conta grátis</a>
+                    <a class="acao vazada grande" href="entrar.html" data-sem-conta>Já tenho conta</a>
+                    <a class="acao grande" href="planner.html" data-com-conta hidden>Abrir meu planner</a>
+                </div>
+                <p class="miudo" data-sem-conta>Só com o e-mail. Sem senha e sem cartão.</p>
             </div>
-            <div class="moldura">
-            <section class="painel-calendario">
-                <div class="calendario-cabecalho">
-                    <h2 id="mes-calendario"></h2>
-                    <div class="setas">
-                        <button type="button" id="mes-anterior" aria-label="Mês anterior">&#8249;</button>
-                        <button type="button" id="proximo-mes" aria-label="Próximo mês">&#8250;</button>
-                    </div>
+            <div class="demo" id="demo">
+                <div class="demo-topo">
+                    <h2>Hoje</h2>
+                    <p id="demo-conta" role="status"></p>
                 </div>
-                <div class="nomes-semana"><span>Segunda</span><span>Terça</span><span>Quarta</span><span>Quinta</span><span>Sexta</span><span>Sábado</span><span>Domingo</span></div>
-                <div class="calendario-mes" id="calendario-mes"></div>
-            </section>
-
-            <aside class="painel-lateral" aria-label="Dia selecionado">
-                <div class="lateral-topo">
-                    <h2 data-titulo-curto></h2>
-                    <button type="button" class="tempo-lateral" data-tempo data-abrir-pomodoro title="Abrir Pomodoro">25:00</button>
-                    <button type="button" class="principal" data-iniciar>Iniciar</button>
-                </div>
-                <div class="listas-lateral rolavel">
-                    <section>
-                        <h3>Durante o dia</h3>
-                        <div data-lista="dia"></div>
-                    </section>
-                    <section>
-                        <h3>Durante a noite</h3>
-                        <div data-lista="noite"></div>
-                    </section>
-                </div>
-                <form class="form-rapido">
-                    <input type="text" name="nome" placeholder="Nova atividade" aria-label="Nova atividade" required>
-                    <input type="time" name="horario" aria-label="Horário (opcional)">
-                    <select name="periodo" aria-label="Período">
-                        <option value="dia">Dia</option>
-                        <option value="noite">Noite</option>
-                    </select>
+                <div class="demo-barra" aria-hidden="true"><i></i></div>
+                <ul id="demo-lista"></ul>
+                <form id="demo-form">
+                    <input type="text" id="demo-nome" maxlength="40" placeholder="O que mais tem para hoje?" aria-label="Nova atividade de teste" autocomplete="off" required>
                     <button type="submit">Adicionar</button>
                 </form>
-            </aside>
+                <p class="miudo">Pode mexer: é uma demonstração e nada fica salvo.</p>
             </div>
-        </div>
+        </section>
 
-        <div class="aba" id="aba-dia" role="tabpanel" hidden>
-            <section class="faixa">
-                <div class="faixa-titulo">
-                    <h2><span class="so-largo">Sua semana, de </span><span id="semana-titulo"></span></h2>
-                    <p class="texto-resumo" data-resumo></p>
-                </div>
-                <form class="form-rapido" id="form-semana">
-                    <input type="text" name="nome" placeholder="Nova atividade" aria-label="Nova atividade" required>
-                    <input type="time" name="horario" aria-label="Horário (opcional)">
-                    <select name="periodo" aria-label="Período">
-                        <option value="dia">Dia</option>
-                        <option value="noite">Noite</option>
-                    </select>
-                    <button type="submit">Adicionar</button>
-                </form>
-                <div class="faixa-controles">
-                    <label for="data-planejamento">Ir para a data</label>
-                    <input type="date" id="data-planejamento" min="2000-01-01" max="2100-12-31">
-                    <div class="setas">
-                        <button type="button" id="semana-anterior" aria-label="Semana anterior">&#8249;</button>
-                        <button type="button" id="semana-hoje">Hoje</button>
-                        <button type="button" id="proxima-semana" aria-label="Próxima semana">&#8250;</button>
-                    </div>
-                </div>
-            </section>
-            <div class="semana-colunas" id="semana-colunas"></div>
-        </div>
-
-        <div class="aba" id="aba-pomodoro" role="tabpanel" hidden>
-            <section class="pomo-tempo">
-                <p id="status-pomodoro" aria-live="polite">Pronto para focar</p>
-                <div id="tempo-display" role="timer">25:00</div>
-                <label class="pomo-alvo">Focar em <select id="alvo"></select></label>
-                <p class="ciclos"><span id="ciclos-pontos" aria-hidden="true"><i></i><i></i><i></i><i></i></span> <span id="ciclos-texto"></span></p>
-                <div class="pomo-botoes">
-                    <button type="button" id="btn-iniciar" class="principal">Iniciar</button>
-                    <button type="button" id="btn-resetar">Zerar</button>
-                </div>
-                <div class="pomo-tempos"><fieldset><legend>Foco</legend><input type="number" id="foco-min" value="25" min="0" max="600" aria-label="Foco: minutos"> min <input type="number" id="foco-seg" value="0" min="0" max="59" aria-label="Foco: segundos"> s</fieldset><fieldset><legend>Pausa</legend><input type="number" id="pausa-min" value="5" min="0" max="600" aria-label="Pausa: minutos"> min <input type="number" id="pausa-seg" value="0" min="0" max="59" aria-label="Pausa: segundos"> s</fieldset><fieldset><legend>Pausa longa</legend><input type="number" id="longa-min" value="15" min="1" max="600" aria-label="Pausa longa: minutos"> min</fieldset></div>
-            </section>
-            <div class="relogio-area">
-                <div class="relogio" id="relogio">
-                    <div class="vela" aria-hidden="true"><div class="cera"><svg class="chama" viewBox="0 0 80 120"><path class="pavio" d="M40 92V122"/><g><path class="fogo" d="M40 4C46 26 64 44 62 68C61 84 52 95 40 95C28 95 19 84 18 68C17 50 34 32 40 4Z"/><path class="miolo" d="M41 44C44 56 52 64 51 76C50 86 46 91 40 91C34 91 30 86 30 78C30 66 39 58 41 44Z"/></g></svg></div><div class="prato"></div></div>
-                    <svg viewBox="0 0 120 120" aria-hidden="true">
-                        <circle cx="60" cy="60" r="54" class="trilho"/>
-                        <circle cx="60" cy="60" r="54" class="anel" id="anel" pathLength="100"/>
-                    </svg>
-                    <div class="relogio-centro"><div class="carinha" id="carinha" aria-hidden="true">◕ ‿ ◕</div></div>
+        <section class="recursos" id="recursos" aria-labelledby="recursos-titulo">
+            <div class="faixa-titulo">
+                <h2 id="recursos-titulo">Tudo o que o seu dia pede, no mesmo lugar</h2>
+                <div class="setas">
+                    <button type="button" id="anterior" aria-label="Recurso anterior">‹</button>
+                    <button type="button" id="proximo" aria-label="Próximo recurso">›</button>
                 </div>
             </div>
-            <aside class="pomo-lateral">
-                <section class="escolha-objeto">
-                    <h3>Objeto</h3>
-                    <div class="objetos" role="group" aria-label="Objeto do Pomodoro">
-                        <button type="button" data-estilo="vela" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="11" width="8" height="10" rx="1.500"/><path d="M12 3c3 3 2 6 0 6s-3-3 0-6z"/></svg> Vela</button>
-                        <button type="button" data-estilo="fofo" aria-pressed="true"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 10v3h3M4 6l3-3M20 6l-3-3"/></svg> Relógio</button>
-                    </div>
-                </section>
-                <h2 data-titulo-dia></h2>
-                <div class="listas-lateral rolavel">
-                    <section>
-                        <h3>Durante o dia</h3>
-                        <div data-lista="dia"></div>
-                    </section>
-                    <section>
-                        <h3>Durante a noite</h3>
-                        <div data-lista="noite"></div>
-                    </section>
-                </div>
-                <form class="form-rapido">
-                    <input type="text" name="nome" placeholder="Nova atividade" aria-label="Nova atividade" required>
-                    <input type="time" name="horario" aria-label="Horário (opcional)">
-                    <select name="periodo" aria-label="Período">
-                        <option value="dia">Dia</option>
-                        <option value="noite">Noite</option>
-                    </select>
-                    <button type="submit">Adicionar</button>
-                </form>
-            </aside>
-        </div>
+            <div class="guias" role="group" aria-label="Escolher um recurso">
+                <button type="button" data-ir="0" aria-current="true">Calendário</button>
+                <button type="button" data-ir="1">Semana</button>
+                <button type="button" data-ir="2">Pomodoro</button>
+                <button type="button" data-ir="3">Sons</button>
+                <button type="button" data-ir="4">Avisos</button>
+                <button type="button" data-ir="5">No celular</button>
+            </div>
+            <ul class="trilho" id="trilho" tabindex="0" aria-label="Recursos do planner">
+                    <li class="slide" id="recurso-0">
+                        <div class="slide-texto">
+                            <h3>O mês inteiro em uma olhada</h3>
+                            <p>Atividades do dia em rosa, da noite em verde. Clique em uma data e veja o que ela pede de você.</p>
+                        </div>
+                        <div class="foto"><img src="fotos/calendario.webp" alt="Calendário do mês com as atividades de cada dia" width="1568" height="1008" loading="lazy" decoding="async"></div>
+                    </li>
+                    <li class="slide" id="recurso-1">
+                        <div class="slide-texto">
+                            <h3>A semana sem surpresa</h3>
+                            <p>Sete colunas, um dia aberto. O que se repete, como a aula de toda terça, você anota uma vez só.</p>
+                        </div>
+                        <div class="foto"><img src="fotos/semana.webp" alt="Semana com o dia de hoje aberto no meio" width="1568" height="1008" loading="lazy" decoding="async"></div>
+                    </li>
+                    <li class="slide" id="recurso-2">
+                        <div class="slide-texto">
+                            <h3>Foco com hora para acabar</h3>
+                            <p>Acenda a vela, escolha a atividade e trabalhe até ela derreter. O tempo dedicado fica anotado em cada tarefa.</p>
+                        </div>
+                        <div class="foto"><img src="fotos/pomodoro.webp" alt="Pomodoro no modo escuro, com uma vela acesa" width="1568" height="1008" loading="lazy" decoding="async"></div>
+                    </li>
+                    <li class="slide" id="recurso-3">
+                        <div class="slide-texto">
+                            <h3>O barulho certo para concentrar</h3>
+                            <p>Rádio lo-fi e oito sons para misturar: chuva, ondas, café, lareira. Eles desligam sozinhos quando você quiser.</p>
+                        </div>
+                        <div class="foto"><img src="fotos/sons.webp" alt="Janela de sons com rádio lo-fi, chuva, ondas e outros" width="1568" height="1008" loading="lazy" decoding="async"></div>
+                    </li>
+                    <li class="slide" id="recurso-4">
+                        <div class="slide-texto">
+                            <h3>Um toque discreto na hora certa</h3>
+                            <p>Chegou o horário? Um aviso aparece no canto da tela por alguns segundos e some. Sem barulho.</p>
+                        </div>
+                        <div class="foto"><img src="fotos/aviso.webp" alt="Aviso de que está na hora de uma atividade" width="1568" height="1008" loading="lazy" decoding="async"></div>
+                    </li>
+                    <li class="slide slide-celular" id="recurso-5">
+                        <div class="slide-texto">
+                            <h3>O mesmo planner no seu bolso</h3>
+                            <p>Anote no computador e confira no celular. Com a sua conta, tudo aparece igual nos dois.</p>
+                        </div>
+                        <div class="foto"><img src="fotos/celular.webp" alt="Planner aberto na tela de um celular" width="780" height="1560" loading="lazy" decoding="async"></div>
+                    </li>
+            </ul>
+        </section>
+
+        <section class="foco" id="foco">
+            <div class="foco-vela" id="vela" aria-hidden="true"><div class="vela-cera"><svg class="chama" viewBox="0 0 80 120"><path class="pavio" d="M40 92V122"/><g><path class="fogo" d="M40 4C46 26 64 44 62 68C61 84 52 95 40 95C28 95 19 84 18 68C17 50 34 32 40 4Z"/><path class="miolo" d="M41 44C44 56 52 64 51 76C50 86 46 91 40 91C34 91 30 86 30 78C30 66 39 58 41 44Z"/></g></svg></div><div class="vela-prato"></div></div>
+            <div class="foco-texto">
+                <h2>Uma vela, uma tarefa</h2>
+                <p>Em vez de um relógio te apressando, uma vela que derrete no seu ritmo. Quando ela acaba, é hora da pausa. Quatro rodadas depois, uma pausa maior.</p>
+                <output id="vela-tempo" for="vela-controle">25:00</output>
+                <label for="vela-controle">Arraste para ver o tempo passar</label>
+                <input type="range" id="vela-controle" min="0" max="25" step="1" value="0">
+                <p id="vela-aviso">Hora de focar</p>
+            </div>
+        </section>
+
+        <section class="detalhes" aria-labelledby="detalhes-titulo">
+            <h2 id="detalhes-titulo">Pequenos cuidados que mudam a rotina</h2>
+            <ul>
+                <li><h3>Nada fica para trás</h3><p>O que você não fez ontem pode vir para hoje com um clique.</p><span>Dentista</span></li>
+                <li><h3>Hábitos no automático</h3><p>Escolha os dias da semana, e a atividade aparece sozinha.</p><span class="noite">Ler 20 páginas</span></li>
+                <li><h3>Claro ou escuro</h3><p>Troque as cores do planner para combinar com você e com a hora.</p><span>Café da manhã</span></li>
+                <li><h3>Abre sem internet</h3><p>No metrô ou no avião, seu dia continua à mão.</p><span class="noite">Aula de inglês</span></li>
+            </ul>
+        </section>
+
+        <section class="passos" aria-labelledby="passos-titulo">
+            <h2 id="passos-titulo">Comece em menos tempo do que um café</h2>
+            <ol>
+                <li><h3>Digite seu e-mail</h3><p>É só isso que pedimos.</p></li>
+                <li><h3>Use o código que chegar</h3><p>Não há senha para criar nem para esquecer.</p></li>
+                <li><h3>Anote a primeira atividade</h3><p>Seu planner já abre no dia de hoje.</p></li>
+            </ol>
+        </section>
+
+        <section class="duvidas" id="duvidas" aria-labelledby="duvidas-titulo">
+            <h2 id="duvidas-titulo">Dúvidas comuns</h2>
+            <div>
+            <details>
+                <summary>É grátis?</summary>
+                <p>Sim. Você cria a conta só com o e-mail e usa todos os recursos sem pagar nada.</p>
+            </details>
+            <details>
+                <summary>Preciso instalar alguma coisa?</summary>
+                <p>Não. Ele abre no navegador do computador e do celular. Se preferir, dá para adicionar à tela inicial e usar como um aplicativo.</p>
+            </details>
+            <details>
+                <summary>Funciona sem internet?</summary>
+                <p>Sim. Depois do primeiro acesso com a sua conta, o planner abre sem conexão. O que você mudar é enviado quando a internet voltar. Só a rádio precisa dela o tempo todo.</p>
+            </details>
+            <details>
+                <summary>O que acontece com o que eu escrevo?</summary>
+                <p>Fica na sua conta, e as outras pessoas que usam o site não veem. Nada é vendido nem usado em anúncios. Você pode excluir tudo quando quiser. Os detalhes estão na <a href="privacidade.html">página de privacidade</a>.</p>
+            </details>
+            <details>
+                <summary>Por que está escrito Beta?</summary>
+                <p>Porque o Meia Página é novo e ainda está sendo ajustado. Achou algo estranho ou teve uma ideia? Escreva para <a href="mailto:contato@meiapagina.com.br">contato@meiapagina.com.br</a>.</p>
+            </details>
+            </div>
+        </section>
+
+        <section class="convite">
+            <h2>Amanhã começa com o que você anota hoje</h2>
+            <div class="botoes">
+                <a class="acao grande" href="entrar.html#cadastro" data-sem-conta>Criar conta grátis</a>
+                <a class="acao vazada grande" href="entrar.html" data-sem-conta>Já tenho conta</a>
+                <a class="acao grande" href="planner.html" data-com-conta hidden>Abrir meu planner</a>
+            </div>
+        </section>
     </main>
 
-    <div class="modal-edicao" id="modal-edicao" hidden>
-        <div class="conteudo-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal">
-            <div class="cabecalho-modal">
-                <div>
-                    <h2 id="titulo-modal">Editar atividade</h2>
-                    <p>Faça as alterações necessárias.</p>
-                </div>
-                <button type="button" class="fechar-modal" id="fechar-modal" aria-label="Fechar janela">&times;</button>
-            </div>
-            <form id="form-edicao" class="formulario-edicao">
-                <label for="editar-nome">Nome da atividade</label>
-                <textarea id="editar-nome" placeholder="Digite sua atividade..." required></textarea>
-                <div class="linha-edicao">
-                    <div>
-                        <label for="editar-data">Data</label>
-                        <input type="date" id="editar-data" min="2000-01-01" max="2100-12-31" required>
-                    </div>
-                    <div>
-                        <label for="editar-periodo">Período</label>
-                        <select id="editar-periodo">
-                            <option value="dia">Dia</option>
-                            <option value="noite">Noite</option>
-                        </select>
-                    </div>
-                </div>
-                <label for="editar-horario">Horário (opcional)</label>
-                <input type="time" id="editar-horario">
-                <div id="campo-alcance" class="campo-alcance" hidden>
-                    <label for="editar-alcance">Aplicar as mudanças</label>
-                    <select id="editar-alcance">
-                        <option value="dia">Só neste dia</option>
-                        <option value="proximos">Neste e nos próximos</option>
-                    </select>
-                </div>
-                <fieldset class="editar-dias" id="editar-dias">
-                    <legend>Repetir toda semana (opcional)</legend>
-                    <div>
-                        <label><input type="checkbox" value="1" aria-label="Segunda"><span aria-hidden="true">S</span></label>
-                        <label><input type="checkbox" value="2" aria-label="Terça"><span aria-hidden="true">T</span></label>
-                        <label><input type="checkbox" value="3" aria-label="Quarta"><span aria-hidden="true">Q</span></label>
-                        <label><input type="checkbox" value="4" aria-label="Quinta"><span aria-hidden="true">Q</span></label>
-                        <label><input type="checkbox" value="5" aria-label="Sexta"><span aria-hidden="true">S</span></label>
-                        <label><input type="checkbox" value="6" aria-label="Sábado"><span aria-hidden="true">S</span></label>
-                        <label><input type="checkbox" value="0" aria-label="Domingo"><span aria-hidden="true">D</span></label>
-                        <button type="button" id="todo-dia">Todo dia</button>
-                    </div>
-                </fieldset>
-                <div class="botoes-modal">
-                    <button type="button" id="cancelar-edicao" class="botao-cancelar">Cancelar</button>
-                    <button type="submit" class="botao-salvar">Salvar alterações</button>
-                </div>
-            </form>
+    <footer class="rodape">
+        <div class="rodape-partes">
+            <nav aria-label="Rodapé">
+                <a href="privacidade.html">Política de privacidade</a>
+                <a href="privacidade.html#cookies">Política de cookies</a>
+                <a href="privacidade.html#pedidos">Excluir meus dados</a>
+                <button type="button" data-cookies>Preferências de cookies</button>
+                <a href="mailto:contato@meiapagina.com.br">Contato</a>
+            </nav>
+            <p>Responsável pelos dados: Yara Torres. Pedidos sobre privacidade: <a href="mailto:privacidade@meiapagina.com.br">privacidade@meiapagina.com.br</a></p>
+            <p>© 2027 Meia Página, por Yara Torres. Todos os direitos reservados.</p>
         </div>
-    </div>
-
-    <dialog class="confirmar" id="confirmar" aria-labelledby="confirmar-titulo">
-        <form method="dialog">
-            <h2 id="confirmar-titulo">Tem certeza?</h2>
-            <div class="confirmar-botoes">
-                <button type="submit" value="sim">Sim</button>
-                <button type="submit" value="proximos" hidden>Deste e dos próximos</button>
-                <button type="submit" value="nao" class="nao" autofocus>Não</button>
-            </div>
-        </form>
-    </dialog>
-
-    <p id="erro-salvar" role="alert" hidden>Não consegui salvar neste aparelho. Libere espaço no navegador antes de fechar o planner.</p>
-
-    <div class="mini" id="mini" hidden>
-        <span aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span>
-        <button type="button" id="mini-tempo" title="Abrir Pomodoro">25:00</button>
-        <button type="button" id="mini-play" aria-label="Pausar">❚❚</button>
-    </div>
-
-    <section class="musica" id="musica" aria-label="Música e sons" hidden>
-        <div class="musica-topo">
-            <button type="button" id="musica-radio" aria-label="Tocar rádio">
-                <svg viewBox="0 0 22 22" aria-hidden="true"><path class="tocar" d="M6 3L19 11L6 19Z"/><path class="pausar" d="M5 3H9V19H5ZM13 3H17V19H13Z"/></svg>
-            </button>
-            <div>
-                <h2>Rádio lo-fi</h2>
-                <p id="musica-status" aria-live="polite">Pausada</p>
-            </div>
-            <button type="button" id="musica-fechar" aria-label="Fechar painel (o som continua)" title="Fechar (o som continua)">
-                <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2L12 12M12 2L2 12"/></svg>
-            </button>
-        </div>
-        <div class="musica-sons" role="group" aria-label="Sons ambientes">
-            <button type="button" data-som="chuva" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><g style="fill:var(--som-chuva)"><path d="M80 8C90 26 98 34 98 46A18 18 0 0 1 62 46C62 34 70 26 80 8Z"/><path d="M44 52C53 68 60 75 60 86A16 16 0 0 1 28 86C28 75 35 68 44 52Z"/><path d="M116 52C125 68 132 75 132 86A16 16 0 0 1 100 86C100 75 107 68 116 52Z"/></g></svg></i>Chuva</button>
-            <button type="button" data-som="trovao" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><path d="M92 4L44 68H74L62 116L116 48H84Z" style="fill:var(--som-fogo)"/></svg></i>Trovão</button>
-            <button type="button" data-som="vento" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><g fill="none" stroke="#FFFDFD" stroke-width="8" stroke-linecap="round"><path d="M22 48H96A17 17 0 1 0 79 31"/><path d="M34 68H124A16 16 0 1 1 108 84"/><path d="M22 88H74A12 12 0 1 1 62 100"/></g></svg></i>Vento</button>
-            <button type="button" data-som="ondas" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><path d="M14 50Q31 28 47 46T80 46T113 46T146 50V104H14Z" style="fill:var(--som-onda-1)"/><path d="M14 68Q31 50 47 66T80 66T113 66T146 68V104H14Z" style="fill:var(--som-onda-2)"/><path d="M14 88Q31 72 47 86T80 86T113 86T146 88V104H14Z" style="fill:var(--som-onda-3)"/></svg></i>Ondas</button>
-            <button type="button" data-som="fogo" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><path d="M80 6C92 30 112 42 112 68C112 88 98 98 80 98C62 98 48 88 48 68C48 50 70 34 80 6Z" style="fill:var(--som-fogo)"/><path d="M81 46C88 58 96 64 96 77C96 90 89 95 80 95C71 95 64 90 64 78C64 66 76 60 81 46Z" fill="#FFF6E2"/><path d="M42 110L118 94M42 94L118 110" style="stroke:var(--som-lenha)" stroke-width="10" stroke-linecap="round"/></svg></i>Fogo</button>
-            <button type="button" data-som="cafe" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><path d="M62 12Q54 20 62 28T62 42M84 12Q76 20 84 28T84 42" fill="none" stroke="#FFFDFD" stroke-width="5" stroke-linecap="round"/><path d="M106 60H116A13 13 0 0 1 116 86H102" fill="none" stroke="#FFFDFD" stroke-width="8"/><path d="M38 50H108V72A30 30 0 0 1 78 102H68A30 30 0 0 1 38 72Z" fill="#FFFDFD"/><path d="M38 50H108V60H38Z" style="fill:var(--som-cafe)"/><path d="M30 110H116" style="stroke:var(--som-cafe)" stroke-width="7" stroke-linecap="round"/></svg></i>Café</button>
-            <button type="button" data-som="marrom" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><circle cx="80" cy="60" r="48" style="fill:var(--som-cafe)"/><path d="M44 60Q53 34 62 60T80 60T98 60T116 60" fill="none" stroke="#FFFDFD" stroke-width="6" stroke-linecap="round"/></svg></i>Ruído marrom</button>
-            <button type="button" data-som="rosa" aria-pressed="false"><i><svg viewBox="0 0 160 120" aria-hidden="true"><circle cx="80" cy="60" r="48" style="fill:var(--som-rosa)"/><path d="M44 60H54L61 42L71 80L81 34L91 84L99 50L105 60H116" fill="none" style="stroke:var(--som-traco)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Ruído rosa</button>
-        </div>
-        <label class="musica-volume">Volume <input type="range" id="musica-volume" min="0" max="100" value="70"></label>
-        <select id="musica-timer" aria-label="Desligar sozinho">
-            <option value="0">Não desligar sozinho</option>
-            <option value="15">Desligar em 15 minutos</option>
-            <option value="30">Desligar em 30 minutos</option>
-            <option value="45">Desligar em 45 minutos</option>
-            <option value="60">Desligar em 60 minutos</option>
-            <option value="90">Desligar em 90 minutos</option>
-        </select>
-    </section>
-
-    <div id="aviso-hora" role="status"></div>
-    <footer>
-        <p>Meia Página • Um dia de cada vez.</p>
+        <a class="voltar-topo" id="voltar-topo" href="#topo" aria-label="Voltar ao topo" title="Voltar ao topo"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></a>
     </footer>
 
     <script src="config.js"></script>
     <script src="conta.js"></script>
-    <script src="sincronia.js"></script>
-    <script src="script.js"></script>
-    <script src="sons.js"></script>
+    <script src="cookies.js"></script>
+    <script src="apresentacao.js"></script>
 </body>
 </html>

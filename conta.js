@@ -1,9 +1,11 @@
-/* Conta (login por código no e-mail) e medição de uso. O planner funciona sem nada disto. */
+/* Conta (login por código no e-mail) e medição de uso. Onde não há servidor, o planner funciona sem ela. */
 const Conta = (() => {
     const { url, chave } = window.MEIA_PAGINA || {};
     const ligada = Boolean(url);
     const CHAVE_SESSAO = "meiaPagina_sessao";
     const CHAVE_VISITANTE = "meiaPagina_visitante";
+    const CHAVE_COOKIES = "meiaPagina_cookies";
+    const UM_ANO = 365 * 24 * 60 * 60 * 1000;
     let renovando = null;
 
     function sessao() {
@@ -23,11 +25,11 @@ const Conta = (() => {
     const fechouNavegador = () => Boolean(sessao()?.temporaria) && !/(^|; )meiaPagina_aberto=1/.test(document.cookie);
     const esquecer = () => localStorage.removeItem(CHAVE_SESSAO);
 
-    async function pedir(caminho, corpo, acesso) {
+    async function pedir(caminho, corpo, acesso, opcoes) {
         const cabecalhos = { "Content-Type": "application/json" };
         if (chave) cabecalhos.apikey = chave;
         if (acesso) cabecalhos.Authorization = `Bearer ${acesso}`;
-        const resposta = await fetch(url + caminho, { method: "POST", headers: cabecalhos, body: JSON.stringify(corpo) });
+        const resposta = await fetch(url + caminho, { method: "POST", headers: cabecalhos, body: JSON.stringify(corpo), ...opcoes });
         const texto = await resposta.text();
         let dados = null;
         try { dados = JSON.parse(texto); } catch {}
@@ -70,16 +72,34 @@ const Conta = (() => {
         if (atual) try { await pedir("/auth/v1/logout?scope=local", {}, atual.acesso); } catch {}
     }
 
-    // conta só o tipo do uso, com um número sorteado por navegador; quem pede para não ser medido não é
+    /* Permissão para contar o uso: "sim", "nao" ou null (ainda não escolheu). Vale por um ano, e depois o site pergunta de novo. */
+    const naoRastrear = () => navigator.doNotTrack === "1" || Boolean(navigator.globalPrivacyControl);
+    function contagem() {
+        try {
+            const { escolha, quando } = JSON.parse(localStorage.getItem(CHAVE_COOKIES));
+            if (["sim", "nao"].includes(escolha) && Date.now() - quando < UM_ANO) return escolha;
+        } catch {}
+        return null;
+    }
+    const esquecerVisitante = () => localStorage.removeItem(CHAVE_VISITANTE);
+    function escolherContagem(escolha) {
+        try { localStorage.setItem(CHAVE_COOKIES, JSON.stringify({ escolha, quando: Date.now() })); } catch {}
+        if (escolha !== "sim") esquecerVisitante();
+    }
+    // quem não aceitou (ou usava o site antes de haver a pergunta) não fica com o número guardado
+    if (contagem() !== "sim" || naoRastrear()) esquecerVisitante();
+
+    // conta só o tipo do uso, com um número sorteado por navegador, e só para quem aceitou
     async function registrar(tipo) {
-        if (!ligada || navigator.doNotTrack === "1" || navigator.globalPrivacyControl) return;
+        if (!ligada || contagem() !== "sim" || naoRastrear()) return;
         try {
             let visitante = localStorage.getItem(CHAVE_VISITANTE);
             if (!visitante) localStorage.setItem(CHAVE_VISITANTE, visitante = crypto.randomUUID());
             const aparelho = matchMedia("(pointer: coarse) and (max-width: 960px)").matches ? "celular" : "computador";
-            await pedir("/rest/v1/rpc/registrar_evento", { p_tipo: tipo, p_visitante: visitante, p_aparelho: aparelho });
+            await pedir("/rest/v1/rpc/registrar_evento", { p_tipo: tipo, p_visitante: visitante, p_aparelho: aparelho },
+                null, { keepalive: true }); // termina mesmo se a página mudar
         } catch {}
     }
 
-    return { ligada, sessao, pedir, esquecer, fechouNavegador, pedirCodigo, entrar, sair, chamar, registrar };
+    return { ligada, sessao, pedir, esquecer, fechouNavegador, pedirCodigo, entrar, sair, chamar, registrar, contagem, escolherContagem, naoRastrear };
 })();

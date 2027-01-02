@@ -1353,7 +1353,7 @@ try { escolherEstilo(localStorage.getItem("myDailyPlanner_estiloRelogio") || "ve
 recuperarPomodoro();
 atualizarDisplay();
 
-/* ===== Conta (opcional): o planner fica salvo nela e igual em todos os aparelhos ===== */
+/* ===== Conta: o planner fica salvo nela e igual em todos os aparelhos ===== */
 function mostrarConta(estado) {
     const email = Conta.sessao()?.email;
     const texto = !email ? "Entrar para salvar o planner na sua conta"
@@ -1394,7 +1394,8 @@ if (Conta.ligada) {
         // no meio de uma edição, espera: a atividade aberta não pode ser trocada por baixo
         podeMudar: () => $("modal-edicao").hidden && !caixaConfirmar.open,
         aoReceber: receberDaConta,
-        aoMudarEstado: mostrarConta
+        // se a conta deixou de valer, volta para o login
+        aoMudarEstado: estado => { mostrarConta(estado); window.exigirConta?.(); }
     });
 }
 

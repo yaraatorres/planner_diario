@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Entrar | Meia Página</title>
-    <meta name="robots" content="noindex">
+    <meta name="description" content="Planner diário com calendário, semana, Pomodoro e sons para focar. Entre com seu e-mail, sem senha.">
     <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
     <script src="inicio.js"></script>
     <link rel="stylesheet" href="style.css">
@@ -21,13 +21,14 @@
             </svg>
             <span class="beta" title="Site em fase de testes">Beta</span>
         </h1>
-        <a class="voltar" href="./">Voltar ao planner</a>
+        <a class="voltar" href="planner.html" hidden>Voltar ao planner</a>
     </header>
     <main class="centro">
         <section class="cartao">
             <form id="form-email">
-                <h2>Entrar</h2>
-                <p>Com a conta, seu planner fica salvo e aparece igual no computador e no celular. Digite seu e-mail para receber um código. Não precisa de senha.</p>
+                <h2 id="titulo-entrar">Entrar</h2>
+                <p>O Meia Página é um planner diário com calendário, Pomodoro e sons para focar.</p>
+                <p>Para abrir o seu, digite seu e-mail e receba um código. Não precisa de senha, e a conta é criada na primeira vez.</p>
                 <label for="email">E-mail</label>
                 <input type="email" id="email" autocomplete="email" maxlength="254" required>
                 <label class="caixinha"><input type="checkbox" id="continuar" checked> Continuar conectado neste aparelho</label>
@@ -49,7 +50,7 @@
                 <h2>Você entrou</h2>
                 <p id="logado-email"></p>
                 <div class="linha-links">
-                    <a class="botao" href="./">Abrir o planner</a>
+                    <a class="botao" href="planner.html">Abrir o planner</a>
                     <a class="botao" id="abrir-painel" href="admin.html" hidden>Abrir o painel</a>
                     <button type="button" class="link" id="sair">Sair da conta</button>
                     <button type="button" class="link" id="excluir">Excluir minha conta</button>
@@ -63,12 +64,24 @@
                 </div>
             </div>
             <p id="aviso" role="status"></p>
-            <p class="privacidade">Guardamos seu e-mail e o que você põe no planner, só para mostrar nos seus aparelhos. Ao entrar, o que já está neste navegador vai para a sua conta. O site também conta visitas e usos, sem registrar o que você escreve. <a href="privacidade.html">Saiba mais sobre a sua privacidade</a></p>
+            <p class="privacidade">Guardamos seu e-mail e o que você põe no planner, só para mostrar nos seus aparelhos. Ao entrar, o que já está neste navegador vai para a sua conta. Se você permitir, o site também conta visitas e usos, sem registrar o que você escreve. <a href="privacidade.html">Saiba mais sobre a sua privacidade</a></p>
         </section>
     </main>
+    <footer class="rodape">
+        <nav aria-label="Rodapé">
+            <a href="privacidade.html">Política de privacidade</a>
+            <a href="privacidade.html#cookies">Política de cookies</a>
+            <a href="privacidade.html#pedidos">Excluir meus dados</a>
+            <button type="button" data-cookies>Preferências de cookies</button>
+            <a href="mailto:contato@meiapagina.com.br">Contato</a>
+        </nav>
+        <p>Responsável pelos dados: Yara Torres. Pedidos sobre privacidade: <a href="mailto:privacidade@meiapagina.com.br">privacidade@meiapagina.com.br</a></p>
+        <p>© 2027 Meia Página, por Yara Torres. Todos os direitos reservados.</p>
+    </footer>
     <script src="config.js"></script>
     <script src="conta.js"></script>
     <script src="sincronia.js"></script>
+    <script src="cookies.js"></script>
     <script src="entrar.js"></script>
 </body>
 </html>

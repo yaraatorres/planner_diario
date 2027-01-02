@@ -13,10 +13,11 @@ testar(async () => {
     ok("nenhum outro site pode mostrar este dentro dele", csp.includes("frame-ancestors 'none'") && regras["X-Frame-Options"] === "DENY");
     ok("só roda código em arquivos do próprio site", csp.includes("script-src 'self';"));
 
-    for (const pagina of ["index.html", "entrar.html", "admin.html", "privacidade.html"]) {
+    for (const pagina of ["index.html", "planner.html", "entrar.html", "admin.html", "privacidade.html"]) {
         const html = await (await fetch(`/${pagina}`)).text();
         igual(`${pagina} não tem código solto`, html.match(/<script(?![^>]*src=)|<[^>]+ on[a-z]+=/g), null);
         localStorage.setItem("myDailyPlanner_tema", "escuro");
+        porSessao("ana@teste.com");
         const janela = await carregarQuadro("principal", `/${pagina}`);
         igual(`${pagina} abre com o tema guardado`, janela.document.documentElement.dataset.tema, "escuro");
         // um código colocado na página por alguém de fora não pode rodar
@@ -28,7 +29,7 @@ testar(async () => {
         igual(`${pagina} barra código de fora`, janela.invadiu, undefined);
     }
     // abrir o site não pode avisar nenhuma outra empresa
-    const visita = await carregarQuadro("principal", "/");
+    const visita = await carregarQuadro("principal", "/planner.html");
     await visita.document.fonts.ready;
     await esperar(300);
     igual("abrir o planner não busca nada em outros sites",

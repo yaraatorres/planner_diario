@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>O planner só abre depois do login</title>
+</head>
+<body>
+<script src="comum.js"></script>
+<script>
+testar(async () => {
+    const ate = async condicao => { for (let i = 0; i < 80 && !condicao(); i++) await esperar(50); return Boolean(condicao()); };
+    const quadro = () => document.getElementById("principal").contentWindow;
+    // abre o endereço do planner e espera parar em alguma página
+    async function abrirSite(endereco = "/planner.html") {
+        await carregarQuadro("principal", endereco);
+        await esperar(700);
+        W = quadro();
+        D = W.document;
+        return W.location.pathname;
+    }
+    const noLogin = () => W.location.pathname === "/entrar.html" && !E("form-email").hidden && !D.querySelector(".container");
+    async function entrar(email, continuar = true) {
+        if (!continuar) E("continuar").click();
+        E("email").value = email;
+        E("form-email").querySelector("[type=submit]").click();
+        await ate(() => !E("form-codigo").hidden);
+        E("codigo").value = "123456";
+        E("form-codigo").querySelector("[type=submit]").click();
+        await esperarPlanner();
+    }
+    const pedidos = async () => (await fetch("/rest/v1/rpc/pedidos", { method: "POST", body: "{}" })).json();
+
+    // quem já usava sem conta
+    localStorage.clear();
+    aceitarContagem();
+    const hoje = new Date();
+    const data = [hoje.getFullYear(), hoje.getMonth() + 1, hoje.getDate()].map(n => String(n).padStart(2, "0")).join("-");
+    localStorage.setItem("myDailyPlanner", JSON.stringify({ [data]: { dia: [{ id: "a", nome: "De antes", horario: "", concluida: false }], noite: [] } }));
+    for (const endereco of ["/planner.html", "/planner.html?x=1", "/planner.html#y"]) {
+        await abrirSite(endereco);
+        ok(`sem conta, ${endereco} mostra o login`, noLogin(), W.location.href);
+    }
+    // cada abertura conta uma visita, a do login; se o planner começasse, contaria outra
+    igual("o planner nem começou a carregar", (await pedidos()).map(p => p[1].p_tipo || p[0]), ["visita", "visita", "visita", "pedidos"]);
+    ok("sem conta não aparece o link para o planner", D.querySelector(".voltar").hidden && W.getComputedStyle(D.querySelector(".voltar")).display === "none");
+
+    await entrar("ana@teste.com");
+    ok("depois do código, o planner abre", W.location.pathname === "/planner.html" && D.querySelector(".container") && W.getComputedStyle(D.documentElement).display !== "none");
+    ok("as atividades de antes continuam", cartao("De antes"));
+    ok("e vão para a conta", await ate(() => E("conta-abrir")?.dataset.estado === "salvo"));
+    ok("a entrada é contada mesmo trocando de página", (await pedidos()).some(p => p[0] === "registrar_evento" && p[1].p_tipo === "entrou"));
+    igual("com a conta, abre direto", await abrirSite(), "/planner.html");
+
+    // sair
+    await abrirSite("/entrar.html");
+    ok("com a conta, a página da conta tem o link para o planner", !D.querySelector(".voltar").hidden && !E("logado").hidden);
+    E("sair").click();
+    await ate(() => !E("form-email").hidden);
+    ok("ao sair, o link some", D.querySelector(".voltar").hidden);
+    await abrirSite();
+    ok("depois de sair, volta a pedir login", noLogin(), W.location.href);
+
+    // a conta deixou de valer com o planner aberto
+    porSessao("ana@teste.com");
+    igual("aberto de novo", await abrirSite(), "/planner.html");
+    localStorage.removeItem("meiaPagina_sessao");
+    W.eval("Sincronia").sincronizar();
+    await esperar(700);
+    W = quadro(); D = W.document;
+    ok("se a conta deixa de valer, vai para o login", noLogin(), W.location.href);
+
+    // não quis continuar conectado, mudou algo e fechou o navegador
+    await entrar("bia@teste.com", false);
+    await ate(() => E("conta-abrir")?.dataset.estado === "salvo");
+    adicionar("Última hora");
+    await fecharPlanner();
+    document.cookie = "meiaPagina_aberto=; path=/; max-age=0";
+    await abrirSite();
+    ok("ao reabrir o navegador, pede login", noLogin(), W.location.href);
+    ok("e o aparelho fica limpo", !localStorage.getItem("myDailyPlanner").includes("Última hora"));
+    await esperar(500);
+    await entrar("bia@teste.com");
+    ok("sem perder o que faltava enviar", await ate(() => cartao("Última hora")));
+
+    localStorage.setItem("meiaPagina_sessao", "{estragada");
+    await abrirSite();
+    ok("sessão estragada também pede login", noLogin(), W.location.href);
+});
+</script>
+</body>
+</html>

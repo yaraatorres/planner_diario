@@ -19,6 +19,7 @@ testar(async () => {
     };
 
     localStorage.clear();
+    aceitarContagem();
     await abrir("admin.html");
     await ate(() => !E("ir-entrar").hidden);
     ok("sem conta, o painel fica fechado", E("conteudo").hidden && !E("ir-entrar").hidden);
@@ -29,8 +30,10 @@ testar(async () => {
     await ate(() => E("aviso").textContent);
     ok("código errado avisa e não entra", E("aviso").textContent.startsWith("Código errado") && !localStorage.getItem("meiaPagina_sessao"));
     enviar("codigo", "123 456");
-    await ate(() => !E("logado").hidden);
-    await esperar(200);
+    await esperarPlanner();
+    ok("código certo abre o planner", W.location.pathname === "/planner.html" && typeof W.trocarRepeticao === "function");
+    await abrir("entrar.html");
+    await esperar(300);
     ok("código certo entra; quem não administra não vê o painel", !E("logado").hidden && E("abrir-painel").hidden);
     await abrir("admin.html");
     await ate(() => !E("ir-entrar").hidden);
@@ -43,6 +46,8 @@ testar(async () => {
 
     await entrar("admin@teste.com");
     enviar("codigo", "123456");
+    await esperarPlanner();
+    await abrir("entrar.html");
     ok("quem administra vê o atalho do painel", await ate(() => !E("abrir-painel").hidden));
     await abrir("admin.html");
     await ate(() => !E("conteudo").hidden);

@@ -4,6 +4,8 @@ let email = "";
 
 function mostrar(id) {
     for (const parte of ["form-email", "form-codigo", "logado"]) $(parte).hidden = parte !== id;
+    // sem conta não há planner para voltar
+    document.querySelector(".voltar").hidden = Conta.ligada && id !== "logado";
 }
 
 function explicar(erro) {
@@ -50,7 +52,8 @@ $("form-codigo").addEventListener("submit", evento => {
     evento.preventDefault();
     tentar($("form-codigo").querySelector("[type=submit]"), async () => {
         await Conta.entrar(email, $("codigo").value.replace(/\D/g, ""), $("continuar").checked);
-        await mostrarLogado();
+        // o planner abre e busca o que está na conta
+        location.replace("planner.html");
     });
 });
 $("continuar").addEventListener("change", () => { $("continuar-dica").hidden = $("continuar").checked; });
@@ -91,7 +94,11 @@ $("excluir-sim").addEventListener("click", async () => {
     } finally { $("excluir-sim").disabled = false; }
 });
 
+// cadastro e login são o mesmo passo: a conta nasce no primeiro código
+if (location.hash === "#cadastro") $("titulo-entrar").textContent = "Criar conta";
+
 if (!Conta.ligada) {
     mostrar("");
     avisar("O login ainda não está disponível.");
 } else if (Conta.sessao()) mostrarLogado();
+else Conta.registrar("visita");
