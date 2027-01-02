@@ -482,16 +482,6 @@ label { font-weight: 500; }
 .confirmar-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; margin-top: 1.375rem; }
 .confirmar.repete .confirmar-botoes { grid-template-columns: 1fr; }
 .confirmar button { min-height: 3rem; }
-#conta-link { margin-top: 1rem; overflow-wrap: anywhere; }
-#conta-link a { color: inherit; font-weight: 600; }
-
-/* ===== Cópia dos dados ===== */
-.dados { width: min(24rem, calc(100vw - 2rem)); }
-.dados p { margin-top: 0.75rem; color: var(--texto-suave); }
-.dados-botoes { display: grid; gap: 0.625rem; margin-top: 1.25rem; }
-#dados-status { color: var(--texto); font-weight: 600; }
-#dados-status:empty { display: none; }
-
 /* ===== Mini relógio arrastável ===== */
 .mini { position: fixed; left: 13.75rem; top: 0.8125rem; z-index: 900; display: flex; align-items: center; gap: 0.25rem; padding: 0 2px 0 0.75rem; border-radius: 0.875rem; background: var(--botao); color: var(--botao-sobre); box-shadow: inset 0 0 0 1.5px var(--botao-borda); cursor: grab; touch-action: none; user-select: none; }
 .mini button { min-height: 2.375rem; border: 0; background: transparent; font-weight: 600; }
@@ -503,10 +493,13 @@ label { font-weight: 500; }
 #tema-alternar:hover { transform: rotate(-8deg) scale(1.06); }
 #tema-alternar svg { width: 2rem; height: 2rem; fill: var(--acento); stroke: var(--ameixa); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 [data-tema="escuro"] .lua, :root:not([data-tema="escuro"]) .sol { display: none; }
-#paleta-alternar, #dados-abrir { width: 2.75rem; height: 2.75rem; flex: none; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; transition: transform 0.2s; }
-#paleta-alternar:hover, #dados-abrir:hover { transform: rotate(-8deg) scale(1.06); }
-#paleta-alternar svg, #dados-abrir svg { width: 2rem; height: 2rem; fill: var(--acento); stroke: var(--ameixa); stroke-width: 2.6; stroke-linejoin: round; }
-#dados-abrir .seta { fill: none; stroke-width: 3; stroke-linecap: round; }
+#paleta-alternar, #conta-abrir { width: 2.75rem; height: 2.75rem; flex: none; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; transition: transform 0.2s; }
+#paleta-alternar:hover, #conta-abrir:hover { transform: rotate(-8deg) scale(1.06); }
+#paleta-alternar svg, #conta-abrir svg { width: 2rem; height: 2rem; fill: var(--acento); stroke: var(--ameixa); stroke-width: 2.6; stroke-linejoin: round; }
+#conta-abrir { position: relative; }
+/* ponto na conta: cheio quando está tudo salvo, vazado quando falta enviar */
+#conta-abrir[data-estado]::after { content: ""; position: absolute; left: calc(50% + 0.5rem); top: calc(50% + 0.375rem); width: 0.5rem; height: 0.5rem; border: 1.5px solid var(--ameixa); border-radius: 50%; background: var(--ameixa); box-shadow: 0 0 0 2px var(--papel); }
+#conta-abrir[data-estado="pendente"]::after { background: var(--papel); }
 #paleta-alternar circle { fill: var(--ameixa); stroke: none; }
 /* o modo escuro tem cores próprias, então não há paleta para escolher */
 [data-tema="escuro"] #paleta-alternar { display: none; }
@@ -625,7 +618,7 @@ footer { display: none; }
 @media (min-width: 701px) and (max-width: 860px) and (min-height: 521px) {
     .botao-aba { padding: 0 0.625rem; }
     .icones { gap: 0; }
-    .icones :is(#tema-alternar, #paleta-alternar, #dados-abrir) { width: 2.25rem; }
+    .icones :is(#tema-alternar, #paleta-alternar, #conta-abrir) { width: 2.25rem; }
     .icones #musica-abrir { width: 2.75rem; margin: 0 0.25rem 0 0; }
     .mini { left: 1.25rem; }
     body:has(#mini:not([hidden])) .cabecalho h1 { visibility: hidden; }
@@ -669,7 +662,7 @@ footer { display: none; }
     .pomo-tempos input { width: 2.25rem; }
 
     .mini { left: auto; right: 6rem; top: 0.5rem; }
-    #dados-abrir { position: absolute; right: 3.375rem; top: 0.25rem; width: 2.5rem; height: 2.5rem; }
+    #conta-abrir { position: absolute; right: 3.375rem; top: 0.25rem; width: 2.5rem; height: 2.5rem; }
     .mini button { min-height: 2rem; }
     #mini-play { width: 2rem; }
     #tema-alternar { position: absolute; right: 0.625rem; top: 0.25rem; height: 2.5rem; }
@@ -741,8 +734,9 @@ footer { display: none; }
     .pomo-tempos input { width: 2.125rem; min-height: 2.25rem; }
     .pomo-botoes .principal { min-width: 6rem; }
     .mini { top: auto; left: auto; bottom: 0.5rem; right: 0.5rem; }
-    #musica-abrir, #tema-alternar, #paleta-alternar, #dados-abrir { height: 2.5rem; }
-    #tema-alternar, #dados-abrir { position: static; }
+    #musica-abrir, #tema-alternar, #paleta-alternar, #conta-abrir { height: 2.5rem; }
+    #tema-alternar { position: static; }
+    #conta-abrir { position: relative; right: auto; top: auto; }
     .musica { top: 3rem; right: 0.5rem; width: 33rem; max-height: calc(100dvh - 3.5rem); }
     .musica-sons { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 }
@@ -756,14 +750,14 @@ footer { display: none; }
     .botao-aba { padding: 0 0.5rem; }
     .cabecalho { gap: 0.5rem; }
     .icones { gap: 0; }
-    #tema-alternar, #paleta-alternar, #dados-abrir { width: 2rem; }
+    #tema-alternar, #paleta-alternar, #conta-abrir { width: 2rem; }
     #aba-pomodoro { grid-template-columns: minmax(0, 20.5rem) minmax(0, 1fr) 14rem; }
     .objetos button { padding: 0 0.5rem; }
 }
 
 @media (max-height: 520px) and (min-width: 560px) and (max-width: 639px) {
     .cabecalho h1 { font-size: 0.9375rem; }
-    .icones :is(#tema-alternar, #paleta-alternar, #dados-abrir) { width: 1.75rem; }
+    .icones :is(#tema-alternar, #paleta-alternar, #conta-abrir) { width: 1.75rem; }
     .icones svg { max-width: 100%; }
     #musica-abrir { width: 2.25rem; }
 }

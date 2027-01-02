@@ -1,8 +1,8 @@
 # Meia Página
 
-Planner diário que roda no navegador, com calendário do mês, visão da semana, Pomodoro e sons para focar. Não precisa de cadastro, e as atividades ficam só no seu aparelho.
+Planner diário que roda no navegador, com calendário do mês, visão da semana, Pomodoro e sons para focar. Funciona sem cadastro; com uma conta, fica salvo e igual no computador e no celular.
 
-**[Abrir o planner](https://plannerdiario-xi.vercel.app)**
+**[Abrir o planner](https://meiapagina.com.br)**
 
 ![Calendário do mês com as atividades do dia ao lado](docs/calendario.png)
 
@@ -18,8 +18,8 @@ Planner diário que roda no navegador, com calendário do mês, visão da semana
 - **Pomodoro:** tempos ajustáveis, em forma de relógio ou de uma vela que derrete. Escolha em qual atividade focar e veja quanto tempo dedicou a ela. Foco e descanso se alternam sozinhos. Tem pausa longa a cada 4 ciclos, e a contagem continua se a página for recarregada.
 - **Música e sons:** rádio lo-fi e oito sons ambientes, com desligamento automático.
 - **Aparência:** modo claro e escuro, e duas paletas no modo claro.
-- **Cópia de segurança:** baixe um arquivo com tudo e restaure em outro aparelho.
-- **Funciona sem internet:** depois da primeira visita, só a rádio precisa de conexão.
+- **Conta (opcional):** atividades, repetições, tempo de foco e preferências salvos e iguais em todos os aparelhos. O login é por um código enviado ao e-mail, sem senha.
+- **Funciona sem internet:** depois da primeira visita, só a rádio precisa de conexão. O que mudar sem internet vai para a conta quando ela voltar.
 
 ## Instalar como aplicativo
 
@@ -29,11 +29,11 @@ Planner diário que roda no navegador, com calendário do mês, visão da semana
 
 ## Seus dados
 
-As atividades são guardadas no `localStorage` do navegador e não são enviadas a nenhum servidor, nem por quem entra com uma conta. Por isso, cada navegador tem as suas, e limpar os dados do site apaga tudo. Use o botão de cópia, no alto da página, para guardar ou levar as atividades para outro lugar.
+Sem conta, as atividades ficam só no `localStorage` do navegador: cada navegador tem as suas, e limpar os dados do site apaga tudo.
 
-Em `meiapagina.com.br`, o site também usa um servidor para duas coisas:
+Em `meiapagina.com.br`, o site também usa um servidor:
 
-- **Conta (opcional):** guarda o e-mail de quem entra, que recebe um código em vez de usar senha.
+- **Conta (opcional):** guarda o e-mail e o conteúdo do planner de quem entra. Cada pessoa só acessa o próprio planner, e o painel de administração não mostra esse conteúdo. O navegador continua com uma cópia, para funcionar sem internet; sair da conta apaga a cópia daquele aparelho.
 - **Contagem de uso:** registra visitas, atividades criadas, focos concluídos e entradas na conta, com um número sorteado por navegador e o tipo de aparelho. Não registra o e-mail nem o texto das atividades, e fica desligada para quem ativa "Não rastrear" no navegador.
 
 ## Rodar no computador
@@ -73,10 +73,11 @@ HTML, CSS e JavaScript puros, sem bibliotecas.
 | --- | --- |
 | `index.html` | Estrutura da página |
 | `style.css` | Temas, paletas e adaptação às telas |
-| `script.js` | Atividades, repetições, calendário, semana, Pomodoro e cópia de segurança |
+| `script.js` | Atividades, repetições, calendário, semana e Pomodoro |
 | `sons.js` | Rádio e sons ambientes criados com a Web Audio API |
 | `sw.js` e `manifest.webmanifest` | Instalação e uso sem internet |
 | `entrar.html` e `conta.js` | Login por código e contagem de uso |
+| `sincronia.js` | Junta o planner do aparelho com o da conta |
 | `admin.html` | Painel de quem administra o site |
 | `config.js` | Endereço do servidor da conta |
 | `banco/` e `docker-compose.yml` | Banco de dados e versão local no Docker |

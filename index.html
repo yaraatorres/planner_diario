@@ -14,8 +14,8 @@
     <meta property="og:locale" content="pt_BR">
     <meta property="og:title" content="Meia Página">
     <meta property="og:description" content="Planner diário com calendário, semana, Pomodoro e sons para focar. Grátis, sem cadastro, e funciona sem internet.">
-    <meta property="og:url" content="https://plannerdiario-xi.vercel.app/">
-    <meta property="og:image" content="https://plannerdiario-xi.vercel.app/docs/calendario.png">
+    <meta property="og:url" content="https://meiapagina.com.br/">
+    <meta property="og:image" content="https://meiapagina.com.br/docs/calendario.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- a fonte carrega sem segurar a página: com internet lenta, o planner abre na hora -->
@@ -52,9 +52,9 @@
                     <g class="fone-nota"><path d="M30 40V26L41 23V37"/><circle cx="27" cy="40" r="3"/><circle cx="38" cy="37" r="3"/></g>
                 </svg>
             </button>
-            <button type="button" id="dados-abrir" aria-label="Seus dados: baixar ou restaurar cópia" title="Baixar ou restaurar cópia">
-                <svg viewBox="0 0 40 40" aria-hidden="true"><path class="caixa" d="M6 24H13L16 28H24L27 24H34V34H6Z"/><path class="seta" d="M20 6V20M14 15L20 21L26 15"/></svg>
-            </button>
+            <a id="conta-abrir" href="entrar.html" hidden>
+                <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="13.500" r="7"/><path d="M6.500 34C6.500 26.500 12 23.500 20 23.500S33.500 26.500 33.500 34Z"/></svg>
+            </a>
             <button type="button" id="paleta-alternar" aria-label="Trocar a paleta de cores">
                 <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6C11 6 5 12.500 5 20.500S11.500 34 19 34C22.500 34 23 31.500 22 29.500C20.800 27 22.500 25 25 25H29C33 25 35 22.500 35 19C35 11.500 28.500 6 20 6Z"/><circle cx="12.500" cy="20" r="2.300"/><circle cx="17" cy="13.500" r="2.300"/><circle cx="25" cy="13.500" r="2.300"/></svg>
             </button>
@@ -264,20 +264,7 @@
         </form>
     </dialog>
 
-    <dialog class="confirmar dados" id="dados" aria-labelledby="dados-titulo">
-        <h2 id="dados-titulo">Seus dados</h2>
-        <p>As atividades ficam só neste navegador. Baixe uma cópia para não perder nada ou para levar a outro aparelho.</p>
-        <div class="dados-botoes">
-            <button type="button" id="dados-baixar" class="principal">Baixar cópia</button>
-            <button type="button" id="dados-restaurar" class="principal nao">Restaurar cópia</button>
-            <button type="button" id="dados-fechar" class="principal nao">Fechar</button>
-        </div>
-        <p id="dados-status" aria-live="polite"></p>
-        <p id="conta-link" hidden><a href="entrar.html">Entrar na conta</a></p>
-        <input type="file" id="dados-arquivo" accept=".json,application/json" hidden>
-    </dialog>
-
-    <p id="erro-salvar" role="alert" hidden>Não consegui salvar. Baixe uma cópia das atividades antes de fechar o planner.</p>
+    <p id="erro-salvar" role="alert" hidden>Não consegui salvar neste aparelho. Libere espaço no navegador antes de fechar o planner.</p>
 
     <div class="mini" id="mini" hidden>
         <span aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span>
@@ -325,6 +312,7 @@
 
     <script src="config.js"></script>
     <script src="conta.js"></script>
+    <script src="sincronia.js"></script>
     <script src="script.js"></script>
     <script src="sons.js"></script>
 </body>

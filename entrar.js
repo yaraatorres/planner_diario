@@ -24,6 +24,7 @@ async function tentar(botao, acao) {
 async function mostrarLogado() {
     mostrar("logado");
     $("logado-email").textContent = Conta.sessao()?.email || "";
+    Sincronia.sincronizar();
     try { $("abrir-painel").hidden = await Conta.chamar("sou_admin") !== true; } catch {}
 }
 
@@ -50,7 +51,13 @@ $("reenviar").addEventListener("click", () => tentar($("reenviar"), async () => 
     avisar("Enviamos outro código. Use o mais recente.");
 }));
 $("trocar-email").addEventListener("click", () => { avisar(""); mostrar("form-email"); $("email").focus(); });
-$("sair").addEventListener("click", async () => { await Conta.sair(); mostrar("form-email"); avisar("Você saiu da conta."); });
+$("sair").addEventListener("click", () => tentar($("sair"), async () => {
+    const saiu = await Sincronia.sair(() =>
+        confirm("Não consegui enviar suas últimas mudanças para a conta. Se sair agora, elas serão apagadas deste aparelho. Sair mesmo assim?"));
+    if (!saiu) return;
+    mostrar("form-email");
+    avisar("Você saiu. Suas atividades continuam salvas na conta.");
+}));
 
 if (!Conta.ligada) {
     mostrar("");

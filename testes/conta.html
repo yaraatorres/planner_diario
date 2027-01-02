@@ -67,7 +67,7 @@ testar(async () => {
     igual("sessão vencida renova uma vez só", (await pedidos()).filter(p => p[0] === "token").length, 1);
 
     await recarregar();
-    ok("o planner mostra a conta em Seus dados", E("conta-link").textContent.includes("admin@teste.com"));
+    ok("o planner mostra a conta no botão do alto", E("conta-abrir").title.includes("admin@teste.com"));
     const nome = D.querySelector(".form-rapido input[type=text]");
     nome.value = "segredo";
     nome.form.requestSubmit();

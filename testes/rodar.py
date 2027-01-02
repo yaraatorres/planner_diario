@@ -60,6 +60,8 @@ class Servidor(http.server.ThreadingHTTPServer):
         self.desligado = False
         self.pedidos = []
         self.bloqueada = False
+        self.planners = {}
+        self.trava = threading.Lock()
 
     def handle_error(self, *_):
         pass  # conexões cortadas de propósito no teste offline
@@ -117,6 +119,15 @@ class Pedido(http.server.SimpleHTTPRequestHandler):
             resposta = servidor.pedidos
         elif acao == "sou_admin":
             resposta = admin
+        elif acao in ("planner_ler", "planner_salvar"):
+            dono = self.headers.get("Authorization")
+            with servidor.trava:
+                revisao, guardado = servidor.planners.get(dono, (0, {}))
+                if acao == "planner_ler":
+                    resposta = {"dono": dono, "revisao": revisao, "dados": None if dados["p_revisao"] == revisao else guardado}
+                elif dados["p_revisao"] == revisao:
+                    resposta = revisao + 1
+                    servidor.planners[dono] = (resposta, dados["p_dados"])
         elif acao.startswith("admin_") and not admin:
             estado, resposta = 403, {"code": "42501", "message": "Acesso só para administradores"}
         elif acao == "admin_resumo":

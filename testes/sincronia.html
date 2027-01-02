@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Planner salvo na conta e igual em todos os aparelhos</title>
+</head>
+<body>
+<script src="comum.js"></script>
+<script>
+testar(async () => {
+    const ate = async condicao => { for (let i = 0; i < 80 && !condicao(); i++) await esperar(50); return Boolean(condicao()); };
+    const sincronizar = () => W.eval("Sincronia").sincronizar();
+    const HOJE = () => W.obterDataAtual();
+    const nomes = () => nomesDe(HOJE()).sort();
+
+    // cada "aparelho" é uma cópia do que o navegador guarda
+    const aparelhos = {};
+    let atual = null;
+    async function usar(nome, email) {
+        await fecharPlanner();
+        if (atual) aparelhos[atual] = { ...localStorage };
+        atual = nome;
+        localStorage.clear();
+        sessionStorage.clear();
+        Object.entries(aparelhos[nome] || {}).forEach(([c, v]) => localStorage.setItem(c, v));
+        if (email) localStorage.setItem("meiaPagina_sessao", JSON.stringify({ acesso: email, renovar: "r", vence: Date.now() + 3e6, email }));
+        await recarregar();
+        await sincronizar();
+    }
+
+    // ===== regras de juntar =====
+    await abrirLimpo();
+    const juntar = W.eval("Sincronia").juntar;
+    const D1 = "2027-03-01";
+    const comDia = (...dia) => ({ dias: { [D1]: { dia, noite: [] } } });
+    const doDia = r => (r.dias[D1]?.dia || []).map(a => a.nome + (a.concluida ? "*" : ""));
+    const a = (nome, mais) => ({ id: nome, nome, horario: "", concluida: false, ...mais });
+    const base = comDia(a("A"), a("B"));
+    igual("cada lado cria uma: ficam as duas", doDia(juntar(base, comDia(a("A"), a("B"), a("C")), comDia(a("A"), a("B"), a("D")))), ["A", "B", "C", "D"]);
+    igual("excluída de um lado some", doDia(juntar(base, comDia(a("B")), comDia(a("A"), a("B"), a("D")))), ["B", "D"]);
+    igual("excluir a última esvazia o dia", juntar(comDia(a("A")), { dias: {} }, comDia(a("A"))).dias, {});
+    igual("renomear em um e concluir no outro valem os dois",
+        juntar(base, comDia(a("A", { nome: "Z" }), a("B")), comDia(a("A", { concluida: true }), a("B"))).dias[D1].dia.map(x => [x.nome, x.concluida]), [["Z", true], ["B", false]]);
+    igual("excluída aqui e mudada lá: fica", doDia(juntar(base, comDia(a("B")), comDia(a("A", { concluida: true }), a("B")))).sort(), ["A*", "B"]);
+    igual("foco dos dois aparelhos se soma", juntar(comDia(a("A", { foco: 100 })), comDia(a("A", { foco: 160 })), comDia(a("A", { foco: 400 }))).dias[D1].dia[0].foco, 460);
+    igual("total do dia também, mesmo sem base naquele dia",
+        juntar({}, { focos: { [D1]: { segundos: 60, ciclos: 1 } } }, { focos: { [D1]: { segundos: 90, ciclos: 0 } } }).focos[D1], { segundos: 150, ciclos: 1 });
+    igual("na primeira vez, iguais não repetem nem somam", juntar(null, comDia(a("A", { id: "x", foco: 60 })), comDia(a("A", { id: "y", foco: 60 }), a("E"))).dias[D1].dia.map(x => [x.nome, x.foco]), [["A", 60], ["E", undefined]]);
+    const regra = mais => ({ id: "r1", nome: "R", horario: "", periodo: "dia", dias: [1], inicio: D1, excecoes: [], origem: [], ...mais });
+    igual("dias concluídos da repetição se juntam",
+        juntar({ repeticoes: [regra()] }, { repeticoes: [regra({ excecoes: ["2027-03-08"] })] }, { repeticoes: [regra({ excecoes: ["2027-03-15"] })] }).repeticoes[0].excecoes, ["2027-03-08", "2027-03-15"]);
+    igual("repetição excluída não volta", juntar({ repeticoes: [regra()] }, { repeticoes: [] }, { repeticoes: [regra({ excecoes: ["2027-03-08"] })] }).repeticoes, []);
+    igual("aparelho novo usa as preferências da conta", juntar(null, { preferencias: { tema: "claro" } }, { preferencias: { tema: "escuro" } }).preferencias, { tema: "escuro" });
+
+    // ===== dois aparelhos =====
+    ok("não há mais botão de baixar", !E("dados-abrir") && !E("dados") && !E("conta-abrir").hidden);
+    localStorage.clear();
+    await usar("computador");
+    adicionar("Antes da conta");
+    await usar("computador", "ana@teste.com");
+    adicionar("Pão");
+    ok("salva sozinho na conta", await ate(() => E("conta-abrir").dataset.estado === "salvo" && JSON.parse(localStorage.getItem("meiaPagina_sincronia"))?.base.dias[HOJE()]?.dia.length === 2));
+
+    await usar("celular", "ana@teste.com");
+    igual("o outro aparelho recebe tudo, até o que veio antes da conta", nomes(), ["Antes da conta", "Pão"]);
+    ok("e mostra na tela", cartao("Pão"));
+    concluir("Pão");
+    adicionar("Leite");
+    W.escolherTema("escuro");
+    await sincronizar();
+
+    await usar("computador");
+    igual("a volta também", nomes(), ["Antes da conta", "Leite", "Pão*"]);
+    igual("e as preferências", D.documentElement.dataset.tema, "escuro");
+
+    // sem internet nos dois
+    const semRede = () => { W.eval("Conta").chamar = async () => { throw new Error("sem rede"); }; };
+    semRede();
+    adicionar("Offline A");
+    await sincronizar();
+    igual("sem internet avisa que falta enviar", E("conta-abrir").dataset.estado, "pendente");
+    await usar("celular");
+    await excluir(HOJE(), "Leite", "sim");
+    adicionar("Offline B");
+    await sincronizar();
+    await usar("computador");
+    igual("depois os dois lados se juntam", nomes(), ["Antes da conta", "Offline A", "Offline B", "Pão*"]);
+    await usar("celular");
+    igual("e ficam iguais", nomes(), ["Antes da conta", "Offline A", "Offline B", "Pão*"]);
+
+    // dados locais perdidos ou estragados não podem apagar a conta
+    await fecharPlanner();
+    localStorage.setItem("myDailyPlanner", "{estragado");
+    await recarregar();
+    await sincronizar();
+    igual("dados estragados: a conta traz de volta", nomes(), ["Antes da conta", "Offline A", "Offline B", "Pão*"]);
+    await fecharPlanner();
+    localStorage.removeItem("myDailyPlanner");
+    await recarregar();
+    await sincronizar();
+    igual("dados apagados: a conta traz de volta", nomes(), ["Antes da conta", "Offline A", "Offline B", "Pão*"]);
+
+    // mudança de outro aparelho chega com a edição aberta
+    abrirEdicao(HOJE(), "Pão");
+    igual("no meio de uma edição, espera", await sincronizar(), false);
+    D.dispatchEvent(new W.KeyboardEvent("keydown", { key: "Escape" }));
+    igual("depois continua", await sincronizar(), true);
+
+    // sair
+    W = await carregarQuadro("principal", `/entrar.html?${Math.random()}`);
+    D = W.document;
+    E("sair").click();
+    await ate(() => !E("form-email").hidden);
+    igual("sair tira as atividades do aparelho", [localStorage.getItem("myDailyPlanner"), localStorage.getItem("meiaPagina_sincronia"), localStorage.getItem("meiaPagina_sessao")], ["{}", null, null]);
+    await recarregar();
+    igual("e o planner abre vazio", nomes(), []);
+    await usar("celular", "ana@teste.com");
+    igual("entrar de novo traz tudo", nomes(), ["Antes da conta", "Offline A", "Offline B", "Pão*"]);
+
+    // a sessão caiu e outra pessoa entrou no mesmo navegador
+    await usar("celular", "bia@teste.com");
+    igual("uma conta não recebe as atividades da outra", nomes(), []);
+    adicionar("Da Bia");
+    await sincronizar();
+    await usar("computador");
+    igual("nem manda as suas", nomes(), ["Antes da conta", "Offline A", "Offline B", "Pão*"]);
+
+    // formato antigo
+    await usar("velho");
+    await fecharPlanner();
+    localStorage.setItem("myDailyPlanner", JSON.stringify({ dia: [{ nome: "Velha", concluida: false }], noite: [] }));
+    await usar("velho2");
+    await usar("velho", "velho@teste.com");
+    await usar("velho3", "velho@teste.com");
+    igual("o formato antigo também vai para a conta", nomes(), ["Velha"]);
+});
+</script>
+</body>
+</html>

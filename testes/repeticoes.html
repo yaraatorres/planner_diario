@@ -38,8 +38,6 @@ testar(async () => {
     await excluir("2027-03-06", "Água", "nao");
     igual("cancelar não exclui", nomesDe("2027-03-06"), ["Água"]);
 
-    const copia = JSON.stringify({ app: "myDailyPlanner", planejamentos: guardado(), repeticoes: guardado().repeticoes });
-
     W.selecionarData("2027-03-12");
     concluir("Água");
     abrirEdicao("2027-03-08", "Água");
@@ -50,20 +48,9 @@ testar(async () => {
         ["2027-03-07", "2027-03-08", "2027-03-09", "2027-03-12", "2027-03-05"].map(nomesDe),
         [["Água"], ["Suco"], ["Suco"], ["Água*"], []]);
 
-    igual("restaurar não traz a versão trocada", [W.restaurarCopia(copia), nomesDe("2027-03-09")], [0, ["Suco"]]);
-
     await excluir("2027-03-10", "Suco", "proximos");
     igual("excluir este e os próximos", ["2027-03-09", "2027-03-10", "2027-03-20", "2027-03-12"].map(nomesDe),
         [["Suco"], [], [], ["Água*"]]);
-
-    await abrirLimpo();
-    ok("restaura em um planner vazio", W.restaurarCopia(copia) > 0);
-    igual("tudo volta como estava", ["2027-03-02", "2027-03-03", "2027-03-04", "2027-03-05", "2027-03-09"].map(nomesDe),
-        [["Água"], ["Água*"], ["Chá"], [], ["Água"]]);
-    igual("restaurar duas vezes não repete", W.restaurarCopia(copia), 0);
-    await excluir("2027-03-08", "Água", "proximos");
-    W.restaurarCopia(copia);
-    igual("restaurar traz de volta a repetição excluída", nomesDe("2027-03-09"), ["Água"]);
 
     // toda quinta (4), depois toda terça
     await abrirLimpo();

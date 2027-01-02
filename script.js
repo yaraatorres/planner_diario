@@ -185,13 +185,16 @@ function formatarData(data) {
 =================================== */
 
 let dadosSalvos = {};
-const bruto = localStorage.getItem("myDailyPlanner");
+let bruto = localStorage.getItem("myDailyPlanner");
 try {
     dadosSalvos = JSON.parse(bruto || "{}") || {};
 } catch {
     // guarda uma cópia antes que os dados sejam sobrescritos
     localStorage.setItem("myDailyPlanner_backup", bruto);
+    bruto = null;
 }
+// sem os dados daqui, a conta traz tudo de volta, em vez de entender que foi excluído
+if (bruto === null) localStorage.removeItem("meiaPagina_sincronia");
 
 let planejamentos;
 const formatoAntigo = Array.isArray(dadosSalvos.dia) || Array.isArray(dadosSalvos.noite);
@@ -228,6 +231,7 @@ function salvarAtividades() {
         localStorage.setItem("myDailyPlanner", texto);
         ultimoSalvo = texto;
         document.getElementById("erro-salvar").hidden = true;
+        Sincronia.agendar();
     } catch {
         document.getElementById("erro-salvar").hidden = false;
     }
@@ -379,6 +383,7 @@ function trazerPendencias() {
 // "Deixar lá": não pergunta de novo sobre os dias que já passaram
 function dispensarPendencias() {
     try { localStorage.setItem(CHAVE_PENDENCIAS, obterDataAtual()); } catch {}
+    Sincronia.agendar();
     carregarAtividades();
 }
 
@@ -764,7 +769,7 @@ document.querySelectorAll(".form-rapido").forEach(formulario => {
         event.preventDefault();
         const { nome, horario, periodo } = formulario.elements;
         if (nome.value.trim() === "") return;
-        obterPlanejamento(dataSelecionada)[periodo.value].push({ nome: nome.value.trim(), horario: horario.value, concluida: false });
+        obterPlanejamento(dataSelecionada)[periodo.value].push({ id: criarId(), nome: nome.value.trim(), horario: horario.value, concluida: false });
         Conta.registrar("atividade");
         salvarAtividades();
         carregarAtividades();
@@ -1042,6 +1047,7 @@ const CAMPOS_TEMPO = ["foco-min", "foco-seg", "pausa-min", "pausa-seg", "longa-m
 // só quando a pessoa muda: outra aba pode ter escolhido tempos diferentes
 function guardarTempos() {
     try { localStorage.setItem("myDailyPlanner_tempos", JSON.stringify(CAMPOS_TEMPO.map(id => Number($(id).value)))); } catch {}
+    Sincronia.agendar();
 }
 
 /* Duplicar a aba copia também o Pomodoro em andamento, e o foco contaria em dobro.
@@ -1225,122 +1231,6 @@ $("mini").addEventListener("click", e => {
 $("mini-tempo").addEventListener("click", () => abrirAba("pomodoro"));
 window.addEventListener("resize", atualizarMini);
 
-/* ===== Cópia de segurança: baixar e restaurar ===== */
-function baixarCopia() {
-    // dias sem nada não precisam ir para o arquivo
-    const dias = Object.entries(planejamentos).filter(([, p]) => p?.dia?.length || p?.noite?.length);
-    const conteudo = JSON.stringify({ app: "myDailyPlanner", planejamentos: Object.fromEntries(dias), repeticoes: obterRepeticoes(), focos: obterFocos() }, null, 2);
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([conteudo], { type: "application/json" }));
-    link.download = `planner-${obterDataAtual()}.json`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
-    $("dados-status").textContent = "Cópia baixada. Guarde o arquivo em um lugar seguro.";
-}
-
-// repetições da cópia: entram as que faltam e voltam as que foram encerradas aqui
-function restaurarRepeticoes(regras) {
-    const ehData = d => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && formatarData(converterData(d)) === d;
-    let novas = 0;
-    (Array.isArray(regras) ? regras : []).forEach(r => {
-        if (typeof r?.id !== "string" || !r.id || typeof r.nome !== "string" || !r.nome.trim()) return;
-        if (!["dia", "noite"].includes(r.periodo) || !ehData(r.inicio) || !Array.isArray(r.dias)) return;
-        const dias = [0, 1, 2, 3, 4, 5, 6].filter(d => r.dias.includes(d));
-        if (dias.length === 0) return;
-        const fim = ehData(r.fim) ? r.fim : undefined;
-        const existente = obterRepeticoes().find(x => x.id === r.id);
-        // já foi trocada por uma versão mais nova: restaurar deixaria as duas aparecendo
-        if (obterRepeticoes().some(x => x.origem?.includes(r.id))) return;
-        if (existente) {
-            if (!existente.fim || (fim && fim <= existente.fim)) return;
-            if (fim) existente.fim = fim; else delete existente.fim;
-        } else {
-            const regra = {
-                id: r.id, nome: r.nome, horario: /^\d{2}:\d{2}$/.test(r.horario) ? r.horario : "",
-                periodo: r.periodo, dias, inicio: r.inicio,
-                excecoes: Array.isArray(r.excecoes) ? r.excecoes.filter(ehData) : [],
-                origem: Array.isArray(r.origem) ? r.origem.filter(o => typeof o === "string") : []
-            };
-            if (fim) regra.fim = fim;
-            obterRepeticoes().push(regra);
-        }
-        novas++;
-    });
-    return novas;
-}
-
-// tempo de foco por dia: fica o maior, para restaurar duas vezes não somar em dobro
-function restaurarFocos(focos) {
-    const numero = n => Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
-    Object.entries(focos && typeof focos === "object" ? focos : {}).forEach(([data, foco]) => {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return;
-        const atual = obterFocos()[data] || { segundos: 0, ciclos: 0 };
-        obterFocos()[data] = {
-            segundos: Math.max(atual.segundos, numero(foco?.segundos)),
-            ciclos: Math.max(atual.ciclos, numero(foco?.ciclos))
-        };
-    });
-}
-
-// junta a cópia com o que já existe, sem apagar nem repetir; devolve quantas entraram
-function restaurarCopia(texto) {
-    const copia = JSON.parse(texto);
-    if (copia?.app !== "myDailyPlanner" || !copia.planejamentos) throw new Error("não é uma cópia do planner");
-    let novas = restaurarRepeticoes(copia.repeticoes);
-    restaurarFocos(copia.focos);
-    Object.entries(copia.planejamentos).forEach(([data, dia]) => {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || formatarData(converterData(data)) !== data) return;
-        ["dia", "noite"].forEach(periodo => {
-            if (!Array.isArray(dia?.[periodo])) return;
-            const lista = obterPlanejamento(data)[periodo];
-            const jaExistem = new Set(lista.map(a => JSON.stringify([a.nome, a.horario || ""])));
-            dia[periodo].forEach(a => {
-                if (typeof a?.nome !== "string" || !a.nome.trim()) return;
-                const horario = /^\d{2}:\d{2}$/.test(a.horario) ? a.horario : "";
-                if (jaExistem.has(JSON.stringify([a.nome, horario]))) return;
-                const nova = { nome: a.nome, horario, concluida: a.concluida === true };
-                if (Number.isFinite(a.foco) && a.foco > 0) nova.foco = Math.floor(a.foco);
-                if (Number.isFinite(a.ciclos) && a.ciclos > 0) nova.ciclos = Math.floor(a.ciclos);
-                const serie = typeof a.repeticao === "string" && serieDe(a);
-                if (serie) {
-                    nova.repeticao = serie.id;
-                    if (!serie.excecoes.includes(data)) serie.excecoes.push(data);
-                }
-                lista.push(nova);
-                novas++;
-            });
-        });
-    });
-    salvarAtividades();
-    carregarAtividades();
-    atualizarDisplay();
-    return novas;
-}
-
-$("dados-abrir").addEventListener("click", () => {
-    $("dados-status").textContent = "";
-    $("dados").showModal();
-});
-$("dados-fechar").addEventListener("click", () => $("dados").close());
-$("dados").addEventListener("click", event => {
-    if (event.target === $("dados")) $("dados").close();
-});
-$("dados-baixar").addEventListener("click", baixarCopia);
-$("dados-restaurar").addEventListener("click", () => $("dados-arquivo").click());
-$("dados-arquivo").addEventListener("change", async event => {
-    const arquivo = event.target.files[0];
-    if (!arquivo) return;
-    try {
-        const novas = restaurarCopia(await arquivo.text());
-        $("dados-status").textContent = novas === 0
-            ? "Tudo o que está na cópia já está no planner."
-            : `${novas} ${novas === 1 ? "atividade restaurada" : "atividades restauradas"}.`;
-    } catch {
-        $("dados-status").textContent = "Não consegui ler esse arquivo. Escolha uma cópia baixada pelo planner.";
-    }
-    event.target.value = "";
-});
-
 /* ===== Modo claro ou escuro ===== */
 // o ícone da aba do navegador usa as mesmas cores da logo
 function atualizarIcone() {
@@ -1358,6 +1248,7 @@ function escolherTema(tema) {
     $("tema-alternar").title = escuro ? "Mudar para o modo claro" : "Mudar para o modo escuro";
     atualizarIcone();
     try { localStorage.setItem("myDailyPlanner_tema", tema); } catch {}
+    Sincronia.agendar();
 }
 $("tema-alternar").addEventListener("click", () => escolherTema(document.documentElement.dataset.tema === "escuro" ? "claro" : "escuro"));
 escolherTema(document.documentElement.dataset.tema || "claro");
@@ -1370,6 +1261,7 @@ function escolherPaleta(paleta) {
     $("paleta-alternar").setAttribute("aria-label", texto);
     atualizarIcone();
     try { localStorage.setItem("myDailyPlanner_paleta", paleta); } catch {}
+    Sincronia.agendar();
 }
 $("paleta-alternar").addEventListener("click", () => escolherPaleta(document.documentElement.dataset.paleta === "original" ? "verde" : "original"));
 escolherPaleta(document.documentElement.dataset.paleta || "verde");
@@ -1379,6 +1271,7 @@ function escolherEstilo(estilo) {
     $("relogio").classList.toggle("estilo-vela", estilo === "vela");
     document.querySelectorAll("[data-estilo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.estilo === estilo));
     try { localStorage.setItem("myDailyPlanner_estiloRelogio", estilo); } catch {}
+    Sincronia.agendar();
 }
 document.querySelectorAll("[data-estilo]").forEach(b => b.addEventListener("click", () => escolherEstilo(b.dataset.estilo)));
 try { escolherEstilo(localStorage.getItem("myDailyPlanner_estiloRelogio") || "vela"); } catch {}
@@ -1386,11 +1279,49 @@ try { escolherEstilo(localStorage.getItem("myDailyPlanner_estiloRelogio") || "ve
 recuperarPomodoro();
 atualizarDisplay();
 
-/* ===== Conta (opcional) ===== */
+/* ===== Conta (opcional): o planner fica salvo nela e igual em todos os aparelhos ===== */
+function mostrarConta(estado) {
+    const email = Conta.sessao()?.email;
+    const texto = !email ? "Entrar para salvar o planner na sua conta"
+        : estado === "pendente" ? `Conta ${email}: falta enviar as últimas mudanças`
+            : estado === "salvo" ? `Conta ${email}: tudo salvo` : `Conta ${email}`;
+    const botao = $("conta-abrir");
+    botao.title = texto;
+    botao.setAttribute("aria-label", texto);
+    if (email && estado) botao.dataset.estado = estado; else delete botao.dataset.estado;
+}
+
+// chegaram mudanças de outro aparelho
+function receberDaConta() {
+    lerDeOutraAba();
+    const guardada = nome => localStorage.getItem(`myDailyPlanner_${nome}`);
+    const { tema, paleta } = document.documentElement.dataset;
+    if (guardada("tema") && guardada("tema") !== tema) escolherTema(guardada("tema"));
+    if (guardada("paleta") && guardada("paleta") !== paleta) escolherPaleta(guardada("paleta"));
+    const vela = $("relogio").classList.contains("estilo-vela");
+    if (guardada("estiloRelogio") && (guardada("estiloRelogio") === "vela") !== vela) escolherEstilo(guardada("estiloRelogio"));
+    // com um Pomodoro começado, os tempos novos ficam para a próxima vez
+    const tempos = lerGuardado("localStorage", "myDailyPlanner_tempos");
+    if (!iniciado && Array.isArray(tempos) && CAMPOS_TEMPO.some((id, i) => i in tempos && Number($(id).value) !== Number(tempos[i]))) {
+        CAMPOS_TEMPO.forEach((id, i) => { if (i in tempos) $(id).value = Number(tempos[i]) || 0; });
+        zerar();
+    }
+    atualizarDisplay();
+}
+
 if (Conta.ligada) {
-    $("conta-link").hidden = false;
-    if (Conta.sessao()) $("conta-link").firstElementChild.textContent = `Sua conta: ${Conta.sessao().email}`;
+    $("conta-abrir").hidden = false;
+    mostrarConta("");
     Conta.registrar("visita");
+    // entrou ou saiu da conta em outra aba
+    const dono = Conta.sessao()?.email;
+    window.addEventListener("storage", () => { if (Conta.sessao()?.email !== dono) location.reload(); });
+    Sincronia.iniciar({
+        // no meio de uma edição, espera: a atividade aberta não pode ser trocada por baixo
+        podeMudar: () => $("modal-edicao").hidden && !caixaConfirmar.open,
+        aoReceber: receberDaConta,
+        aoMudarEstado: mostrarConta
+    });
 }
 
 // instalar e abrir sem internet; não existe quando o arquivo é aberto direto do computador
