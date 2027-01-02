@@ -63,7 +63,7 @@ services:
     environment:
       PGPASSWORD: ${POSTGRES_PASSWORD}
     volumes: ["./banco:/banco:ro"]
-    command: ["psql", "-h", "db", "-U", "postgres", "-v", "ON_ERROR_STOP=1", "-q", "-f", "/banco/001_painel.sql", "-f", "/banco/002_planner.sql", "-f", "/banco/003_excluir_conta.sql"]
+    command: ["psql", "-h", "db", "-U", "postgres", "-v", "ON_ERROR_STOP=1", "-q", "-f", "/banco/001_painel.sql", "-f", "/banco/002_planner.sql", "-f", "/banco/003_excluir_conta.sql", "-f", "/banco/004_seguranca.sql"]
 
   rest:
     image: postgrest/postgrest:v14.18

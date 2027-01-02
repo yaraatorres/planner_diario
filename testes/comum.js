@@ -3,6 +3,8 @@
 
 // milissegundos somados ao relógio do planner; precisa ser var, porque o iframe lê parent.desvio
 var desvio = 0;
+// o que as regras de segurança do site barraram; também precisa ser var
+var bloqueios = [];
 let W; // window do planner
 let D; // document do planner
 
@@ -118,6 +120,7 @@ async function testar(roteiro) {
     } catch (erro) {
         ok("o teste foi até o fim", false, erro.stack);
     }
+    igual("as regras de segurança não barram nada do site", bloqueios, []);
     document.title = resultados.every(r => r.passou) ? "Passou" : "Falhou";
     await fetch(`/resultado${location.pathname}`, { method: "POST", body: JSON.stringify(resultados) });
 }

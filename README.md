@@ -74,11 +74,13 @@ HTML, CSS e JavaScript puros, sem bibliotecas.
 | `index.html` | Estrutura da página |
 | `style.css` | Temas, paletas e adaptação às telas |
 | `script.js` | Atividades, repetições, calendário, semana e Pomodoro |
+| `inicio.js` | Tema, paleta e menu guardados, antes de a página aparecer |
 | `sons.js` | Rádio e sons ambientes criados com a Web Audio API |
 | `sw.js` e `manifest.webmanifest` | Instalação e uso sem internet |
 | `entrar.html` e `conta.js` | Login por código e contagem de uso |
 | `sincronia.js` | Junta o planner do aparelho com o da conta |
 | `admin.html` | Painel de quem administra o site |
 | `config.js` | Endereço do servidor da conta |
+| `vercel.json` | Regras de segurança que o navegador recebe com a página |
 | `banco/` e `docker-compose.yml` | Banco de dados e versão local no Docker |
 | `testes/` | Testes automáticos |

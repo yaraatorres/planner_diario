@@ -6,6 +6,8 @@
 Precisa apenas do Python 3.9 ou mais novo e do Chrome, Edge ou Chromium.
 Cada teste usa um perfil temporário: os dados do seu navegador não são tocados.
 """
+import base64
+import hashlib
 import http.server
 import json
 import os
@@ -30,7 +32,22 @@ RELOGIO = """<script>{
         constructor(...partes) { partes.length ? super(...partes) : super(agora()); }
         static now() { return agora(); }
     };
+    // o que as regras de segurança do site bloquearem aparece em comum.js
+    addEventListener("securitypolicyviolation", e => parent.bloqueios?.push(`${e.violatedDirective}: ${e.blockedURI}`));
 }</script>"""
+
+
+def regras_do_site():
+    """As mesmas regras da internet, abrindo exceção só para o que os testes precisam."""
+    regras = {c["key"]: c["value"] for c in json.loads((PROJETO / "vercel.json").read_text(encoding="utf-8"))["headers"][0]["headers"]}
+    del regras["X-Frame-Options"]
+    marca = base64.b64encode(hashlib.sha256(RELOGIO.removeprefix("<script>").removesuffix("</script>").encode()).digest()).decode()
+    regras["Content-Security-Policy"] = (regras["Content-Security-Policy"]
+        .replace("frame-ancestors 'none'", "frame-ancestors 'self'").replace("script-src 'self'", f"script-src 'self' 'unsafe-eval' 'sha256-{marca}'"))
+    return regras
+
+
+REGRAS = regras_do_site()
 
 
 def achar_navegador():
@@ -77,6 +94,12 @@ class Pedido(http.server.SimpleHTTPRequestHandler):
 
     def log_message(self, *_):
         pass
+
+    def end_headers(self):
+        if not self.path.startswith("/testes/"):
+            for nome, valor in REGRAS.items():
+                self.send_header(nome, valor)
+        super().end_headers()
 
     def do_GET(self):
         if self.server.desligado:
